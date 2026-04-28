@@ -38,5 +38,71 @@ namespace Rucksacks
             base.PostExposeData();
             Scribe_Values.Look(ref pendingAutoTriggerStartTick, "pendingAutoTriggerStartTick", -1);
         }
+
+        public bool TryFreezePawn(Pawn target, FreezeReason reason)
+        {
+            if (target == null || target.Dead || target.Destroyed)
+            {
+                RucksackDebug.Trace("CryoTryFreezePawn invalid target reason=" + reason +
+                    " target=" + RucksackDebug.PawnSummary(target));
+                return false;
+            }
+
+            HediffDef cryoDef = DefDatabase<HediffDef>.GetNamedSilentFail("Rucksack_CryoStasis");
+            if (cryoDef == null)
+            {
+                RucksackDebug.Trace("CryoTryFreezePawn missing HediffDef Rucksack_CryoStasis");
+                return false;
+            }
+
+            if (target.health.hediffSet.HasHediff(cryoDef))
+            {
+                Messages.Message(target.LabelShortCap + " is already in cryo-stasis.",
+                    target, MessageTypeDefOf.RejectInput, historical: false);
+                return false;
+            }
+
+            Pawn wearer = Wearer;
+            if (wearer == null || wearer.Map == null || target.Map != wearer.Map)
+            {
+                RucksackDebug.Trace("CryoTryFreezePawn map mismatch reason=" + reason +
+                    " wearer=" + RucksackDebug.PawnSummary(wearer) +
+                    " target=" + RucksackDebug.PawnSummary(target));
+                return false;
+            }
+
+            RucksackDebug.Trace("CryoTryFreezePawn firing reason=" + reason +
+                " wearer=" + RucksackDebug.PawnSummary(wearer) +
+                " target=" + RucksackDebug.PawnSummary(target));
+
+            target.jobs?.StopAll(ifLayingKeepLaying: false);
+            target.pather?.StopDead();
+
+            Hediff cryo = HediffMaker.MakeHediff(cryoDef, target);
+            cryo.Severity = 1f;
+            target.health.AddHediff(cryo);
+
+            if (target.Map != null && target.Position.IsValid)
+            {
+                FleckMaker.ThrowDustPuff(target.DrawPos, target.Map, 1.5f);
+            }
+
+            Apparel apparel = parent as Apparel;
+            if (apparel != null)
+            {
+                if (wearer.apparel?.WornApparel?.Contains(apparel) == true)
+                {
+                    wearer.apparel.Remove(apparel);
+                }
+                if (!apparel.Destroyed)
+                {
+                    apparel.Destroy(DestroyMode.Vanish);
+                }
+            }
+
+            Messages.Message(target.LabelShortCap + " has been placed in cryo-stasis.",
+                target, MessageTypeDefOf.NeutralEvent);
+            return true;
+        }
     }
 }
