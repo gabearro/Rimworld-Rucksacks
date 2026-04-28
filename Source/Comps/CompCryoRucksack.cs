@@ -55,10 +55,22 @@ namespace Rucksacks
                 return false;
             }
 
+            if (target.health == null || target.health.hediffSet == null)
+            {
+                RucksackDebug.Trace("CryoTryFreezePawn target health unavailable reason=" + reason +
+                    " target=" + RucksackDebug.PawnSummary(target));
+                return false;
+            }
+
             if (target.health.hediffSet.HasHediff(cryoDef))
             {
-                Messages.Message(target.LabelShortCap + " is already in cryo-stasis.",
-                    target, MessageTypeDefOf.RejectInput, historical: false);
+                if (reason != FreezeReason.AutoSelf)
+                {
+                    Messages.Message(target.LabelShortCap + " is already in cryo-stasis.",
+                        target, MessageTypeDefOf.RejectInput, historical: false);
+                }
+                RucksackDebug.Trace("CryoTryFreezePawn already frozen reason=" + reason +
+                    " target=" + RucksackDebug.PawnSummary(target));
                 return false;
             }
 
