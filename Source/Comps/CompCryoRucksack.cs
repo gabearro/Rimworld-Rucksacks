@@ -39,6 +39,45 @@ namespace Rucksacks
             Scribe_Values.Look(ref pendingAutoTriggerStartTick, "pendingAutoTriggerStartTick", -1);
         }
 
+        public override IEnumerable<Gizmo> CompGetWornGizmosExtra()
+        {
+            foreach (Gizmo gizmo in base.CompGetWornGizmosExtra())
+            {
+                yield return gizmo;
+            }
+
+            Pawn wearer = Wearer;
+            if (wearer == null || wearer.Faction != Faction.OfPlayer || wearer.Dead || wearer.Downed)
+            {
+                yield break;
+            }
+
+            Command_Action selfFreezeCommand = new Command_Action
+            {
+                defaultLabel = "Cryo-freeze self",
+                defaultDesc = "Activate the cryo-stasis rucksack on yourself immediately. Consumes the rucksack.",
+                icon = TexCommand.HoldOpen,
+                action = () =>
+                {
+                    if (!TryFreezePawn(wearer, FreezeReason.ManualSelf))
+                    {
+                        Messages.Message("Cannot cryo-freeze self right now.",
+                            MessageTypeDefOf.RejectInput, historical: false);
+                    }
+                }
+            };
+            yield return selfFreezeCommand;
+
+            Command_Action targetFreezeCommand = new Command_Action
+            {
+                defaultLabel = "Cryo-freeze target…",
+                defaultDesc = "Walk to a humanlike pawn and place them in cryo-stasis. Consumes the rucksack.",
+                icon = TexCommand.Attack,
+                action = () => new Designator_CryoFreezeTarget(wearer, this).BeginTargeting()
+            };
+            yield return targetFreezeCommand;
+        }
+
         public bool TryFreezePawn(Pawn target, FreezeReason reason)
         {
             if (target == null || target.Dead || target.Destroyed)
