@@ -882,12 +882,12 @@
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
 		<isBad>false</isBad>
+		<tendable>true</tendable>
 		<scenarioCanAdd>false</scenarioCanAdd>
 		<stages>
 			<li>
 				<label>thawing</label>
 				<becomeVisible>true</becomeVisible>
-				<tendable>true</tendable>
 				<painOffset>0.05</painOffset>
 				<capMods>
 					<li><capacity>Consciousness</capacity><setMax>0.1</setMax></li>
@@ -899,7 +899,6 @@
 				<minSeverity>0.5</minSeverity>
 				<label>frozen</label>
 				<becomeVisible>true</becomeVisible>
-				<tendable>false</tendable>
 				<painOffset>-1</painOffset>
 				<painFactor>0</painFactor>
 				<hungerRateFactorOffset>-1</hungerRateFactorOffset>
