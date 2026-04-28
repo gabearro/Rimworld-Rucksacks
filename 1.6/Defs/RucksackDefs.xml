@@ -1,0 +1,863 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Defs>
+	<ApparelLayerDef>
+		<defName>Rucksack</defName>
+		<label>rucksack</label>
+		<drawOrder>85</drawOrder>
+	</ApparelLayerDef>
+
+		<ThingDef ParentName="ApparelMakeableBase">
+			<defName>Rucksack_MedicalCarry</defName>
+			<label>medical carry rucksack</label>
+			<description>A reinforced medical rucksack with straps and support framing for carrying a colonist or prisoner. When worn, it lets the wearer strap a pawn to their back; the wearer moves slower while carrying them.</description>
+			<techLevel>Industrial</techLevel>
+			<graphicData>
+				<texPath>Things/Rucksacks/MedicalCarryRucksack</texPath>
+				<graphicClass>Graphic_Single</graphicClass>
+			</graphicData>
+		<statBases>
+			<MaxHitPoints>160</MaxHitPoints>
+				<WorkToMake>6000</WorkToMake>
+			<Mass>5.5</Mass>
+			<Flammability>0.8</Flammability>
+			<EquipDelay>3</EquipDelay>
+			<StuffEffectMultiplierArmor>0.15</StuffEffectMultiplierArmor>
+			</statBases>
+			<costList>
+				<Cloth>80</Cloth>
+				<Steel>45</Steel>
+				<ComponentIndustrial>2</ComponentIndustrial>
+				<MedicineIndustrial>2</MedicineIndustrial>
+			</costList>
+			<thingCategories>
+				<li>ApparelUtility</li>
+			</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/MedicalCarryRucksack/MedicalCarryRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north>
+					<offset>(0,-0.1)</offset>
+				</north>
+				<south>
+					<offset>(0,-0.08)</offset>
+				</south>
+				<east>
+					<offset>(-0.32,-0.05)</offset>
+					<thin><offset>(0.05,0)</offset></thin>
+					<hulk><offset>(-0.1,0)</offset></hulk>
+					<fat><offset>(-0.15,0)</offset></fat>
+				</east>
+				<west>
+					<offset>(0.32,-0.05)</offset>
+					<thin><offset>(-0.05,0)</offset></thin>
+					<hulk><offset>(0.1,0)</offset></hulk>
+					<fat><offset>(0.15,0)</offset></fat>
+				</west>
+				<male><scale>(0.75,0.75)</scale></male>
+				<female><scale>(0.75,0.75)</scale></female>
+				<thin><scale>(0.7,0.7)</scale></thin>
+				<hulk><scale>(0.9,0.9)</scale></hulk>
+				<fat><scale>(0.9,0.9)</scale></fat>
+			</wornGraphicData>
+			<tags>
+				<li>IndustrialBasic</li>
+			</tags>
+			</apparel>
+			<recipeMaker>
+				<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+				<researchPrerequisite>ComplexClothing</researchPrerequisite>
+				<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+				<workSkill>Crafting</workSkill>
+				<effectWorking>Tailor</effectWorking>
+				<soundWorking>Recipe_Tailor</soundWorking>
+				<recipeUsers Inherit="False">
+					<li>ElectricTailoringBench</li>
+					<li>HandTailoringBench</li>
+				</recipeUsers>
+				<useIngredientsForColor>false</useIngredientsForColor>
+				<skillRequirements>
+					<Crafting>4</Crafting>
+				</skillRequirements>
+				<displayPriority>315</displayPriority>
+			</recipeMaker>
+			<comps>
+				<li Class="Rucksacks.CompProperties_MedicalCarryRucksack">
+					<strapTicks>240</strapTicks>
+					<unstrapTicks>120</unstrapTicks>
+					<passengerInterceptRearArc>130</passengerInterceptRearArc>
+					<passengerInterceptDamageFactor>0.8</passengerInterceptDamageFactor>
+					<passengerInterceptCarrierDamageFactor>0.2</passengerInterceptCarrierDamageFactor>
+					<passengerBackDrawOffset>0.2</passengerBackDrawOffset>
+					<passengerSideDrawOffset>0.06</passengerSideDrawOffset>
+					<passengerAltitudeDrawOffset>0.025</passengerAltitudeDrawOffset>
+				</li>
+			</comps>
+		</ThingDef>
+
+		<ThingDef ParentName="ApparelMakeableBase">
+			<defName>Rucksack_PortableShield</defName>
+			<label>portable shield rucksack</label>
+			<description>A compact rucksack that unfolds into a portable ballistic shield. When worn, it can be deployed into nearby cover and later packed back into a wearable rucksack.</description>
+			<techLevel>Industrial</techLevel>
+			<graphicData>
+				<texPath>Things/Rucksacks/PortableShieldRucksack</texPath>
+				<graphicClass>Graphic_Single</graphicClass>
+			</graphicData>
+			<statBases>
+				<MaxHitPoints>180</MaxHitPoints>
+				<WorkToMake>9000</WorkToMake>
+				<Mass>8</Mass>
+				<Flammability>0.4</Flammability>
+				<EquipDelay>3</EquipDelay>
+				<StuffEffectMultiplierArmor>0.1</StuffEffectMultiplierArmor>
+			</statBases>
+			<costList>
+				<Steel>90</Steel>
+				<Plasteel>25</Plasteel>
+				<ComponentIndustrial>4</ComponentIndustrial>
+			</costList>
+			<thingCategories>
+				<li>ApparelUtility</li>
+			</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/PortableShieldRucksack/PortableShieldRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north>
+					<offset>(0,-0.1)</offset>
+				</north>
+				<south>
+					<offset>(0,-0.08)</offset>
+				</south>
+				<east>
+					<offset>(-0.3,-0.05)</offset>
+					<thin><offset>(0.05,0)</offset></thin>
+					<hulk><offset>(-0.1,0)</offset></hulk>
+					<fat><offset>(-0.15,0)</offset></fat>
+				</east>
+				<west>
+					<offset>(0.3,-0.05)</offset>
+					<thin><offset>(-0.05,0)</offset></thin>
+					<hulk><offset>(0.1,0)</offset></hulk>
+					<fat><offset>(0.15,0)</offset></fat>
+				</west>
+				<male><scale>(0.72,0.72)</scale></male>
+				<female><scale>(0.72,0.72)</scale></female>
+				<thin><scale>(0.68,0.68)</scale></thin>
+				<hulk><scale>(0.86,0.86)</scale></hulk>
+				<fat><scale>(0.86,0.86)</scale></fat>
+			</wornGraphicData>
+			<tags>
+				<li>IndustrialBasic</li>
+			</tags>
+			</apparel>
+			<recipeMaker>
+				<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+				<researchPrerequisite>Machining</researchPrerequisite>
+				<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+				<workSkill>Crafting</workSkill>
+				<effectWorking>Smith</effectWorking>
+				<soundWorking>Recipe_Machining</soundWorking>
+				<recipeUsers Inherit="False">
+					<li>TableMachining</li>
+				</recipeUsers>
+				<useIngredientsForColor>false</useIngredientsForColor>
+				<skillRequirements>
+					<Crafting>6</Crafting>
+				</skillRequirements>
+				<displayPriority>320</displayPriority>
+			</recipeMaker>
+		<comps>
+			<li Class="Rucksacks.CompProperties_PortableShieldRucksack">
+				<deployedThingDef>Rucksack_DeployedPortableShield</deployedThingDef>
+				<deployTicks>180</deployTicks>
+				<backShotDamageFactor>0.45</backShotDamageFactor>
+				<backShotMitigationRearArc>130</backShotMitigationRearArc>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="ApparelMakeableBase">
+		<defName>Rucksack_Breaching</defName>
+		<label>breaching rucksack</label>
+		<description>A demolition rucksack carrying a shaped breaching charge. When worn, it lets the wearer deploy the charge onto a structure, then arm it from the right-click menu for a short countdown.</description>
+		<techLevel>Industrial</techLevel>
+		<graphicData>
+			<texPath>Things/Rucksacks/BreachingRucksack</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>140</MaxHitPoints>
+			<WorkToMake>8000</WorkToMake>
+			<Mass>7</Mass>
+			<Flammability>0.8</Flammability>
+			<EquipDelay>3</EquipDelay>
+			<StuffEffectMultiplierArmor>0.1</StuffEffectMultiplierArmor>
+		</statBases>
+		<costList>
+			<Steel>55</Steel>
+			<Chemfuel>60</Chemfuel>
+			<ComponentIndustrial>3</ComponentIndustrial>
+		</costList>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/BreachingRucksack/BreachingRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north>
+					<offset>(0,-0.1)</offset>
+				</north>
+				<south>
+					<offset>(0,-0.08)</offset>
+				</south>
+				<east>
+					<offset>(-0.3,-0.05)</offset>
+					<thin><offset>(0.05,0)</offset></thin>
+					<hulk><offset>(-0.1,0)</offset></hulk>
+					<fat><offset>(-0.15,0)</offset></fat>
+				</east>
+				<west>
+					<offset>(0.3,-0.05)</offset>
+					<thin><offset>(-0.05,0)</offset></thin>
+					<hulk><offset>(0.1,0)</offset></hulk>
+					<fat><offset>(0.15,0)</offset></fat>
+				</west>
+				<male><scale>(0.72,0.72)</scale></male>
+				<female><scale>(0.72,0.72)</scale></female>
+				<thin><scale>(0.68,0.68)</scale></thin>
+				<hulk><scale>(0.86,0.86)</scale></hulk>
+				<fat><scale>(0.86,0.86)</scale></fat>
+			</wornGraphicData>
+			<tags>
+				<li>IndustrialBasic</li>
+			</tags>
+		</apparel>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+			<researchPrerequisite>IEDs</researchPrerequisite>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Smith</effectWorking>
+			<soundWorking>Recipe_Machining</soundWorking>
+			<recipeUsers Inherit="False">
+				<li>TableMachining</li>
+			</recipeUsers>
+			<useIngredientsForColor>false</useIngredientsForColor>
+			<skillRequirements>
+				<Crafting>6</Crafting>
+			</skillRequirements>
+			<displayPriority>325</displayPriority>
+		</recipeMaker>
+		<comps>
+			<li Class="Rucksacks.CompProperties_BreachingRucksack">
+				<deployTicks>180</deployTicks>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="ApparelMakeableBase">
+		<defName>Rucksack_Drone</defName>
+		<label>drone rucksack</label>
+		<description>A drone carrier rucksack with a three-drone magazine. When worn, it lets the wearer deploy one controllable explosive drone at a time.</description>
+		<techLevel>Industrial</techLevel>
+		<graphicData>
+			<texPath>Things/Rucksacks/DroneRucksack</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>150</MaxHitPoints>
+			<WorkToMake>9000</WorkToMake>
+			<Mass>7.5</Mass>
+			<Flammability>0.7</Flammability>
+			<EquipDelay>3</EquipDelay>
+			<StuffEffectMultiplierArmor>0.1</StuffEffectMultiplierArmor>
+		</statBases>
+		<costList>
+			<Steel>70</Steel>
+			<Plasteel>20</Plasteel>
+			<ComponentIndustrial>5</ComponentIndustrial>
+			<Chemfuel>40</Chemfuel>
+		</costList>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/DroneRucksack/DroneRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north>
+					<offset>(0,-0.1)</offset>
+				</north>
+				<south>
+					<offset>(0,-0.08)</offset>
+				</south>
+				<east>
+					<offset>(-0.3,-0.05)</offset>
+					<thin><offset>(0.05,0)</offset></thin>
+					<hulk><offset>(-0.1,0)</offset></hulk>
+					<fat><offset>(-0.15,0)</offset></fat>
+				</east>
+				<west>
+					<offset>(0.3,-0.05)</offset>
+					<thin><offset>(-0.05,0)</offset></thin>
+					<hulk><offset>(0.1,0)</offset></hulk>
+					<fat><offset>(0.15,0)</offset></fat>
+				</west>
+				<male><scale>(0.72,0.72)</scale></male>
+				<female><scale>(0.72,0.72)</scale></female>
+				<thin><scale>(0.68,0.68)</scale></thin>
+				<hulk><scale>(0.86,0.86)</scale></hulk>
+				<fat><scale>(0.86,0.86)</scale></fat>
+			</wornGraphicData>
+			<tags>
+				<li>IndustrialBasic</li>
+			</tags>
+		</apparel>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+			<researchPrerequisite>Machining</researchPrerequisite>
+			<workAmount>9000</workAmount>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Smith</effectWorking>
+			<soundWorking>Recipe_Machining</soundWorking>
+			<recipeUsers Inherit="False">
+				<li>TableMachining</li>
+			</recipeUsers>
+			<useIngredientsForColor>false</useIngredientsForColor>
+			<defaultIngredientFilter Inherit="False">
+				<categories>
+					<li>Root</li>
+				</categories>
+			</defaultIngredientFilter>
+			<skillRequirements>
+				<Crafting>7</Crafting>
+			</skillRequirements>
+			<displayPriority>330</displayPriority>
+		</recipeMaker>
+		<comps>
+			<li Class="Rucksacks.CompProperties_DroneRucksack">
+				<droneThingDef>Rucksack_KamikazeDrone</droneThingDef>
+				<reloadThingDef>Rucksack_DroneReloadPod</reloadThingDef>
+				<maxDrones>3</maxDrones>
+				<deployTicks>180</deployTicks>
+				<reloadTicks>180</reloadTicks>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="ApparelMakeableBase">
+		<defName>Rucksack_AutoTurret</defName>
+		<label>auto turret rucksack</label>
+		<description>A powered rucksack carrying a compact shoulder-mounted auto turret. When worn, it can be configured with a ranged weapon profile and will automatically engage hostile targets.</description>
+		<techLevel>Industrial</techLevel>
+		<graphicData>
+			<texPath>Things/Rucksacks/AutoTurretRucksack</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>170</MaxHitPoints>
+			<WorkToMake>11000</WorkToMake>
+			<Mass>10.5</Mass>
+			<Flammability>0.5</Flammability>
+			<EquipDelay>3</EquipDelay>
+			<StuffEffectMultiplierArmor>0.1</StuffEffectMultiplierArmor>
+		</statBases>
+		<costList>
+			<Steel>95</Steel>
+			<Plasteel>35</Plasteel>
+			<ComponentIndustrial>8</ComponentIndustrial>
+		</costList>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/AutoTurretRucksack/AutoTurretRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north>
+					<offset>(0,-0.1)</offset>
+				</north>
+				<south>
+					<offset>(0,-0.08)</offset>
+				</south>
+				<east>
+					<offset>(-0.3,-0.05)</offset>
+					<thin><offset>(0.05,0)</offset></thin>
+					<hulk><offset>(-0.1,0)</offset></hulk>
+					<fat><offset>(-0.15,0)</offset></fat>
+				</east>
+				<west>
+					<offset>(0.3,-0.05)</offset>
+					<thin><offset>(-0.05,0)</offset></thin>
+					<hulk><offset>(0.1,0)</offset></hulk>
+					<fat><offset>(0.15,0)</offset></fat>
+				</west>
+				<male><scale>(0.72,0.72)</scale></male>
+				<female><scale>(0.72,0.72)</scale></female>
+				<thin><scale>(0.68,0.68)</scale></thin>
+				<hulk><scale>(0.86,0.86)</scale></hulk>
+				<fat><scale>(0.86,0.86)</scale></fat>
+			</wornGraphicData>
+			<tags>
+				<li>IndustrialBasic</li>
+			</tags>
+		</apparel>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+			<researchPrerequisite>Machining</researchPrerequisite>
+			<workAmount>11000</workAmount>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Smith</effectWorking>
+			<soundWorking>Recipe_Machining</soundWorking>
+			<recipeUsers Inherit="False">
+				<li>TableMachining</li>
+			</recipeUsers>
+			<useIngredientsForColor>false</useIngredientsForColor>
+			<defaultIngredientFilter Inherit="False">
+				<categories>
+					<li>Root</li>
+				</categories>
+			</defaultIngredientFilter>
+			<skillRequirements>
+				<Crafting>8</Crafting>
+			</skillRequirements>
+			<displayPriority>332</displayPriority>
+		</recipeMaker>
+		<comps>
+			<li Class="Rucksacks.CompProperties_AutoTurretRucksack">
+				<targetScanIntervalTicks>30</targetScanIntervalTicks>
+				<ammoReloadIntervalTicks>60</ammoReloadIntervalTicks>
+				<lockOnTicks>60</lockOnTicks>
+				<targetSearchRadius>45</targetSearchRadius>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef>
+		<defName>Rucksack_DroneReloadPod</defName>
+		<label>drone reload pod</label>
+		<description>A sealed three-drone reload pod for a drone rucksack.</description>
+		<thingClass>Rucksacks.Thing_DroneReloadPod</thingClass>
+		<category>Item</category>
+		<useHitPoints>true</useHitPoints>
+		<alwaysHaulable>true</alwaysHaulable>
+		<altitudeLayer>Item</altitudeLayer>
+		<drawerType>MapMeshOnly</drawerType>
+		<selectable>true</selectable>
+		<graphicData>
+			<texPath>Things/Rucksacks/DroneRucksackReloadPod</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1,1)</drawSize>
+		</graphicData>
+		<stackLimit>10</stackLimit>
+		<statBases>
+			<MaxHitPoints>60</MaxHitPoints>
+			<MarketValue>130</MarketValue>
+			<WorkToMake>3500</WorkToMake>
+			<Mass>3</Mass>
+			<Flammability>0.8</Flammability>
+			<DeteriorationRate>2</DeteriorationRate>
+		</statBases>
+		<costList>
+			<Steel>35</Steel>
+			<ComponentIndustrial>2</ComponentIndustrial>
+			<Chemfuel>30</Chemfuel>
+		</costList>
+		<thingCategories>
+			<li>ItemsMisc</li>
+		</thingCategories>
+		<comps>
+			<li Class="CompProperties_Forbiddable"/>
+		</comps>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedComponent</unfinishedThingDef>
+			<researchPrerequisite>Machining</researchPrerequisite>
+			<workAmount>3500</workAmount>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Smith</effectWorking>
+			<soundWorking>Recipe_Machining</soundWorking>
+			<recipeUsers Inherit="False">
+				<li>TableMachining</li>
+			</recipeUsers>
+			<useIngredientsForColor>false</useIngredientsForColor>
+			<defaultIngredientFilter>
+				<categories>
+					<li>Root</li>
+				</categories>
+			</defaultIngredientFilter>
+			<skillRequirements>
+				<Crafting>6</Crafting>
+			</skillRequirements>
+			<displayPriority>331</displayPriority>
+		</recipeMaker>
+	</ThingDef>
+
+	<ThingDef>
+		<defName>Rucksack_KamikazeDrone</defName>
+		<label>kamikaze drone</label>
+		<description>A compact explosive drone deployed from a drone rucksack. It can be ordered to attack a target and will detonate on impact or when shot down.</description>
+		<thingClass>Rucksacks.Thing_KamikazeDrone</thingClass>
+		<category>Building</category>
+		<tickerType>Normal</tickerType>
+		<altitudeLayer>BuildingOnTop</altitudeLayer>
+		<drawerType>RealtimeOnly</drawerType>
+		<selectable>true</selectable>
+		<graphicData>
+			<texPath>Things/Rucksacks/KamikazeDrone</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(0.75,0.75)</drawSize>
+		</graphicData>
+		<size>(1,1)</size>
+		<passability>Standable</passability>
+		<fillPercent>0.2</fillPercent>
+		<castEdgeShadows>false</castEdgeShadows>
+		<statBases>
+			<MaxHitPoints>45</MaxHitPoints>
+			<Mass>1</Mass>
+			<Flammability>1</Flammability>
+			<Beauty>-2</Beauty>
+		</statBases>
+		<building>
+			<isInert>true</isInert>
+			<isEdifice>false</isEdifice>
+			<claimable>false</claimable>
+			<deconstructible>false</deconstructible>
+			<isTargetable>true</isTargetable>
+		</building>
+		<comps>
+			<li Class="Rucksacks.CompProperties_KamikazeDrone">
+				<moveSpeedPerTick>0.12</moveSpeedPerTick>
+				<impactRadius>0.45</impactRadius>
+				<packTicks>120</packTicks>
+				<explosionRadius>2.2</explosionRadius>
+				<explosionDamage>120</explosionDamage>
+				<armorPenetration>0.5</armorPenetration>
+			</li>
+			<li Class="RimWorld.CompProperties_Explosive">
+				<explosiveRadius>2.2</explosiveRadius>
+				<explosiveDamageType>Bomb</explosiveDamageType>
+				<damageAmountBase>120</damageAmountBase>
+				<armorPenetrationBase>0.5</armorPenetrationBase>
+				<applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>
+				<damageFalloff>true</damageFalloff>
+				<chanceToStartFire>0</chanceToStartFire>
+				<startWickHitPointsPercent>-1</startWickHitPointsPercent>
+				<explodeOnKilled>false</explodeOnKilled>
+				<wickTicks>1</wickTicks>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef>
+		<defName>Rucksack_AutoTurretMount</defName>
+		<label>auto turret rucksack mount</label>
+		<description>Hidden firing mount used by an auto turret rucksack.</description>
+		<thingClass>Rucksacks.Thing_AutoTurretRucksackMount</thingClass>
+		<category>Building</category>
+		<altitudeLayer>Item</altitudeLayer>
+		<drawerType>RealtimeOnly</drawerType>
+		<selectable>false</selectable>
+		<graphicData>
+			<texPath>Things/Rucksacks/AutoTurretRucksack</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(0.01,0.01)</drawSize>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>1</MaxHitPoints>
+			<Mass>0</Mass>
+			<Flammability>0</Flammability>
+		</statBases>
+		<size>(1,1)</size>
+		<passability>Standable</passability>
+		<fillPercent>0</fillPercent>
+		<building>
+			<isInert>true</isInert>
+			<isEdifice>false</isEdifice>
+			<claimable>false</claimable>
+			<deconstructible>false</deconstructible>
+			<isTargetable>false</isTargetable>
+		</building>
+	</ThingDef>
+
+	<ThingDef>
+		<defName>Rucksack_DeployedBreachingCharge</defName>
+		<label>breaching charge</label>
+		<description>A shaped explosive charge attached to a structure. Right-click it with a colonist to arm a five second countdown.</description>
+		<thingClass>Rucksacks.Thing_BreachingCharge</thingClass>
+		<category>Item</category>
+		<tickerType>Normal</tickerType>
+		<altitudeLayer>BuildingOnTop</altitudeLayer>
+		<drawerType>MapMeshOnly</drawerType>
+		<selectable>true</selectable>
+		<graphicData>
+			<texPath>Things/Rucksacks/DeployedBreachingCharge</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1,1)</drawSize>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>60</MaxHitPoints>
+			<Mass>3.5</Mass>
+			<Flammability>1</Flammability>
+		</statBases>
+		<thingCategories>
+			<li>ItemsMisc</li>
+		</thingCategories>
+		<comps>
+			<li Class="Rucksacks.CompProperties_BreachingCharge">
+				<armTicks>60</armTicks>
+				<countdownTicks>300</countdownTicks>
+				<evacuationRadius>5</evacuationRadius>
+			</li>
+			<li Class="RimWorld.CompProperties_Explosive">
+				<explosiveRadius>2.9</explosiveRadius>
+				<explosiveDamageType>Bomb</explosiveDamageType>
+				<damageAmountBase>650</damageAmountBase>
+				<armorPenetrationBase>2</armorPenetrationBase>
+				<applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>
+				<damageFalloff>false</damageFalloff>
+				<chanceToStartFire>0</chanceToStartFire>
+				<startWickHitPointsPercent>-1</startWickHitPointsPercent>
+				<wickTicks>300</wickTicks>
+				<drawWick>true</drawWick>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef>
+		<defName>Rucksack_DeployedPortableShield</defName>
+		<label>portable shield</label>
+		<description>A deployed portable shield rucksack. It provides cover like a short barricade and can be packed back into a wearable rucksack.</description>
+		<thingClass>Rucksacks.Building_PortableShield</thingClass>
+		<category>Building</category>
+		<altitudeLayer>Building</altitudeLayer>
+		<drawerType>MapMeshOnly</drawerType>
+		<graphicData>
+			<texPath>Things/Rucksacks/DeployedPortableShield</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(3,3)</drawSize>
+		</graphicData>
+		<size>(3,1)</size>
+		<rotatable>true</rotatable>
+		<passability>PassThroughOnly</passability>
+		<pathCost>42</pathCost>
+		<fillPercent>0.65</fillPercent>
+		<castEdgeShadows>false</castEdgeShadows>
+		<statBases>
+			<MaxHitPoints>180</MaxHitPoints>
+			<Flammability>0.4</Flammability>
+			<Beauty>-2</Beauty>
+		</statBases>
+		<building>
+			<isInert>true</isInert>
+			<isEdifice>true</isEdifice>
+			<claimable>false</claimable>
+		</building>
+		<comps>
+			<li Class="Rucksacks.CompProperties_DeployedPortableShield">
+				<packedThingDef>Rucksack_PortableShield</packedThingDef>
+				<packTicks>180</packTicks>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<WorkGiverDef>
+		<defName>Rucksack_ReloadDroneRucksackWorkGiver</defName>
+		<label>reload drone rucksacks</label>
+		<giverClass>Rucksacks.WorkGiver_ReloadDroneRucksack</giverClass>
+		<workType>Hauling</workType>
+		<verb>reload</verb>
+		<gerund>reloading</gerund>
+		<priorityInType>110</priorityInType>
+		<requiredCapacities>
+			<li>Manipulation</li>
+		</requiredCapacities>
+		<canBeDoneByMechs>false</canBeDoneByMechs>
+	</WorkGiverDef>
+
+	<JobDef>
+		<defName>Rucksack_StrapPawn</defName>
+		<driverClass>Rucksacks.JobDriver_StrapPawn</driverClass>
+		<reportString>using rucksack straps.</reportString>
+		<playerInterruptible>false</playerInterruptible>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+		<JobDef>
+			<defName>Rucksack_PassengerCarried</defName>
+			<driverClass>Rucksacks.JobDriver_RucksackPassengerCarried</driverClass>
+			<reportString>strapped to rucksack.</reportString>
+			<playerInterruptible>true</playerInterruptible>
+			<casualInterruptible>false</casualInterruptible>
+			<neverFleeFromEnemies>true</neverFleeFromEnemies>
+			<alwaysShowWeapon>true</alwaysShowWeapon>
+		</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_DeployShield</defName>
+		<driverClass>Rucksacks.JobDriver_DeployShieldRucksack</driverClass>
+		<reportString>deploying portable shield.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_PackPortableShield</defName>
+		<driverClass>Rucksacks.JobDriver_PackPortableShield</driverClass>
+		<reportString>packing portable shield.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_DeployBreachingCharge</defName>
+		<driverClass>Rucksacks.JobDriver_DeployBreachingRucksack</driverClass>
+		<reportString>deploying breaching charge.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_ArmBreachingCharge</defName>
+		<driverClass>Rucksacks.JobDriver_ArmBreachingCharge</driverClass>
+		<reportString>arming breaching charge.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_DeployDrone</defName>
+		<driverClass>Rucksacks.JobDriver_DeployDroneRucksack</driverClass>
+		<reportString>deploying drone.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_PackKamikazeDrone</defName>
+		<driverClass>Rucksacks.JobDriver_PackKamikazeDrone</driverClass>
+		<reportString>packing drone.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_ReloadDroneRucksack</defName>
+		<driverClass>Rucksacks.JobDriver_ReloadDroneRucksack</driverClass>
+		<reportString>reloading drone rucksack.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_CryoFreezeTarget</defName>
+		<driverClass>Rucksacks.JobDriver_CryoFreezeTarget</driverClass>
+		<reportString>cryo-freezing TargetA.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<HediffDef>
+		<defName>Rucksack_CarryingPassenger</defName>
+		<label>carrying passenger</label>
+		<description>This pawn is carrying another pawn in a medical carry rucksack.</description>
+		<isBad>true</isBad>
+		<scenarioCanAdd>false</scenarioCanAdd>
+		<stages>
+			<li>
+				<statFactors>
+					<MoveSpeed>0.55</MoveSpeed>
+				</statFactors>
+			</li>
+		</stages>
+	</HediffDef>
+
+	<HediffDef>
+		<defName>Rucksack_CryoStasis</defName>
+		<label>cryogenic stasis</label>
+		<labelNoun>cryogenic stasis</labelNoun>
+		<description>This pawn has been placed in deep cryogenic stasis. They are unconscious, immune to bleeding, and untargetable by attacks. The stasis decays slowly; doctor tending speeds the thawing process. On thaw, the pawn wakes with hypothermia, frostbite on extremities, and exhaustion.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<defaultLabelColor>(0.55, 0.85, 1.0)</defaultLabelColor>
+		<initialSeverity>1</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<isBad>false</isBad>
+		<scenarioCanAdd>false</scenarioCanAdd>
+		<stages>
+			<li>
+				<label>thawing</label>
+				<becomeVisible>true</becomeVisible>
+				<tendable>true</tendable>
+				<painOffset>0.05</painOffset>
+				<capMods>
+					<li><capacity>Consciousness</capacity><setMax>0.1</setMax></li>
+					<li><capacity>Moving</capacity><setMax>0</setMax></li>
+					<li><capacity>Manipulation</capacity><setMax>0</setMax></li>
+				</capMods>
+			</li>
+			<li>
+				<minSeverity>0.5</minSeverity>
+				<label>frozen</label>
+				<becomeVisible>true</becomeVisible>
+				<tendable>false</tendable>
+				<painOffset>-1</painOffset>
+				<painFactor>0</painFactor>
+				<hungerRateFactorOffset>-1</hungerRateFactorOffset>
+				<restFallFactorOffset>-1</restFallFactorOffset>
+				<statOffsets>
+					<BleedRateMultiplier>-1</BleedRateMultiplier>
+				</statOffsets>
+				<capMods>
+					<li><capacity>Consciousness</capacity><setMax>0</setMax></li>
+					<li><capacity>Moving</capacity><setMax>0</setMax></li>
+					<li><capacity>Manipulation</capacity><setMax>0</setMax></li>
+				</capMods>
+			</li>
+		</stages>
+		<comps>
+			<li Class="HediffCompProperties_SeverityPerDay">
+				<severityPerDay>-0.25</severityPerDay>
+			</li>
+			<li Class="HediffCompProperties_TendDuration">
+				<baseTendDurationHours>12</baseTendDurationHours>
+				<severityPerDayTended>-0.4</severityPerDayTended>
+				<tendOverlapHours>4</tendOverlapHours>
+			</li>
+			<li Class="Rucksacks.HediffCompProperties_CryoOnRemoved">
+				<wakeHypothermiaSeverity>0.4</wakeHypothermiaSeverity>
+				<wakeSleepDeprivationSeverity>0.5</wakeSleepDeprivationSeverity>
+				<wakeFrostbiteCountMin>3</wakeFrostbiteCountMin>
+				<wakeFrostbiteCountMax>5</wakeFrostbiteCountMax>
+				<wakeFrostbiteDamageMin>2</wakeFrostbiteDamageMin>
+				<wakeFrostbiteDamageMax>8</wakeFrostbiteDamageMax>
+			</li>
+		</comps>
+	</HediffDef>
+</Defs>
