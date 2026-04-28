@@ -14,7 +14,7 @@ namespace Rucksacks
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            CompCryoRucksack comp = TempGetCryoComp(pawn);
+            CompCryoRucksack comp = RucksackUtility.GetCryoComp(pawn);
             RucksackDebug.Trace("CryoFreezeTargetJob start pawn=" + RucksackDebug.PawnSummary(pawn) +
                 " target=" + RucksackDebug.TargetSummary(TargetA) +
                 " job=" + RucksackDebug.JobSummary(job) +
@@ -33,7 +33,7 @@ namespace Rucksacks
                 Pawn target = TargetThingA as Pawn;
                 if (target == null || target.Dead) return true;
                 if (cryoDef != null && target.health.hediffSet.HasHediff(cryoDef)) return true;
-                if (TempGetCryoComp(pawn) == null) return true;
+                if (RucksackUtility.GetCryoComp(pawn) == null) return true;
                 return false;
             });
 
@@ -51,23 +51,12 @@ namespace Rucksacks
             yield return Toils_General.Do(() =>
             {
                 Pawn target = TargetThingA as Pawn;
-                CompCryoRucksack live = TempGetCryoComp(pawn);
+                CompCryoRucksack live = RucksackUtility.GetCryoComp(pawn);
                 if (target == null || live == null || !live.TryFreezePawn(target, FreezeReason.ManualTarget))
                 {
                     EndJobWith(JobCondition.Incompletable);
                 }
             });
-        }
-
-        private static CompCryoRucksack TempGetCryoComp(Pawn p)
-        {
-            if (p?.apparel == null) return null;
-            for (int i = 0; i < p.apparel.WornApparel.Count; i++)
-            {
-                CompCryoRucksack c = p.apparel.WornApparel[i].GetComp<CompCryoRucksack>();
-                if (c != null) return c;
-            }
-            return null;
         }
     }
 }
