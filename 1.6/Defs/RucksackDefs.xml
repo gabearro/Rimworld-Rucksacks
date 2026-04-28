@@ -277,12 +277,12 @@
 	</ThingDef>
 
 	<ThingDef ParentName="ApparelMakeableBase">
-		<defName>Apparel_CryoStasisRucksack</defName>
-		<label>cryo-stasis rucksack</label>
+		<defName>Rucksack_Cryo</defName>
+		<label>cryo rucksack</label>
 		<description>A single-use cryogenic stasis pack worn on the back. When the wearer is fatally wounded, the pack auto-deploys, freezing them in deep stasis until they can be thawed. Can also be used manually to freeze the wearer or another pawn. Consumed on use. Frozen pawns are immune to attacks but vulnerable to kidnap.</description>
 		<techLevel>Spacer</techLevel>
 		<graphicData>
-			<texPath>Things/Rucksacks/MedicalCarryRucksack</texPath>
+			<texPath>Things/Rucksacks/CryoStasisRucksack</texPath>
 			<graphicClass>Graphic_Single</graphicClass>
 		</graphicData>
 		<statBases>
@@ -309,7 +309,7 @@
 			<layers>
 				<li>Rucksack</li>
 			</layers>
-			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/MedicalCarryRucksack/MedicalCarryRucksack</wornGraphicPath>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/CryoStasisRucksack/CryoStasisRucksack</wornGraphicPath>
 			<wornGraphicData>
 				<renderUtilityAsPack>true</renderUtilityAsPack>
 				<north><offset>(0,-0.1)</offset></north>
@@ -344,6 +344,7 @@
 				<freezeTicks>240</freezeTicks>
 				<autoTriggerLethalThreshold>6000</autoTriggerLethalThreshold>
 				<autoTriggerGraceTicks>600</autoTriggerGraceTicks>
+				<autoTriggerEmergencyBufferTicks>120</autoTriggerEmergencyBufferTicks>
 				<autoTriggerNearbyAllyRadius>12</autoTriggerNearbyAllyRadius>
 			</li>
 		</comps>
@@ -541,6 +542,316 @@
 		</comps>
 	</ThingDef>
 
+	<ThingDef ParentName="ApparelMakeableBase">
+		<defName>Rucksack_Decoy</defName>
+		<label>decoy rucksack</label>
+		<description>A combat rucksack with a compact deployable target decoy. When worn, it lets the wearer place a lure that hostile shooters can target.</description>
+		<techLevel>Industrial</techLevel>
+		<graphicData>
+			<texPath>Things/Rucksacks/DecoyRucksack</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>150</MaxHitPoints>
+			<WorkToMake>8500</WorkToMake>
+			<Mass>6.5</Mass>
+			<Flammability>0.7</Flammability>
+			<EquipDelay>3</EquipDelay>
+			<StuffEffectMultiplierArmor>0.1</StuffEffectMultiplierArmor>
+		</statBases>
+		<costList>
+			<Steel>55</Steel>
+			<Cloth>45</Cloth>
+			<ComponentIndustrial>4</ComponentIndustrial>
+			<Chemfuel>20</Chemfuel>
+		</costList>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/DecoyRucksack/DecoyRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north><offset>(0,-0.1)</offset></north>
+				<south><offset>(0,-0.08)</offset></south>
+				<east>
+					<offset>(-0.3,-0.05)</offset>
+					<thin><offset>(0.05,0)</offset></thin>
+					<hulk><offset>(-0.1,0)</offset></hulk>
+					<fat><offset>(-0.15,0)</offset></fat>
+				</east>
+				<west>
+					<offset>(0.3,-0.05)</offset>
+					<thin><offset>(-0.05,0)</offset></thin>
+					<hulk><offset>(0.1,0)</offset></hulk>
+					<fat><offset>(0.15,0)</offset></fat>
+				</west>
+				<male><scale>(0.72,0.72)</scale></male>
+				<female><scale>(0.72,0.72)</scale></female>
+				<thin><scale>(0.68,0.68)</scale></thin>
+				<hulk><scale>(0.86,0.86)</scale></hulk>
+				<fat><scale>(0.86,0.86)</scale></fat>
+			</wornGraphicData>
+			<tags>
+				<li>IndustrialBasic</li>
+			</tags>
+		</apparel>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+			<researchPrerequisite>Machining</researchPrerequisite>
+			<workAmount>8500</workAmount>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Smith</effectWorking>
+			<soundWorking>Recipe_Machining</soundWorking>
+			<recipeUsers Inherit="False">
+				<li>TableMachining</li>
+			</recipeUsers>
+			<useIngredientsForColor>false</useIngredientsForColor>
+			<defaultIngredientFilter Inherit="False">
+				<categories>
+					<li>Root</li>
+				</categories>
+			</defaultIngredientFilter>
+			<skillRequirements>
+				<Crafting>6</Crafting>
+			</skillRequirements>
+			<displayPriority>334</displayPriority>
+		</recipeMaker>
+		<comps>
+			<li Class="Rucksacks.CompProperties_DecoyRucksack">
+				<decoyThingDef>Rucksack_DeployedDecoy</decoyThingDef>
+				<deployTicks>120</deployTicks>
+				<cooldownTicks>900</cooldownTicks>
+				<lifetimeTicks>1800</lifetimeTicks>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="ApparelMakeableBase">
+		<defName>Rucksack_Triage</defName>
+		<label>triage rucksack</label>
+		<description>A medical rucksack with a compact stabilization kit. When worn, it automatically spends loaded medicine charges to stabilize bleeding nearby allies.</description>
+		<techLevel>Industrial</techLevel>
+		<graphicData>
+			<texPath>Things/Rucksacks/TriageRucksack</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>140</MaxHitPoints>
+			<WorkToMake>7500</WorkToMake>
+			<Mass>5.5</Mass>
+			<Flammability>0.8</Flammability>
+			<EquipDelay>3</EquipDelay>
+			<StuffEffectMultiplierArmor>0.1</StuffEffectMultiplierArmor>
+		</statBases>
+		<costList>
+			<Cloth>70</Cloth>
+			<Steel>30</Steel>
+			<ComponentIndustrial>3</ComponentIndustrial>
+			<MedicineIndustrial>4</MedicineIndustrial>
+		</costList>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/TriageRucksack/TriageRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north><offset>(0,-0.1)</offset></north>
+				<south><offset>(0,-0.08)</offset></south>
+				<east>
+					<offset>(-0.3,-0.05)</offset>
+					<thin><offset>(0.05,0)</offset></thin>
+					<hulk><offset>(-0.1,0)</offset></hulk>
+					<fat><offset>(-0.15,0)</offset></fat>
+				</east>
+				<west>
+					<offset>(0.3,-0.05)</offset>
+					<thin><offset>(-0.05,0)</offset></thin>
+					<hulk><offset>(0.1,0)</offset></hulk>
+					<fat><offset>(0.15,0)</offset></fat>
+				</west>
+				<male><scale>(0.72,0.72)</scale></male>
+				<female><scale>(0.72,0.72)</scale></female>
+				<thin><scale>(0.68,0.68)</scale></thin>
+				<hulk><scale>(0.86,0.86)</scale></hulk>
+				<fat><scale>(0.86,0.86)</scale></fat>
+			</wornGraphicData>
+			<tags>
+				<li>IndustrialBasic</li>
+			</tags>
+		</apparel>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+			<researchPrerequisite>ComplexClothing</researchPrerequisite>
+			<workAmount>7500</workAmount>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Tailor</effectWorking>
+			<soundWorking>Recipe_Tailor</soundWorking>
+			<recipeUsers Inherit="False">
+				<li>ElectricTailoringBench</li>
+				<li>HandTailoringBench</li>
+			</recipeUsers>
+			<useIngredientsForColor>false</useIngredientsForColor>
+			<skillRequirements>
+				<Crafting>5</Crafting>
+			</skillRequirements>
+			<displayPriority>336</displayPriority>
+		</recipeMaker>
+		<comps>
+			<li Class="Rucksacks.CompProperties_TriageRucksack">
+				<stabilizedHediffDef>Rucksack_TriageStabilized</stabilizedHediffDef>
+				<maxCharges>6</maxCharges>
+				<chargesPerMedicine>2</chargesPerMedicine>
+				<scanIntervalTicks>180</scanIntervalTicks>
+				<stabilizeTicks>2500</stabilizeTicks>
+				<maxTendedHediffsPerCharge>4</maxTendedHediffsPerCharge>
+				<scanRadius>7</scanRadius>
+				<tendQuality>0.45</tendQuality>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="ApparelMakeableBase">
+		<defName>Rucksack_Relay</defName>
+		<label>relay rucksack</label>
+		<description>A radio relay rucksack that broadcasts targeting data to nearby colonists, improving coordinated ranged fire while active.</description>
+		<techLevel>Industrial</techLevel>
+		<graphicData>
+			<texPath>Things/Rucksacks/RelayRucksack</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>145</MaxHitPoints>
+			<WorkToMake>9000</WorkToMake>
+			<Mass>6</Mass>
+			<Flammability>0.5</Flammability>
+			<EquipDelay>3</EquipDelay>
+			<StuffEffectMultiplierArmor>0.1</StuffEffectMultiplierArmor>
+		</statBases>
+		<costList>
+			<Steel>45</Steel>
+			<ComponentIndustrial>5</ComponentIndustrial>
+			<Gold>15</Gold>
+		</costList>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/RelayRucksack/RelayRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north><offset>(0,-0.1)</offset></north>
+				<south><offset>(0,-0.08)</offset></south>
+				<east>
+					<offset>(-0.3,-0.05)</offset>
+					<thin><offset>(0.05,0)</offset></thin>
+					<hulk><offset>(-0.1,0)</offset></hulk>
+					<fat><offset>(-0.15,0)</offset></fat>
+				</east>
+				<west>
+					<offset>(0.3,-0.05)</offset>
+					<thin><offset>(-0.05,0)</offset></thin>
+					<hulk><offset>(0.1,0)</offset></hulk>
+					<fat><offset>(0.15,0)</offset></fat>
+				</west>
+				<male><scale>(0.72,0.72)</scale></male>
+				<female><scale>(0.72,0.72)</scale></female>
+				<thin><scale>(0.68,0.68)</scale></thin>
+				<hulk><scale>(0.86,0.86)</scale></hulk>
+				<fat><scale>(0.86,0.86)</scale></fat>
+			</wornGraphicData>
+			<tags>
+				<li>IndustrialBasic</li>
+			</tags>
+		</apparel>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+			<researchPrerequisite>MicroelectronicsBasics</researchPrerequisite>
+			<workAmount>9000</workAmount>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Smith</effectWorking>
+			<soundWorking>Recipe_Machining</soundWorking>
+			<recipeUsers Inherit="False">
+				<li>TableMachining</li>
+			</recipeUsers>
+			<useIngredientsForColor>false</useIngredientsForColor>
+			<defaultIngredientFilter Inherit="False">
+				<categories>
+					<li>Root</li>
+				</categories>
+			</defaultIngredientFilter>
+			<skillRequirements>
+				<Crafting>6</Crafting>
+			</skillRequirements>
+			<displayPriority>338</displayPriority>
+		</recipeMaker>
+		<comps>
+			<li Class="Rucksacks.CompProperties_RelayRucksack">
+				<linkedHediffDef>Rucksack_RelayLinked</linkedHediffDef>
+				<pulseIntervalTicks>60</pulseIntervalTicks>
+				<linkDurationTicks>180</linkDurationTicks>
+				<radius>12</radius>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef>
+		<defName>Rucksack_DeployedDecoy</defName>
+		<label>target decoy</label>
+		<description>A compact lure deployed from a decoy rucksack. Hostile shooters can target it until it is destroyed or times out.</description>
+		<thingClass>Rucksacks.Thing_RucksackDecoy</thingClass>
+		<category>Building</category>
+		<tickerType>Normal</tickerType>
+		<useHitPoints>true</useHitPoints>
+		<altitudeLayer>BuildingOnTop</altitudeLayer>
+		<drawerType>MapMeshOnly</drawerType>
+		<selectable>true</selectable>
+		<graphicData>
+			<texPath>Things/Rucksacks/DeployedDecoy</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+			<drawSize>(1,1)</drawSize>
+		</graphicData>
+		<size>(1,1)</size>
+		<passability>Standable</passability>
+		<fillPercent>0.2</fillPercent>
+		<castEdgeShadows>false</castEdgeShadows>
+		<statBases>
+			<MaxHitPoints>120</MaxHitPoints>
+			<Mass>2</Mass>
+			<Flammability>0.6</Flammability>
+			<Beauty>-4</Beauty>
+		</statBases>
+		<building>
+			<isInert>true</isInert>
+			<isEdifice>false</isEdifice>
+			<claimable>false</claimable>
+			<deconstructible>false</deconstructible>
+			<isTargetable>true</isTargetable>
+		</building>
+	</ThingDef>
+
 	<ThingDef>
 		<defName>Rucksack_DroneReloadPod</defName>
 		<label>drone reload pod</label>
@@ -638,15 +949,19 @@
 				<moveSpeedPerTick>0.12</moveSpeedPerTick>
 				<impactRadius>0.45</impactRadius>
 				<packTicks>120</packTicks>
-				<explosionRadius>2.2</explosionRadius>
-				<explosionDamage>120</explosionDamage>
-				<armorPenetration>0.5</armorPenetration>
+				<explosionRadius>3.1</explosionRadius>
+				<explosionDamage>150</explosionDamage>
+				<armorPenetration>0.65</armorPenetration>
+				<shrapnelCount>24</shrapnelCount>
+				<shrapnelDamage>9</shrapnelDamage>
+				<shrapnelRadius>4.5</shrapnelRadius>
+				<shrapnelArmorPenetration>0.35</shrapnelArmorPenetration>
 			</li>
 			<li Class="RimWorld.CompProperties_Explosive">
-				<explosiveRadius>2.2</explosiveRadius>
+				<explosiveRadius>3.1</explosiveRadius>
 				<explosiveDamageType>Bomb</explosiveDamageType>
-				<damageAmountBase>120</damageAmountBase>
-				<armorPenetrationBase>0.5</armorPenetrationBase>
+				<damageAmountBase>150</damageAmountBase>
+				<armorPenetrationBase>0.65</armorPenetrationBase>
 				<applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>
 				<damageFalloff>true</damageFalloff>
 				<chanceToStartFire>0</chanceToStartFire>
@@ -837,6 +1152,13 @@
 	</JobDef>
 
 	<JobDef>
+		<defName>Rucksack_DeployDecoy</defName>
+		<driverClass>Rucksacks.JobDriver_DeployDecoyRucksack</driverClass>
+		<reportString>deploying decoy.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
 		<defName>Rucksack_PackKamikazeDrone</defName>
 		<driverClass>Rucksacks.JobDriver_PackKamikazeDrone</driverClass>
 		<reportString>packing drone.</reportString>
@@ -888,6 +1210,7 @@
 			<li>
 				<label>thawing</label>
 				<becomeVisible>true</becomeVisible>
+				<totalBleedFactor>0</totalBleedFactor>
 				<painOffset>0.05</painOffset>
 				<capMods>
 					<li><capacity>Consciousness</capacity><setMax>0.1</setMax></li>
@@ -903,11 +1226,9 @@
 				<painFactor>0</painFactor>
 				<hungerRateFactorOffset>-1</hungerRateFactorOffset>
 				<restFallFactorOffset>-1</restFallFactorOffset>
-				<statOffsets>
-					<BleedRateMultiplier>-1</BleedRateMultiplier>
-				</statOffsets>
+				<totalBleedFactor>0</totalBleedFactor>
 				<capMods>
-					<li><capacity>Consciousness</capacity><setMax>0</setMax></li>
+					<li><capacity>Consciousness</capacity><setMax>0.1</setMax></li>
 					<li><capacity>Moving</capacity><setMax>0</setMax></li>
 					<li><capacity>Manipulation</capacity><setMax>0</setMax></li>
 				</capMods>
@@ -915,12 +1236,12 @@
 		</stages>
 		<comps>
 			<li Class="HediffCompProperties_SeverityPerDay">
-				<severityPerDay>-0.25</severityPerDay>
+				<severityPerDay>-1</severityPerDay>
 			</li>
 			<li Class="HediffCompProperties_TendDuration">
-				<baseTendDurationHours>12</baseTendDurationHours>
-				<severityPerDayTended>-0.4</severityPerDayTended>
-				<tendOverlapHours>4</tendOverlapHours>
+				<baseTendDurationHours>8</baseTendDurationHours>
+				<severityPerDayTended>-3</severityPerDayTended>
+				<tendOverlapHours>2</tendOverlapHours>
 			</li>
 			<li Class="Rucksacks.HediffCompProperties_CryoOnRemoved">
 				<wakeHypothermiaSeverity>0.4</wakeHypothermiaSeverity>
@@ -930,6 +1251,54 @@
 				<wakeFrostbiteDamageMin>2</wakeFrostbiteDamageMin>
 				<wakeFrostbiteDamageMax>8</wakeFrostbiteDamageMax>
 			</li>
+		</comps>
+	</HediffDef>
+
+	<HediffDef>
+		<defName>Rucksack_TriageStabilized</defName>
+		<label>triage stabilized</label>
+		<description>This pawn has been rapidly stabilized by a triage rucksack, reducing bleeding while the temporary dressing holds.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<initialSeverity>1</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<isBad>false</isBad>
+		<scenarioCanAdd>false</scenarioCanAdd>
+		<stages>
+			<li>
+				<totalBleedFactor>0.35</totalBleedFactor>
+				<painOffset>-0.05</painOffset>
+			</li>
+		</stages>
+		<comps>
+			<li Class="HediffCompProperties_Disappears">
+				<showRemainingTime>true</showRemainingTime>
+			</li>
+			<li Class="HediffCompProperties_DisappearsOnDeath"/>
+		</comps>
+	</HediffDef>
+
+	<HediffDef>
+		<defName>Rucksack_RelayLinked</defName>
+		<label>relay linked</label>
+		<description>This pawn is receiving short range combat data from a relay rucksack.</description>
+		<hediffClass>HediffWithComps</hediffClass>
+		<initialSeverity>1</initialSeverity>
+		<maxSeverity>1</maxSeverity>
+		<isBad>false</isBad>
+		<scenarioCanAdd>false</scenarioCanAdd>
+		<stages>
+			<li>
+				<statOffsets>
+					<ShootingAccuracyPawn>3</ShootingAccuracyPawn>
+					<AimingDelayFactor>-0.2</AimingDelayFactor>
+				</statOffsets>
+			</li>
+		</stages>
+		<comps>
+			<li Class="HediffCompProperties_Disappears">
+				<showRemainingTime>false</showRemainingTime>
+			</li>
+			<li Class="HediffCompProperties_DisappearsOnDeath"/>
 		</comps>
 	</HediffDef>
 </Defs>

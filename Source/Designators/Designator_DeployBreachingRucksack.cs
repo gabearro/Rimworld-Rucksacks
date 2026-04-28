@@ -1,0 +1,118 @@
+using RimWorld;
+using UnityEngine;
+using Verse;
+using Verse.AI;
+
+namespace Rucksacks
+{
+    public class Designator_DeployBreachingRucksack : Designator
+    {
+        private readonly Pawn wearer;
+        private readonly CompBreachingRucksack comp;
+
+        public Designator_DeployBreachingRucksack(Pawn wearer, CompBreachingRucksack comp)
+        {
+            this.wearer = wearer;
+            this.comp = comp;
+            defaultLabel = "Deploy breaching charge";
+            defaultDesc = "Choose a structure to attach the breaching charge to.";
+            icon = TexCommand.Install;
+            useMouseIcon = true;
+            soundDragSustain = SoundDefOf.Designate_DragStandard;
+            soundDragChanged = SoundDefOf.Designate_DragStandard_Changed;
+            soundSucceeded = SoundDefOf.Designate_Claim;
+            hotKey = KeyBindingDefOf.Misc1;
+        }
+
+        public override AcceptanceReport CanDesignateCell(IntVec3 c)
+        {
+            if (!CanUseDesignator(out string reason))
+            {
+                return reason;
+            }
+            if (wearer.Map != Map)
+            {
+                return "Cannot deploy breaching charge on another map.";
+            }
+
+            Thing structure = RucksackUtility.GetBreachableStructureAt(c, wearer.Map);
+            if (!RucksackUtility.CanDeployBreachingChargeAt(structure, c, wearer.Map, comp.DeployedThingDef, out reason))
+            {
+                return reason;
+            }
+            if (!wearer.CanReach(structure, PathEndMode.Touch, Danger.Deadly))
+            {
+                return "No path to target structure.";
+            }
+
+            return AcceptanceReport.WasAccepted;
+        }
+
+        public override void DesignateSingleCell(IntVec3 c)
+        {
+            AcceptanceReport report = CanDesignateCell(c);
+            if (!report.Accepted)
+            {
+                Messages.Message(report.Reason, MessageTypeDefOf.RejectInput, historical: false);
+                return;
+            }
+
+            Thing structure = RucksackUtility.GetBreachableStructureAt(c, wearer.Map);
+            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployBreachingCharge, structure, c);
+            wearer.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+            Find.DesignatorManager.Deselect();
+        }
+
+        public override void SelectedUpdate()
+        {
+            GenDraw.DrawNoBuildEdgeLines();
+            GenUI.RenderMouseoverBracket();
+            DrawPlacementGhost();
+        }
+
+        public override bool CanRemainSelected()
+        {
+            return CanUseDesignator(out _);
+        }
+
+        private bool CanUseDesignator(out string reason)
+        {
+            reason = null;
+            if (wearer == null || comp == null || comp.DeployedThingDef == null)
+            {
+                reason = "Missing breaching charge ThingDef.";
+                return false;
+            }
+            if (wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || !wearer.Spawned)
+            {
+                reason = "Selected pawn cannot deploy the charge right now.";
+                return false;
+            }
+            if (RucksackUtility.GetBreachingRucksackComp(wearer) != comp)
+            {
+                reason = "Selected pawn is no longer wearing this rucksack.";
+                return false;
+            }
+            return true;
+        }
+
+        private void DrawPlacementGhost()
+        {
+            if (wearer?.Map == null || Map != wearer.Map || comp?.DeployedThingDef == null)
+            {
+                return;
+            }
+
+            IntVec3 cell = UI.MouseCell();
+            if (!cell.InBounds(wearer.Map))
+            {
+                return;
+            }
+
+            Color ghostColor = CanDesignateCell(cell).Accepted
+                ? Designator_Place.CanPlaceColor
+                : Designator_Place.CannotPlaceColor;
+            GhostDrawer.DrawGhostThing(cell, Rot4.North, comp.DeployedThingDef, null, ghostColor, AltitudeLayer.Blueprint);
+        }
+    }
+}

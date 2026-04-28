@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using RimWorld;
 using Verse;
@@ -10,6 +11,7 @@ namespace Rucksacks
         public int freezeTicks = 240;
         public int autoTriggerLethalThreshold = 6000;
         public int autoTriggerGraceTicks = 600;
+        public int autoTriggerEmergencyBufferTicks = 120;
         public float autoTriggerNearbyAllyRadius = 12f;
 
         public CompProperties_CryoRucksack()
@@ -55,7 +57,7 @@ namespace Rucksacks
             Command_Action selfFreezeCommand = new Command_Action
             {
                 defaultLabel = "Cryo-freeze self",
-                defaultDesc = "Activate the cryo-stasis rucksack on yourself immediately. Consumes the rucksack.",
+                defaultDesc = "Activate the cryo rucksack on yourself immediately. Consumes the rucksack.",
                 icon = TexCommand.HoldOpen,
                 action = () =>
                 {
@@ -93,7 +95,7 @@ namespace Rucksacks
                 return;
             }
 
-            if (!IsLethalCondition(wearer))
+            if (!TryGetBloodLossDeathTicks(wearer, out int ticksUntilDeath))
             {
                 pendingAutoTriggerStartTick = -1;
                 return;
@@ -107,7 +109,11 @@ namespace Rucksacks
                     RucksackDebug.PawnSummary(wearer));
             }
 
-            if (AnyAlliedRescuerEnRoute(wearer))
+            int graceTicks = Props?.autoTriggerGraceTicks ?? 600;
+            int emergencyBufferTicks = Math.Max(60, Props?.autoTriggerEmergencyBufferTicks ?? 120);
+            bool deathBeforeGrace = ticksUntilDeath <= graceTicks + emergencyBufferTicks;
+
+            if (!deathBeforeGrace && AnyAlliedRescuerEnRoute(wearer))
             {
                 RucksackDebug.TraceThrottled("cryo.autotrigger.defer." + wearer.ThingID,
                     "CryoAutoTrigger deferring; ally en route wearer=" +
@@ -115,23 +121,25 @@ namespace Rucksacks
                 return;
             }
 
-            int graceTicks = Props?.autoTriggerGraceTicks ?? 600;
-            if (currentTick - pendingAutoTriggerStartTick < graceTicks)
+            if (!deathBeforeGrace && currentTick - pendingAutoTriggerStartTick < graceTicks)
             {
                 return;
             }
 
             RucksackDebug.Trace("CryoAutoTrigger firing wearer=" + RucksackDebug.PawnSummary(wearer) +
-                " elapsedTicks=" + (currentTick - pendingAutoTriggerStartTick));
+                " elapsedTicks=" + (currentTick - pendingAutoTriggerStartTick) +
+                " ticksUntilDeath=" + ticksUntilDeath +
+                " emergency=" + deathBeforeGrace);
             TryFreezePawn(wearer, FreezeReason.AutoSelf);
         }
 
-        private bool IsLethalCondition(Pawn wearer)
+        private bool TryGetBloodLossDeathTicks(Pawn wearer, out int ticksUntilDeath)
         {
+            ticksUntilDeath = int.MaxValue;
             if (wearer.health == null) return false;
             float bleedRate = wearer.health.hediffSet.BleedRateTotal;
             if (bleedRate <= 0f) return false;
-            int ticksUntilDeath = HealthUtility.TicksUntilDeathDueToBloodLoss(wearer);
+            ticksUntilDeath = HealthUtility.TicksUntilDeathDueToBloodLoss(wearer);
             int threshold = Props?.autoTriggerLethalThreshold ?? 6000;
             return ticksUntilDeath <= threshold;
         }
@@ -207,12 +215,19 @@ namespace Rucksacks
                 " wearer=" + RucksackDebug.PawnSummary(wearer) +
                 " target=" + RucksackDebug.PawnSummary(target));
 
+            bool stabilizedBefore = RucksackUtility.StabilizeCryoBloodLoss(target);
             target.jobs?.StopAll(ifLayingKeepLaying: false);
             target.pather?.StopDead();
 
             Hediff cryo = HediffMaker.MakeHediff(cryoDef, target);
             cryo.Severity = 1f;
             target.health.AddHediff(cryo);
+            bool stabilizedAfter = RucksackUtility.StabilizeCryoBloodLoss(target);
+            if (stabilizedBefore || stabilizedAfter)
+            {
+                RucksackDebug.Trace("CryoTryFreezePawn stabilized blood loss target=" +
+                    RucksackDebug.PawnSummary(target));
+            }
 
             if (target.Map != null && target.Position.IsValid)
             {

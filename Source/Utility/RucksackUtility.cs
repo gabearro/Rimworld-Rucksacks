@@ -16,6 +16,7 @@ namespace Rucksacks
         private static readonly Dictionary<Pawn, PassengerVisualFollowState> visualFollowByPassenger = new Dictionary<Pawn, PassengerVisualFollowState>();
         private static readonly Dictionary<Pawn, PawnFlyer> activeFlyersByCarrier = new Dictionary<Pawn, PawnFlyer>();
         private static readonly Dictionary<PawnFlyer, Pawn> activeCarrierByFlyer = new Dictionary<PawnFlyer, Pawn>();
+        private static readonly HashSet<Pawn> cryoWakeDamagePawns = new HashSet<Pawn>();
 
         private const float PassengerMountBlendSpeed = 6f;
         private const string VanillaReloadJobDefName = "Reload";
@@ -26,6 +27,7 @@ namespace Rucksacks
         private const string CombatExtendedExplosiveCompClassName = "CombatExtended.CompExplosiveCE";
         private const string CombatExtendedFragmentsCompClassName = "CombatExtended.CompFragments";
         private const float CombatExtendedDirectionalFragmentHalfAngle = 45f;
+        private const float CryoStabilizedBloodLossSeverity = 0.95f;
 
         private static bool startWickMethodsResolved;
         private static MethodInfo startWickMethod;
@@ -713,6 +715,46 @@ namespace Rucksacks
             return pawn?.IsPrisonerOfColony == true;
         }
 
+        public static bool IsCryoStasisDamageImmune(Pawn pawn)
+        {
+            return pawn?.health?.hediffSet?.HasHediff(RucksackDefOf.Rucksack_CryoStasis) == true &&
+                !cryoWakeDamagePawns.Contains(pawn);
+        }
+
+        public static void BeginCryoWakeDamage(Pawn pawn)
+        {
+            if (pawn != null)
+            {
+                cryoWakeDamagePawns.Add(pawn);
+            }
+        }
+
+        public static void EndCryoWakeDamage(Pawn pawn)
+        {
+            if (pawn != null)
+            {
+                cryoWakeDamagePawns.Remove(pawn);
+            }
+        }
+
+        public static bool StabilizeCryoBloodLoss(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null)
+            {
+                return false;
+            }
+
+            HediffDef bloodLossDef = DefDatabase<HediffDef>.GetNamedSilentFail("BloodLoss");
+            Hediff bloodLoss = bloodLossDef == null ? null : pawn.health.hediffSet.GetFirstHediffOfDef(bloodLossDef);
+            if (bloodLoss == null || bloodLoss.Severity <= CryoStabilizedBloodLossSeverity)
+            {
+                return false;
+            }
+
+            bloodLoss.Severity = CryoStabilizedBloodLossSeverity;
+            return true;
+        }
+
         private static bool CanMountedPassengerUseWeapons(Pawn passenger)
         {
             return !IsColonyPrisoner(passenger);
@@ -842,6 +884,60 @@ namespace Rucksacks
             for (int i = 0; i < pawn.apparel.WornApparel.Count; i++)
             {
                 CompAutoTurretRucksack comp = pawn.apparel.WornApparel[i].GetComp<CompAutoTurretRucksack>();
+                if (comp != null)
+                {
+                    return comp;
+                }
+            }
+            return null;
+        }
+
+        public static CompDecoyRucksack GetDecoyRucksackComp(Pawn pawn)
+        {
+            if (pawn?.apparel == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < pawn.apparel.WornApparel.Count; i++)
+            {
+                CompDecoyRucksack comp = pawn.apparel.WornApparel[i].GetComp<CompDecoyRucksack>();
+                if (comp != null)
+                {
+                    return comp;
+                }
+            }
+            return null;
+        }
+
+        public static CompTriageRucksack GetTriageRucksackComp(Pawn pawn)
+        {
+            if (pawn?.apparel == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < pawn.apparel.WornApparel.Count; i++)
+            {
+                CompTriageRucksack comp = pawn.apparel.WornApparel[i].GetComp<CompTriageRucksack>();
+                if (comp != null)
+                {
+                    return comp;
+                }
+            }
+            return null;
+        }
+
+        public static CompRelayRucksack GetRelayRucksackComp(Pawn pawn)
+        {
+            if (pawn?.apparel == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < pawn.apparel.WornApparel.Count; i++)
+            {
+                CompRelayRucksack comp = pawn.apparel.WornApparel[i].GetComp<CompRelayRucksack>();
                 if (comp != null)
                 {
                     return comp;
@@ -1536,6 +1632,91 @@ namespace Rucksacks
             }
 
             Messages.Message(pawn.LabelShortCap + " deployed a drone.", drone, MessageTypeDefOf.PositiveEvent);
+        }
+
+        public static bool CanDeployDecoyAt(IntVec3 cell, Map map, ThingDef decoyThingDef, out string reason)
+        {
+            reason = null;
+
+            if (decoyThingDef == null)
+            {
+                reason = "Missing decoy ThingDef.";
+                return false;
+            }
+            if (map == null || !cell.InBounds(map))
+            {
+                reason = "Target cell is outside the map.";
+                return false;
+            }
+            if (cell.Fogged(map))
+            {
+                reason = "Cannot deploy in fog.";
+                return false;
+            }
+            if (!cell.Standable(map))
+            {
+                reason = "Decoy needs a clear standable cell.";
+                return false;
+            }
+            if (cell.GetEdifice(map) != null)
+            {
+                reason = "A structure is already there.";
+                return false;
+            }
+
+            List<Thing> things = cell.GetThingList(map);
+            for (int i = 0; i < things.Count; i++)
+            {
+                if (things[i] is Thing_RucksackDecoy)
+                {
+                    reason = "A decoy is already deployed there.";
+                    return false;
+                }
+            }
+
+            if (!GenSpawn.CanSpawnAt(decoyThingDef, cell, map, Rot4.North, canWipeEdifices: false))
+            {
+                reason = "Decoy cannot be placed there.";
+                return false;
+            }
+
+            return true;
+        }
+
+        public static void DeployDecoy(Pawn pawn, CompDecoyRucksack comp, IntVec3 cell)
+        {
+            string reason = null;
+            if (pawn == null || comp == null || !comp.CanDeploy(out reason) ||
+                !CanDeployDecoyAt(cell, pawn.Map, comp.Props.decoyThingDef, out reason))
+            {
+                Messages.Message(reason ?? "Cannot deploy decoy.", MessageTypeDefOf.RejectInput, historical: false);
+                return;
+            }
+
+            Thing decoy = ThingMaker.MakeThing(comp.Props.decoyThingDef);
+            if (decoy == null)
+            {
+                Messages.Message("Cannot deploy decoy: missing decoy ThingDef.", MessageTypeDefOf.RejectInput, historical: false);
+                return;
+            }
+
+            GenSpawn.Spawn(decoy, cell, pawn.Map, WipeMode.Vanish);
+            if (decoy.def.CanHaveFaction)
+            {
+                decoy.SetFaction(pawn.Faction);
+            }
+
+            Thing_RucksackDecoy rucksackDecoy = decoy as Thing_RucksackDecoy;
+            if (rucksackDecoy != null)
+            {
+                rucksackDecoy.InitializeDeployed(pawn, comp);
+            }
+            else
+            {
+                comp.NotifyDecoyDeployed(decoy);
+            }
+
+            Messages.Message(pawn.LabelShortCap + " deployed a decoy.", decoy, MessageTypeDefOf.PositiveEvent);
         }
 
         public static bool TryStartExplosiveWick(CompExplosive explosive, Thing instigator, int countdownTicks)

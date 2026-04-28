@@ -1,0 +1,57 @@
+using System.Collections.Generic;
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace Rucksacks
+{
+    public class Thing_BreachingCharge : ThingWithComps
+    {
+        private CompBreachingCharge BreachingComp => GetComp<CompBreachingCharge>();
+
+        public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
+        {
+            foreach (FloatMenuOption option in base.GetFloatMenuOptions(selPawn))
+            {
+                yield return option;
+            }
+
+            if (selPawn == null || selPawn.Faction != Faction.OfPlayer)
+            {
+                yield break;
+            }
+
+            CompBreachingCharge comp = BreachingComp;
+            if (comp == null)
+            {
+                yield break;
+            }
+
+            if (!comp.CanArm(selPawn, out string reason))
+            {
+                yield return new FloatMenuOption("Cannot arm breaching charge: " + reason, null);
+                yield break;
+            }
+
+            yield return new FloatMenuOption("Arm breaching charge", () =>
+            {
+                Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_ArmBreachingCharge, this);
+                selPawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+            }, MenuOptionPriority.High, revalidateClickTarget: this);
+        }
+
+        public override string GetInspectString()
+        {
+            string text = base.GetInspectString();
+            if (BreachingComp?.IsArmed == true)
+            {
+                return text;
+            }
+            if (!text.NullOrEmpty())
+            {
+                text += "\n";
+            }
+            return text + "Right-click with a colonist to arm the breaching charge.";
+        }
+    }
+}

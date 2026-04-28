@@ -20,6 +20,8 @@ namespace Rucksacks
                 RucksackUtility.MaintainStrapLock(pawn);
                 RucksackUtility.GetMedicalCarryComp(pawn)?.MaintainCarry();
                 RucksackUtility.GetCryoComp(pawn)?.MaintainAutoTrigger();
+                RucksackUtility.GetTriageRucksackComp(pawn)?.MaintainTriage();
+                RucksackUtility.GetRelayRucksackComp(pawn)?.MaintainRelay();
             }
         }
     }

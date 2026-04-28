@@ -16,11 +16,15 @@ namespace Rucksacks
         public static JobDef Rucksack_PackKamikazeDrone;
         public static JobDef Rucksack_ReloadDroneRucksack;
         public static JobDef Rucksack_CryoFreezeTarget;
+        public static JobDef Rucksack_DeployDecoy;
 
         public static HediffDef Rucksack_CarryingPassenger;
         public static HediffDef Rucksack_CryoStasis;
+        public static HediffDef Rucksack_TriageStabilized;
+        public static HediffDef Rucksack_RelayLinked;
 
-        public static ThingDef Apparel_CryoStasisRucksack;
+        public static ThingDef Rucksack_Cryo;
+        public static ThingDef Rucksack_DeployedDecoy;
 
         static RucksackDefOf()
         {

@@ -26,9 +26,18 @@ namespace Rucksacks
 
         public HediffCompProperties_CryoOnRemoved Props => (HediffCompProperties_CryoOnRemoved)props;
 
+        public override string CompLabelInBracketsExtra => ThawRemainingPercent() + "% thaw remaining";
+
+        public override string CompTipStringExtra =>
+            "Cryo-stasis thaw remaining: " + ThawRemainingPercent() + "%.";
+
         public override void CompPostTick(ref float severityAdjustment)
         {
             base.CompPostTick(ref severityAdjustment);
+            if (parent?.pawn != null && parent.Severity > 0f)
+            {
+                RucksackUtility.StabilizeCryoBloodLoss(parent.pawn);
+            }
             if (fired)
             {
                 return;
@@ -38,17 +47,43 @@ namespace Rucksacks
                 return;
             }
 
-            fired = true;
-            ApplyWakeDamage();
-            Pawn pawn = parent.pawn;
-            pawn?.health?.RemoveHediff(parent);
-            RucksackDebug.Trace("CryoOnRemoved wake pawn=" + RucksackDebug.PawnSummary(pawn));
+            TryApplyWakeEffects("tick");
+            parent.pawn?.health?.RemoveHediff(parent);
+        }
+
+        public override void CompPostPostRemoved()
+        {
+            base.CompPostPostRemoved();
+            TryApplyWakeEffects("removed");
         }
 
         public override void CompExposeData()
         {
             base.CompExposeData();
             Scribe_Values.Look(ref fired, "fired", false);
+        }
+
+        private int ThawRemainingPercent()
+        {
+            if (parent == null)
+            {
+                return 0;
+            }
+
+            return Mathf.Clamp(Mathf.CeilToInt(parent.Severity * 100f), 0, 100);
+        }
+
+        private void TryApplyWakeEffects(string reason)
+        {
+            if (fired)
+            {
+                return;
+            }
+
+            fired = true;
+            ApplyWakeDamage();
+            RucksackDebug.Trace("CryoOnRemoved wake reason=" + reason +
+                " pawn=" + RucksackDebug.PawnSummary(parent?.pawn));
         }
 
         private void ApplyWakeDamage()
@@ -84,11 +119,19 @@ namespace Rucksacks
             List<BodyPartRecord> extremities = GetExtremityParts(pawn);
             int count = Rand.RangeInclusive(Props.wakeFrostbiteCountMin, Props.wakeFrostbiteCountMax);
             count = Mathf.Min(count, extremities.Count);
-            for (int i = 0; i < count; i++)
+            RucksackUtility.BeginCryoWakeDamage(pawn);
+            try
             {
-                BodyPartRecord part = extremities[Rand.Range(0, extremities.Count)];
-                int damage = Rand.RangeInclusive(Props.wakeFrostbiteDamageMin, Props.wakeFrostbiteDamageMax);
-                pawn.TakeDamage(new DamageInfo(frostbiteDef, damage, 0f, -1f, null, part));
+                for (int i = 0; i < count; i++)
+                {
+                    BodyPartRecord part = extremities[Rand.Range(0, extremities.Count)];
+                    int damage = Rand.RangeInclusive(Props.wakeFrostbiteDamageMin, Props.wakeFrostbiteDamageMax);
+                    pawn.TakeDamage(new DamageInfo(frostbiteDef, damage, 0f, -1f, null, part));
+                }
+            }
+            finally
+            {
+                RucksackUtility.EndCryoWakeDamage(pawn);
             }
         }
 

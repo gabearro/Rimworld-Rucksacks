@@ -1,0 +1,93 @@
+using RimWorld;
+using Verse;
+using Verse.AI;
+
+namespace Rucksacks
+{
+    public class Designator_DeployDroneRucksack : Designator_Place
+    {
+        private readonly Pawn wearer;
+        private readonly CompDroneRucksack comp;
+
+        public override BuildableDef PlacingDef => comp?.Props.droneThingDef;
+
+        public override ThingStyleDef ThingStyleDefForPreview => null;
+
+        public override ThingDef StuffDef => null;
+
+        public Designator_DeployDroneRucksack(Pawn wearer, CompDroneRucksack comp)
+        {
+            this.wearer = wearer;
+            this.comp = comp;
+            defaultLabel = "Deploy drone";
+            defaultDesc = "Choose where to deploy a drone from this rucksack.";
+            icon = TexCommand.Install;
+            useMouseIcon = true;
+        }
+
+        public override AcceptanceReport CanDesignateCell(IntVec3 c)
+        {
+            if (!CanUseDesignator(out string reason))
+            {
+                return reason;
+            }
+            if (wearer.Map != Map)
+            {
+                return "Cannot deploy drone on another map.";
+            }
+            if (!RucksackUtility.CanDeployDroneAt(c, wearer.Map, comp.Props.droneThingDef, out reason))
+            {
+                return reason;
+            }
+            if (!wearer.CanReach(c, PathEndMode.Touch, Danger.Deadly))
+            {
+                return "No path to deployment site.";
+            }
+            return AcceptanceReport.WasAccepted;
+        }
+
+        public override void DesignateSingleCell(IntVec3 c)
+        {
+            AcceptanceReport report = CanDesignateCell(c);
+            if (!report.Accepted)
+            {
+                Messages.Message(report.Reason, MessageTypeDefOf.RejectInput, historical: false);
+                return;
+            }
+
+            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployDrone, c);
+            wearer.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+            Find.DesignatorManager.Deselect();
+        }
+
+        public override bool CanRemainSelected()
+        {
+            return CanUseDesignator(out _);
+        }
+
+        private bool CanUseDesignator(out string reason)
+        {
+            reason = null;
+            if (wearer == null || comp == null || comp.Props.droneThingDef == null)
+            {
+                reason = "Missing drone ThingDef.";
+                return false;
+            }
+            if (wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || !wearer.Spawned)
+            {
+                reason = "Selected pawn cannot deploy a drone right now.";
+                return false;
+            }
+            if (RucksackUtility.GetDroneRucksackComp(wearer) != comp)
+            {
+                reason = "Selected pawn is no longer wearing this rucksack.";
+                return false;
+            }
+            if (!comp.CanDeploy(out reason))
+            {
+                return false;
+            }
+            return true;
+        }
+    }
+}
