@@ -277,6 +277,79 @@
 	</ThingDef>
 
 	<ThingDef ParentName="ApparelMakeableBase">
+		<defName>Apparel_CryoStasisRucksack</defName>
+		<label>cryo-stasis rucksack</label>
+		<description>A single-use cryogenic stasis pack worn on the back. When the wearer is fatally wounded, the pack auto-deploys, freezing them in deep stasis until they can be thawed. Can also be used manually to freeze the wearer or another pawn. Consumed on use. Frozen pawns are immune to attacks but vulnerable to kidnap.</description>
+		<techLevel>Spacer</techLevel>
+		<graphicData>
+			<texPath>Things/Rucksacks/MedicalCarryRucksack</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>120</MaxHitPoints>
+			<WorkToMake>14000</WorkToMake>
+			<Mass>6</Mass>
+			<Flammability>0.4</Flammability>
+			<EquipDelay>3</EquipDelay>
+			<StuffEffectMultiplierArmor>0.1</StuffEffectMultiplierArmor>
+		</statBases>
+		<costList>
+			<Steel>40</Steel>
+			<Plasteel>15</Plasteel>
+			<ComponentSpacer>2</ComponentSpacer>
+			<MedicineUltratech>1</MedicineUltratech>
+		</costList>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/MedicalCarryRucksack/MedicalCarryRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north><offset>(0,-0.1)</offset></north>
+				<south><offset>(0,-0.08)</offset></south>
+				<east><offset>(-0.32,-0.05)</offset></east>
+				<west><offset>(0.32,-0.05)</offset></west>
+				<male><scale>(0.75,0.75)</scale></male>
+				<female><scale>(0.75,0.75)</scale></female>
+			</wornGraphicData>
+			<tags>
+				<li>SpacerMilitary</li>
+			</tags>
+		</apparel>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+			<researchPrerequisite>Cryptosleep</researchPrerequisite>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Tailor</effectWorking>
+			<soundWorking>Recipe_Tailor</soundWorking>
+			<recipeUsers Inherit="False">
+				<li>FabricationBench</li>
+			</recipeUsers>
+			<useIngredientsForColor>false</useIngredientsForColor>
+			<skillRequirements>
+				<Crafting>7</Crafting>
+			</skillRequirements>
+			<displayPriority>320</displayPriority>
+		</recipeMaker>
+		<comps>
+			<li Class="Rucksacks.CompProperties_CryoRucksack">
+				<freezeTicks>240</freezeTicks>
+				<autoTriggerLethalThreshold>6000</autoTriggerLethalThreshold>
+				<autoTriggerGraceTicks>600</autoTriggerGraceTicks>
+				<autoTriggerNearbyAllyRadius>12</autoTriggerNearbyAllyRadius>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Drone</defName>
 		<label>drone rucksack</label>
 		<description>A drone carrier rucksack with a three-drone magazine. When worn, it lets the wearer deploy one controllable explosive drone at a time.</description>
