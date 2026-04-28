@@ -15,8 +15,7 @@ namespace Rucksacks
             }
             if (target?.Thing is Pawn pawn && pawn.health?.hediffSet != null)
             {
-                HediffDef cryoDef = DefDatabase<HediffDef>.GetNamedSilentFail("Rucksack_CryoStasis");
-                if (cryoDef != null && pawn.health.hediffSet.HasHediff(cryoDef))
+                if (pawn.health.hediffSet.HasHediff(RucksackDefOf.Rucksack_CryoStasis))
                 {
                     __result = false;
                 }

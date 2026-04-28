@@ -37,12 +37,7 @@ namespace Rucksacks
                     return;
                 }
 
-                JobDef jobDef = DefDatabase<JobDef>.GetNamedSilentFail("Rucksack_CryoFreezeTarget");
-                if (jobDef == null)
-                {
-                    Messages.Message("Missing JobDef Rucksack_CryoFreezeTarget.", MessageTypeDefOf.RejectInput, historical: false);
-                    return;
-                }
+                JobDef jobDef = RucksackDefOf.Rucksack_CryoFreezeTarget;
 
                 Job job = JobMaker.MakeJob(jobDef, target);
                 job.playerForced = true;
@@ -63,8 +58,7 @@ namespace Rucksacks
             if (target == null || target.DestroyedOrNull() || target.Dead) return false;
             if (!target.RaceProps.Humanlike) return false;
             if (target.Map != wearer.Map) return false;
-            HediffDef cryoDef = DefDatabase<HediffDef>.GetNamedSilentFail("Rucksack_CryoStasis");
-            if (cryoDef != null && target.health.hediffSet.HasHediff(cryoDef)) return false;
+            if (target.health.hediffSet.HasHediff(RucksackDefOf.Rucksack_CryoStasis)) return false;
             if (!wearer.CanReach(target, PathEndMode.Touch, Danger.Deadly)) return false;
             return true;
         }

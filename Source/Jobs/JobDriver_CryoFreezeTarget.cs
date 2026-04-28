@@ -25,7 +25,7 @@ namespace Rucksacks
                 yield break;
             }
 
-            HediffDef cryoDef = DefDatabase<HediffDef>.GetNamedSilentFail("Rucksack_CryoStasis");
+            HediffDef cryoDef = RucksackDefOf.Rucksack_CryoStasis;
 
             this.FailOnDespawnedOrNull(TargetIndex.A);
             this.FailOn(() =>

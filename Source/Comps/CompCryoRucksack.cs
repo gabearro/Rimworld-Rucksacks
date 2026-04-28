@@ -144,7 +144,7 @@ namespace Rucksacks
             float radiusSquared = radius * radius;
             JobDef rescue = JobDefOf.Rescue;
             JobDef tend = JobDefOf.TendPatient;
-            JobDef strap = DefDatabase<JobDef>.GetNamedSilentFail("Rucksack_StrapPawn");
+            JobDef strap = RucksackDefOf.Rucksack_StrapPawn;
 
             foreach (Pawn other in map.mapPawns.AllPawnsSpawned)
             {
@@ -173,12 +173,7 @@ namespace Rucksacks
                 return false;
             }
 
-            HediffDef cryoDef = DefDatabase<HediffDef>.GetNamedSilentFail("Rucksack_CryoStasis");
-            if (cryoDef == null)
-            {
-                RucksackDebug.Trace("CryoTryFreezePawn missing HediffDef Rucksack_CryoStasis");
-                return false;
-            }
+            HediffDef cryoDef = RucksackDefOf.Rucksack_CryoStasis;
 
             if (target.health == null || target.health.hediffSet == null)
             {
