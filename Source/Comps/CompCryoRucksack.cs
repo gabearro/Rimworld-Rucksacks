@@ -78,6 +78,92 @@ namespace Rucksacks
             yield return targetFreezeCommand;
         }
 
+        public void MaintainAutoTrigger()
+        {
+            Pawn wearer = Wearer;
+            if (wearer == null || wearer.Dead || wearer.Destroyed || !wearer.Spawned)
+            {
+                pendingAutoTriggerStartTick = -1;
+                return;
+            }
+
+            if (!wearer.Downed)
+            {
+                pendingAutoTriggerStartTick = -1;
+                return;
+            }
+
+            if (!IsLethalCondition(wearer))
+            {
+                pendingAutoTriggerStartTick = -1;
+                return;
+            }
+
+            int currentTick = Find.TickManager.TicksGame;
+            if (pendingAutoTriggerStartTick == -1)
+            {
+                pendingAutoTriggerStartTick = currentTick;
+                RucksackDebug.Trace("CryoAutoTrigger lethal-down clock started wearer=" +
+                    RucksackDebug.PawnSummary(wearer));
+            }
+
+            if (AnyAlliedRescuerEnRoute(wearer))
+            {
+                RucksackDebug.TraceThrottled("cryo.autotrigger.defer." + wearer.ThingID,
+                    "CryoAutoTrigger deferring; ally en route wearer=" +
+                    RucksackDebug.PawnSummary(wearer));
+                return;
+            }
+
+            int graceTicks = Props?.autoTriggerGraceTicks ?? 600;
+            if (currentTick - pendingAutoTriggerStartTick < graceTicks)
+            {
+                return;
+            }
+
+            RucksackDebug.Trace("CryoAutoTrigger firing wearer=" + RucksackDebug.PawnSummary(wearer) +
+                " elapsedTicks=" + (currentTick - pendingAutoTriggerStartTick));
+            TryFreezePawn(wearer, FreezeReason.AutoSelf);
+        }
+
+        private bool IsLethalCondition(Pawn wearer)
+        {
+            if (wearer.health == null) return false;
+            float bleedRate = wearer.health.hediffSet.BleedRateTotal;
+            if (bleedRate <= 0f) return false;
+            int ticksUntilDeath = HealthUtility.TicksUntilDeathDueToBloodLoss(wearer);
+            int threshold = Props?.autoTriggerLethalThreshold ?? 6000;
+            return ticksUntilDeath <= threshold;
+        }
+
+        private bool AnyAlliedRescuerEnRoute(Pawn wearer)
+        {
+            Map map = wearer.Map;
+            if (map == null) return false;
+            float radius = Props?.autoTriggerNearbyAllyRadius ?? 12f;
+            float radiusSquared = radius * radius;
+            JobDef rescue = JobDefOf.Rescue;
+            JobDef tend = JobDefOf.TendPatient;
+            JobDef strap = DefDatabase<JobDef>.GetNamedSilentFail("Rucksack_StrapPawn");
+
+            foreach (Pawn other in map.mapPawns.AllPawnsSpawned)
+            {
+                if (other == null || other == wearer) continue;
+                if (other.Dead || other.Downed || !other.Spawned) continue;
+                if (other.Faction == null || other.Faction != wearer.Faction) continue;
+                if (other.Position.DistanceToSquared(wearer.Position) > radiusSquared) continue;
+
+                Job j = other.CurJob;
+                if (j == null) continue;
+                if (j.def != rescue && j.def != tend && j.def != strap) continue;
+
+                Thing tA = j.targetA.Thing;
+                Thing tB = j.targetB.Thing;
+                if (tA == wearer || tB == wearer) return true;
+            }
+            return false;
+        }
+
         public bool TryFreezePawn(Pawn target, FreezeReason reason)
         {
             if (target == null || target.Dead || target.Destroyed)
