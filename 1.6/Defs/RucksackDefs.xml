@@ -628,6 +628,8 @@
 			<li Class="Rucksacks.CompProperties_DecoyRucksack">
 				<decoyThingDef>Rucksack_DeployedDecoy</decoyThingDef>
 				<deployTicks>120</deployTicks>
+				<launchTicks>35</launchTicks>
+				<launchDistance>5</launchDistance>
 				<cooldownTicks>900</cooldownTicks>
 				<lifetimeTicks>1800</lifetimeTicks>
 			</li>
@@ -850,10 +852,43 @@
 			<deconstructible>false</deconstructible>
 			<isTargetable>true</isTargetable>
 		</building>
-	</ThingDef>
+		</ThingDef>
 
-	<ThingDef>
-		<defName>Rucksack_DroneReloadPod</defName>
+		<ThingDef>
+			<defName>Rucksack_LaunchedDecoy</defName>
+			<label>launched target decoy</label>
+			<description>A target decoy in flight from a decoy rucksack.</description>
+			<thingClass>Rucksacks.Thing_LaunchedDecoy</thingClass>
+			<category>Building</category>
+			<tickerType>Normal</tickerType>
+			<altitudeLayer>BuildingOnTop</altitudeLayer>
+			<drawerType>RealtimeOnly</drawerType>
+			<selectable>false</selectable>
+			<graphicData>
+				<texPath>Things/Rucksacks/DeployedDecoy</texPath>
+				<graphicClass>Graphic_Single</graphicClass>
+				<drawSize>(0.6,0.6)</drawSize>
+			</graphicData>
+			<size>(1,1)</size>
+			<passability>Standable</passability>
+			<fillPercent>0</fillPercent>
+			<castEdgeShadows>false</castEdgeShadows>
+			<statBases>
+				<MaxHitPoints>1</MaxHitPoints>
+				<Mass>0</Mass>
+				<Flammability>0</Flammability>
+			</statBases>
+			<building>
+				<isInert>true</isInert>
+				<isEdifice>false</isEdifice>
+				<claimable>false</claimable>
+				<deconstructible>false</deconstructible>
+				<isTargetable>false</isTargetable>
+			</building>
+		</ThingDef>
+
+		<ThingDef>
+			<defName>Rucksack_DroneReloadPod</defName>
 		<label>drone reload pod</label>
 		<description>A sealed three-drone reload pod for a drone rucksack.</description>
 		<thingClass>Rucksacks.Thing_DroneReloadPod</thingClass>
@@ -1010,6 +1045,7 @@
 		<thingClass>Rucksacks.Thing_BreachingCharge</thingClass>
 		<category>Item</category>
 		<tickerType>Normal</tickerType>
+		<alwaysHaulable>false</alwaysHaulable>
 		<altitudeLayer>BuildingOnTop</altitudeLayer>
 		<drawerType>MapMeshOnly</drawerType>
 		<selectable>true</selectable>
@@ -1023,9 +1059,6 @@
 			<Mass>3.5</Mass>
 			<Flammability>1</Flammability>
 		</statBases>
-		<thingCategories>
-			<li>ItemsMisc</li>
-		</thingCategories>
 		<comps>
 			<li Class="Rucksacks.CompProperties_BreachingCharge">
 				<armTicks>60</armTicks>
@@ -1050,11 +1083,12 @@
 	<ThingDef>
 		<defName>Rucksack_DeployedPortableShield</defName>
 		<label>portable shield</label>
-		<description>A deployed portable shield rucksack. It provides cover like a short barricade and can be packed back into a wearable rucksack.</description>
-		<thingClass>Rucksacks.Building_PortableShield</thingClass>
+			<description>A deployed portable shield rucksack. It provides cover like a short barricade and can be packed back into a wearable rucksack.</description>
+			<thingClass>Rucksacks.Building_PortableShield</thingClass>
 		<category>Building</category>
 		<altitudeLayer>Building</altitudeLayer>
 		<drawerType>MapMeshOnly</drawerType>
+		<selectable>true</selectable>
 		<graphicData>
 			<texPath>Things/Rucksacks/DeployedPortableShield</texPath>
 			<graphicClass>Graphic_Single</graphicClass>

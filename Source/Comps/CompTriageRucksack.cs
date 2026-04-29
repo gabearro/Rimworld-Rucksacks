@@ -141,7 +141,7 @@ namespace Rucksacks
         public bool TryTriagePawn(Pawn target, bool showMessages)
         {
             Pawn wearer = Wearer;
-            if (!CanTriageTarget(wearer, target, out string reason))
+            if (!CanTriageTarget(wearer, target, out string reason, automatic: false))
             {
                 if (showMessages)
                 {
@@ -216,7 +216,7 @@ namespace Rucksacks
                 canTargetItems = false,
                 canTargetFires = false,
                 canTargetLocations = false,
-                validator = target => target.Thing is Pawn pawn && CanTriageTarget(Wearer, pawn, out _)
+                validator = target => target.Thing is Pawn pawn && CanTriageTarget(Wearer, pawn, out _, automatic: false)
             };
 
             Find.Targeter.BeginTargeting(parameters, target => TryTriagePawn(target.Thing as Pawn, showMessages: true));
@@ -229,7 +229,7 @@ namespace Rucksacks
             foreach (Thing thing in GenRadial.RadialDistinctThingsAround(wearer.Position, wearer.Map, Props.scanRadius, useCenter: true))
             {
                 Pawn pawn = thing as Pawn;
-                if (!CanTriageTarget(wearer, pawn, out _))
+                if (!CanTriageTarget(wearer, pawn, out _, automatic: true))
                 {
                     continue;
                 }
@@ -244,7 +244,7 @@ namespace Rucksacks
             return best;
         }
 
-        private bool CanTriageTarget(Pawn wearer, Pawn target, out string reason)
+        private bool CanTriageTarget(Pawn wearer, Pawn target, out string reason, bool automatic)
         {
             reason = null;
             if (!IsOperational(wearer))
@@ -262,9 +262,20 @@ namespace Rucksacks
                 reason = "Cannot triage hostile pawns.";
                 return false;
             }
+            if (automatic && !CanAutoTriageTarget(wearer, target))
+            {
+                reason = "Automatic triage only treats colony pawns, slaves, and prisoners.";
+                return false;
+            }
             if (target.Position.DistanceTo(wearer.Position) > Props.scanRadius)
             {
                 reason = "Target is outside triage range.";
+                return false;
+            }
+            if (target.Position != wearer.Position &&
+                !GenSight.LineOfSight(wearer.Position, target.Position, wearer.Map, skipFirstCell: true))
+            {
+                reason = "No clear line of sight to target.";
                 return false;
             }
             if (!HasBleedingHediff(target))
@@ -278,6 +289,14 @@ namespace Rucksacks
                 return false;
             }
             return true;
+        }
+
+        private static bool CanAutoTriageTarget(Pawn wearer, Pawn target)
+        {
+            return target != null &&
+                (target.Faction == wearer.Faction ||
+                 target.IsPrisonerOfColony ||
+                 target.IsSlaveOfColony);
         }
 
         private int TendBleedingHediffs(Pawn target)

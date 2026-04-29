@@ -65,6 +65,7 @@ namespace Rucksacks
         private int warmupCompleteTick = -99999;
         private RucksackCeAimMode ceAimMode = RucksackCeAimMode.Aimed;
         private RucksackCeTargetMode ceTargetMode = RucksackCeTargetMode.Anywhere;
+        private bool hostileGeneratedWeaponChecked;
 
         private static readonly BindingFlags InstancePublic = BindingFlags.Instance | BindingFlags.Public;
         private static readonly BindingFlags InstanceAll = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
@@ -99,6 +100,7 @@ namespace Rucksacks
             Scribe_Values.Look(ref warmupCompleteTick, "warmupCompleteTick", -99999);
             Scribe_Values.Look(ref ceAimMode, "ceAimMode", RucksackCeAimMode.Aimed);
             Scribe_Values.Look(ref ceTargetMode, "ceTargetMode", RucksackCeTargetMode.Anywhere);
+            Scribe_Values.Look(ref hostileGeneratedWeaponChecked, "hostileGeneratedWeaponChecked");
 
             if (Scribe.mode == LoadSaveMode.PostLoadInit && !IsValidMountedGun(mountedGun))
             {
@@ -373,6 +375,46 @@ namespace Rucksacks
                 return;
             }
 
+            SetMountedGun(wearer, gun);
+
+            Messages.Message("Mounted " + mountedGun.LabelCap + " on the auto turret rucksack.", wearer, MessageTypeDefOf.PositiveEvent, historical: false);
+        }
+
+        public bool TryEnsureHostileGeneratedWeapon(Pawn wearer)
+        {
+            if (hostileGeneratedWeaponChecked)
+            {
+                return mountedGun != null;
+            }
+
+            hostileGeneratedWeaponChecked = true;
+            if (mountedGun != null)
+            {
+                return true;
+            }
+            if (!IsTurretOperational(wearer) || wearer.Faction == Faction.OfPlayer)
+            {
+                return false;
+            }
+            if (!RucksackUtility.TryFindAutoTurretWeaponDefFor(wearer, out ThingDef weaponDef))
+            {
+                return false;
+            }
+
+            ThingWithComps gun = ThingMaker.MakeThing(weaponDef) as ThingWithComps;
+            if (!IsValidMountedGun(gun))
+            {
+                gun?.Destroy(DestroyMode.Vanish);
+                return false;
+            }
+
+            TrySetGeneratedWeaponQuality(wearer, gun);
+            SetMountedGun(wearer, gun);
+            return true;
+        }
+
+        private void SetMountedGun(Pawn wearer, ThingWithComps gun)
+        {
             mountedGun = gun;
             holdFire = false;
             forcedTarget = null;
@@ -390,8 +432,32 @@ namespace Rucksacks
             }
             SyncCombatExtendedSettingsFromMountedGun();
             ApplyCombatExtendedTurretSettings();
+        }
 
-            Messages.Message("Mounted " + mountedGun.LabelCap + " on the auto turret rucksack.", wearer, MessageTypeDefOf.PositiveEvent, historical: false);
+        private static void TrySetGeneratedWeaponQuality(Pawn wearer, ThingWithComps gun)
+        {
+            CompQuality quality = gun?.TryGetComp<CompQuality>();
+            if (quality == null)
+            {
+                return;
+            }
+
+            QualityCategory category = QualityCategory.Normal;
+            float combatPower = wearer?.kindDef?.combatPower ?? 100f;
+            if (combatPower >= 180f)
+            {
+                category = Rand.Chance(0.35f) ? QualityCategory.Excellent : QualityCategory.Good;
+            }
+            else if (combatPower >= 110f)
+            {
+                category = Rand.Chance(0.5f) ? QualityCategory.Good : QualityCategory.Normal;
+            }
+            else if (Rand.Chance(0.25f))
+            {
+                category = QualityCategory.Poor;
+            }
+
+            quality.SetQuality(category, ArtGenerationContext.Outsider);
         }
 
         private void TryDismountGun()

@@ -22,6 +22,7 @@ namespace Rucksacks
                 RucksackUtility.GetCryoComp(pawn)?.MaintainAutoTrigger();
                 RucksackUtility.GetTriageRucksackComp(pawn)?.MaintainTriage();
                 RucksackUtility.GetRelayRucksackComp(pawn)?.MaintainRelay();
+                RucksackUtility.MaintainHostileRucksackAI(pawn);
             }
         }
     }

@@ -25,6 +25,7 @@ namespace Rucksacks
 
         public static ThingDef Rucksack_Cryo;
         public static ThingDef Rucksack_DeployedDecoy;
+        public static ThingDef Rucksack_LaunchedDecoy;
 
         static RucksackDefOf()
         {

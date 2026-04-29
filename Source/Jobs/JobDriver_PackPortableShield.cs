@@ -48,8 +48,67 @@ namespace Rucksacks
 
             shield.GetComp<CompDeployedPortableShield>()?.ApplyPackedApparelState(rucksack, shield);
             shield.Destroy(DestroyMode.Vanish);
-            pawn.apparel.Wear(rucksack);
-            Messages.Message(pawn.LabelShortCap + " packed and equipped the portable shield.", pawn, MessageTypeDefOf.PositiveEvent);
+            if (CanWearWithoutReplacing(rucksack))
+            {
+                pawn.apparel.Wear(rucksack);
+                Messages.Message(pawn.LabelShortCap + " packed and equipped the portable shield.", pawn, MessageTypeDefOf.PositiveEvent);
+                return;
+            }
+
+            if (pawn.inventory?.innerContainer?.TryAdd(rucksack) == true)
+            {
+                Messages.Message(pawn.LabelShortCap + " packed the portable shield into inventory.", pawn, MessageTypeDefOf.PositiveEvent);
+                return;
+            }
+
+            GenPlace.TryPlaceThing(rucksack, pawn.Position, pawn.Map, ThingPlaceMode.Near);
+            Messages.Message(pawn.LabelShortCap + " packed the portable shield.", rucksack, MessageTypeDefOf.PositiveEvent);
+        }
+
+        private bool CanWearWithoutReplacing(Apparel apparel)
+        {
+            if (pawn?.apparel?.WornApparel == null || apparel?.def?.apparel == null)
+            {
+                return false;
+            }
+
+            List<Apparel> wornApparel = pawn.apparel.WornApparel;
+            for (int i = 0; i < wornApparel.Count; i++)
+            {
+                if (ApparelConflicts(wornApparel[i], apparel))
+                {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private static bool ApparelConflicts(Apparel worn, Apparel candidate)
+        {
+            ApparelProperties wornProps = worn?.def?.apparel;
+            ApparelProperties candidateProps = candidate?.def?.apparel;
+            if (wornProps?.layers == null || wornProps.bodyPartGroups == null ||
+                candidateProps?.layers == null || candidateProps.bodyPartGroups == null)
+            {
+                return false;
+            }
+
+            for (int i = 0; i < wornProps.layers.Count; i++)
+            {
+                if (!candidateProps.layers.Contains(wornProps.layers[i]))
+                {
+                    continue;
+                }
+
+                for (int j = 0; j < wornProps.bodyPartGroups.Count; j++)
+                {
+                    if (candidateProps.bodyPartGroups.Contains(wornProps.bodyPartGroups[j]))
+                    {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
     }
 }

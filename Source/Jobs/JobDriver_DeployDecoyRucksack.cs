@@ -8,7 +8,7 @@ namespace Rucksacks
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return true;
+            return pawn.Reserve(TargetA, job, errorOnFailed: errorOnFailed);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
@@ -20,12 +20,13 @@ namespace Rucksacks
             }
 
             this.FailOn(() => !comp.CanDeploy(out _) ||
-                !RucksackUtility.CanDeployDecoyAt(TargetLocA, Map, comp.Props.decoyThingDef, out _));
+                !RucksackUtility.CanLaunchDecoyTo(pawn, comp, TargetLocA, out _));
 
-            yield return Toils_Goto.GotoCell(TargetIndex.A, PathEndMode.Touch);
-            yield return Toils_General.Wait(comp.Props.deployTicks, TargetIndex.A)
+            Toil launchWait = Toils_General.Wait(comp.Props.deployTicks, TargetIndex.A)
                 .WithProgressBarToilDelay(TargetIndex.A);
-            yield return Toils_General.Do(() => RucksackUtility.DeployDecoy(pawn, comp, TargetLocA));
+            launchWait.tickAction = () => pawn.rotationTracker.FaceCell(TargetLocA);
+            yield return launchWait;
+            yield return Toils_General.Do(() => RucksackUtility.LaunchDecoy(pawn, comp, TargetLocA));
         }
     }
 }

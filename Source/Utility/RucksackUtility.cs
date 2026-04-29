@@ -17,6 +17,7 @@ namespace Rucksacks
         private static readonly Dictionary<Pawn, PawnFlyer> activeFlyersByCarrier = new Dictionary<Pawn, PawnFlyer>();
         private static readonly Dictionary<PawnFlyer, Pawn> activeCarrierByFlyer = new Dictionary<PawnFlyer, Pawn>();
         private static readonly HashSet<Pawn> cryoWakeDamagePawns = new HashSet<Pawn>();
+        private const int HostileRucksackAiIntervalTicks = 120;
 
         private const float PassengerMountBlendSpeed = 6f;
         private const string VanillaReloadJobDefName = "Reload";
@@ -946,6 +947,231 @@ namespace Rucksacks
             return null;
         }
 
+        public static void MaintainHostileRucksackAI(Pawn pawn)
+        {
+            if (!IsHostileRucksackUser(pawn))
+            {
+                return;
+            }
+
+            int ticksGame = Find.TickManager.TicksGame;
+            if ((ticksGame + pawn.thingIDNumber) % HostileRucksackAiIntervalTicks != 0)
+            {
+                return;
+            }
+
+            GetAutoTurretRucksackComp(pawn)?.TryEnsureHostileGeneratedWeapon(pawn);
+            if (!TryFindNearbyRucksackEnemy(pawn, 32f, out Pawn enemy))
+            {
+                return;
+            }
+
+            if (TryStartHostileDecoyLaunch(pawn, enemy))
+            {
+                return;
+            }
+
+            TryStartHostileShieldDeploy(pawn, enemy);
+        }
+
+        public static bool TryFindAutoTurretWeaponDefFor(Pawn pawn, out ThingDef weaponDef)
+        {
+            weaponDef = null;
+            float budget = HostileTurretWeaponBudget(pawn);
+            float bestScore = -1f;
+
+            foreach (ThingDef def in DefDatabase<ThingDef>.AllDefs)
+            {
+                if (!IsUsableGeneratedTurretWeaponDef(def))
+                {
+                    continue;
+                }
+
+                float value = Mathf.Max(1f, def.GetStatValueAbstract(StatDefOf.MarketValue));
+                if (value > budget)
+                {
+                    continue;
+                }
+
+                float score = value * Rand.Range(0.85f, 1.15f);
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    weaponDef = def;
+                }
+            }
+
+            return weaponDef != null;
+        }
+
+        private static bool IsHostileRucksackUser(Pawn pawn)
+        {
+            return pawn != null &&
+                pawn.Spawned &&
+                !pawn.Dead &&
+                !pawn.Downed &&
+                pawn.Map != null &&
+                pawn.Faction != null &&
+                pawn.Faction != Faction.OfPlayer &&
+                pawn.HostileTo(Faction.OfPlayer) &&
+                pawn.jobs != null &&
+                pawn.CurJobDef != RucksackDefOf.Rucksack_DeployDecoy &&
+                pawn.CurJobDef != RucksackDefOf.Rucksack_DeployShield &&
+                !pawn.InMentalState;
+        }
+
+        private static bool TryStartHostileDecoyLaunch(Pawn pawn, Pawn enemy)
+        {
+            CompDecoyRucksack comp = GetDecoyRucksackComp(pawn);
+            if (comp == null || !comp.CanDeploy(out _) || enemy == null)
+            {
+                return false;
+            }
+
+            Rot4 originalRotation = pawn.Rotation;
+            pawn.Rotation = Rot4.FromAngleFlat((enemy.DrawPos - pawn.DrawPos).AngleFlat());
+            bool found = TryFindDecoyLaunchCell(pawn, comp, out IntVec3 launchCell, out _);
+            pawn.Rotation = originalRotation;
+            if (!found)
+            {
+                return false;
+            }
+
+            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployDecoy, launchCell);
+            job.expiryInterval = 900;
+            job.checkOverrideOnExpire = true;
+            return pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+        }
+
+        private static bool TryStartHostileShieldDeploy(Pawn pawn, Pawn enemy)
+        {
+            CompPortableShieldRucksack comp = GetPortableShieldComp(pawn);
+            if (comp?.Props.deployedThingDef == null || enemy == null)
+            {
+                return false;
+            }
+            if (pawn.Position.DistanceTo(enemy.Position) < 8f || !TryFindHostileShieldCell(pawn, enemy, comp, out IntVec3 cell, out Rot4 rot))
+            {
+                return false;
+            }
+
+            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployShield, cell);
+            job.overrideFacing = rot;
+            job.expiryInterval = 900;
+            job.checkOverrideOnExpire = true;
+            return pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+        }
+
+        private static bool TryFindNearbyRucksackEnemy(Pawn pawn, float radius, out Pawn enemy)
+        {
+            enemy = null;
+            float bestScore = -1f;
+            float radiusSq = radius * radius;
+            IReadOnlyList<Pawn> pawns = pawn.Map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn candidate = pawns[i];
+                if (candidate == null || candidate.Dead || candidate.Downed || !candidate.Spawned || !candidate.HostileTo(pawn))
+                {
+                    continue;
+                }
+
+                float distanceSq = candidate.Position.DistanceToSquared(pawn.Position);
+                if (distanceSq > radiusSq)
+                {
+                    continue;
+                }
+
+                float score = radiusSq - distanceSq;
+                if (candidate.Faction == Faction.OfPlayer)
+                {
+                    score += radiusSq;
+                }
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    enemy = candidate;
+                }
+            }
+            return enemy != null;
+        }
+
+        private static bool TryFindHostileShieldCell(Pawn pawn, Pawn enemy, CompPortableShieldRucksack comp, out IntVec3 cell, out Rot4 rot)
+        {
+            cell = IntVec3.Invalid;
+            rot = Rot4.FromAngleFlat((enemy.DrawPos - pawn.DrawPos).AngleFlat());
+            IntVec3 forward = rot.FacingCell;
+            IntVec3[] candidates =
+            {
+                pawn.Position + forward,
+                pawn.Position + forward * 2,
+                pawn.Position + forward + rot.RighthandCell,
+                pawn.Position + forward + rot.RighthandCell * -1
+            };
+
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (CanDeployShieldAt(candidates[i], pawn.Map, comp.Props.deployedThingDef, rot, out _) &&
+                    pawn.CanReserve(candidates[i]))
+                {
+                    cell = candidates[i];
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        private static bool IsUsableGeneratedTurretWeaponDef(ThingDef def)
+        {
+            return def != null &&
+                def.category == ThingCategory.Item &&
+                def.IsRangedWeapon &&
+                def.Verbs != null &&
+                def.Verbs.Count > 0 &&
+                !def.destroyOnDrop &&
+                !def.weaponTags.NullOrEmpty();
+        }
+
+        private static float HostileTurretWeaponBudget(Pawn pawn)
+        {
+            float currentWeaponValue = 0f;
+            ThingWithComps primary = pawn?.equipment?.Primary;
+            if (primary?.def != null)
+            {
+                currentWeaponValue = Mathf.Max(0f, primary.def.GetStatValueAbstract(StatDefOf.MarketValue));
+            }
+
+            float combatPower = pawn?.kindDef?.combatPower ?? 100f;
+            int factionAttackers = CountHostileFactionAttackers(pawn);
+            float raidScale = Mathf.Clamp(factionAttackers / 8f, 0f, 2f);
+            float baseline = Mathf.Max(70f, combatPower * 1.2f);
+            return Mathf.Clamp(Mathf.Max(currentWeaponValue * 0.75f, baseline) + raidScale * 80f, 80f, 650f);
+        }
+
+        private static int CountHostileFactionAttackers(Pawn pawn)
+        {
+            if (pawn?.Map == null || pawn.Faction == null)
+            {
+                return 0;
+            }
+
+            int count = 0;
+            IReadOnlyList<Pawn> pawns = pawn.Map.mapPawns.AllPawnsSpawned;
+            for (int i = 0; i < pawns.Count; i++)
+            {
+                Pawn candidate = pawns[i];
+                if (candidate != null &&
+                    candidate.Spawned &&
+                    !candidate.Dead &&
+                    candidate.Faction == pawn.Faction &&
+                    candidate.HostileTo(Faction.OfPlayer))
+                {
+                    count++;
+                }
+            }
+            return count;
+        }
+
         public static bool TryMakeReloadDroneRucksackJob(Pawn pawn, out Job job, out string reason, bool forced = false)
         {
             job = null;
@@ -1470,6 +1696,11 @@ namespace Rucksacks
             apparel.Destroy(DestroyMode.Vanish);
             GenSpawn.Spawn(shield, cell, pawn.Map, rot, WipeMode.Vanish);
             shield.SetFaction(pawn.Faction);
+            if (Find.Selector != null)
+            {
+                Find.Selector.ClearSelection();
+                Find.Selector.Select(shield);
+            }
             Messages.Message(pawn.LabelShortCap + " deployed a portable shield.", shield, MessageTypeDefOf.PositiveEvent);
         }
 
@@ -1686,6 +1917,108 @@ namespace Rucksacks
             }
 
             return true;
+        }
+
+        public static bool TryStartLaunchDecoyJob(Pawn pawn, CompDecoyRucksack comp, bool showMessages)
+        {
+            if (!TryFindDecoyLaunchCell(pawn, comp, out IntVec3 launchCell, out string reason))
+            {
+                if (showMessages)
+                {
+                    Messages.Message(reason ?? "Cannot launch decoy.", MessageTypeDefOf.RejectInput, historical: false);
+                }
+                return false;
+            }
+
+            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployDecoy, launchCell);
+            job.playerForced = true;
+            bool accepted = pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+            if (!accepted && showMessages)
+            {
+                Messages.Message("Cannot start decoy launch job.", MessageTypeDefOf.RejectInput, historical: false);
+            }
+            return accepted;
+        }
+
+        public static bool TryFindDecoyLaunchCell(Pawn pawn, CompDecoyRucksack comp, out IntVec3 launchCell, out string reason)
+        {
+            launchCell = IntVec3.Invalid;
+            reason = null;
+            if (pawn == null || comp == null || !comp.CanDeploy(out reason))
+            {
+                return false;
+            }
+            if (pawn.Map == null || !pawn.Spawned)
+            {
+                reason = "Selected pawn cannot launch a decoy right now.";
+                return false;
+            }
+
+            IntVec3 direction = pawn.Rotation.FacingCell;
+            int launchDistance = Mathf.Max(1, comp.Props.launchDistance);
+            for (int distance = launchDistance; distance >= 1; distance--)
+            {
+                IntVec3 candidate = pawn.Position + direction * distance;
+                if (CanLaunchDecoyTo(pawn, comp, candidate, out _))
+                {
+                    launchCell = candidate;
+                    return true;
+                }
+            }
+
+            reason = "No clear landing cell in front of " + pawn.LabelShortCap + ".";
+            return false;
+        }
+
+        public static bool CanLaunchDecoyTo(Pawn pawn, CompDecoyRucksack comp, IntVec3 cell, out string reason)
+        {
+            if (pawn == null || comp == null)
+            {
+                reason = "No pawn selected.";
+                return false;
+            }
+            if (!CanDeployDecoyAt(cell, pawn.Map, comp.Props.decoyThingDef, out reason))
+            {
+                return false;
+            }
+            if (cell == pawn.Position)
+            {
+                reason = "Decoy needs a clear landing cell in front of the wearer.";
+                return false;
+            }
+            if (!GenSight.LineOfSight(pawn.Position, cell, pawn.Map, skipFirstCell: true))
+            {
+                reason = "No clear launch path.";
+                return false;
+            }
+            return true;
+        }
+
+        public static void LaunchDecoy(Pawn pawn, CompDecoyRucksack comp, IntVec3 cell)
+        {
+            string reason = null;
+            if (pawn == null || comp == null || !comp.CanDeploy(out reason) ||
+                !CanLaunchDecoyTo(pawn, comp, cell, out reason))
+            {
+                Messages.Message(reason ?? "Cannot launch decoy.", MessageTypeDefOf.RejectInput, historical: false);
+                return;
+            }
+
+            Thing_LaunchedDecoy launchedDecoy = ThingMaker.MakeThing(RucksackDefOf.Rucksack_LaunchedDecoy) as Thing_LaunchedDecoy;
+            if (launchedDecoy == null)
+            {
+                DeployDecoy(pawn, comp, cell);
+                return;
+            }
+
+            GenSpawn.Spawn(launchedDecoy, pawn.Position, pawn.Map, WipeMode.Vanish);
+            if (launchedDecoy.def.CanHaveFaction)
+            {
+                launchedDecoy.SetFaction(pawn.Faction);
+            }
+            launchedDecoy.InitializeLaunch(pawn, comp, cell);
+            comp.NotifyDecoyDeployed(launchedDecoy);
+            Messages.Message(pawn.LabelShortCap + " launched a decoy.", launchedDecoy, MessageTypeDefOf.NeutralEvent);
         }
 
         public static void DeployDecoy(Pawn pawn, CompDecoyRucksack comp, IntVec3 cell)

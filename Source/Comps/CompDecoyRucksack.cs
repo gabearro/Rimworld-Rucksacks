@@ -9,6 +9,8 @@ namespace Rucksacks
     {
         public ThingDef decoyThingDef;
         public int deployTicks = 120;
+        public int launchTicks = 35;
+        public int launchDistance = 5;
         public int cooldownTicks = 900;
         public int lifetimeTicks = 1800;
 
@@ -63,13 +65,17 @@ namespace Rucksacks
 
             Command_Action command = new Command_Action
             {
-                defaultLabel = "Deploy decoy",
-                defaultDesc = "Deploy a target decoy that hostile ranged attackers can shoot at.",
+                defaultLabel = "Launch decoy",
+                defaultDesc = "Launch a target decoy forward from the rucksack.",
                 icon = ContentFinder<Texture2D>.Get("Things/Rucksacks/DeployedDecoy", reportFailure: false) ?? TexCommand.Install,
-                action = () => Find.DesignatorManager.Select(new Designator_DeployDecoyRucksack(wearer, this))
+                action = () => RucksackUtility.TryStartLaunchDecoyJob(wearer, this, showMessages: true)
             };
 
             if (!CanDeploy(out string reason))
+            {
+                command.Disable(reason);
+            }
+            else if (!RucksackUtility.TryFindDecoyLaunchCell(wearer, this, out _, out reason))
             {
                 command.Disable(reason);
             }
