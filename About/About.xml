@@ -17,6 +17,7 @@
 	<loadAfter>
 		<li>brrainz.harmony</li>
 		<li>CETeam.CombatExtended</li>
+		<li>SmashPhil.VehicleFramework</li>
 	</loadAfter>
 	<description>Adds colonist-wearable rucksacks with timed special actions: a medical carry rucksack for strapping and moving another pawn, a portable shield rucksack that deploys into reusable cover, and a breaching rucksack that deploys a timed charge onto structures.</description>
 </ModMetaData>

@@ -337,11 +337,17 @@ namespace Rucksacks
 
         public bool TryStashPassengerForCarrierDespawn(DestroyMode mode)
         {
-            if (!HasPassenger || passengerStored)
+            if (mode != DestroyMode.Vanish)
             {
                 return false;
             }
-            if (mode != DestroyMode.Vanish)
+
+            return TryStashPassengerForCarrierContainer("carrier despawn");
+        }
+
+        public bool TryStashPassengerForCarrierContainer(string reason)
+        {
+            if (!HasPassenger || passengerStored)
             {
                 return false;
             }
@@ -362,7 +368,8 @@ namespace Rucksacks
                 return false;
             }
 
-            RucksackDebug.Trace("StashPassengerForCarrierDespawn carrier=" + RucksackDebug.PawnSummary(wearer) +
+            RucksackDebug.Trace("StashPassengerForCarrierContainer reason=" + reason +
+                " carrier=" + RucksackDebug.PawnSummary(wearer) +
                 " passenger=" + RucksackDebug.PawnSummary(passenger));
 
             RucksackUtility.EndPassengerVisualFollow(passenger);

@@ -32,7 +32,6 @@ namespace Rucksacks
                     existingDef.modContentPack = modContentPack;
                 }
                 EnsureCombatExtendedStats(existingDef);
-                EnsureCombatExtendedComps(existingDef);
                 return existingDef;
             }
 
@@ -149,56 +148,6 @@ namespace Rucksacks
             }
 
             comps.Add(MakeExplosiveProps());
-        }
-
-        private static void EnsureCombatExtendedComps(ThingDef def)
-        {
-            Type explosivePropsType = FindLoadedType(CombatExtendedExplosivePropsClassName);
-            if (explosivePropsType == null)
-            {
-                return;
-            }
-
-            if (def.comps == null)
-            {
-                def.comps = new List<CompProperties>();
-            }
-
-            for (int i = def.comps.Count - 1; i >= 0; i--)
-            {
-                if (def.comps[i] is CompProperties_Explosive)
-                {
-                    def.comps.RemoveAt(i);
-                }
-            }
-
-            if (!HasCompProperties(def, explosivePropsType) &&
-                TryMakeCombatExtendedExplosiveProps(out CompProperties combatExtendedExplosiveProps))
-            {
-                def.comps.Add(combatExtendedExplosiveProps);
-                combatExtendedExplosiveProps.ResolveReferences(def);
-            }
-
-            Type fragmentsPropsType = FindLoadedType(CombatExtendedFragmentsPropsClassName);
-            if (fragmentsPropsType != null &&
-                !HasCompProperties(def, fragmentsPropsType) &&
-                TryMakeCombatExtendedFragmentsProps(out CompProperties combatExtendedFragmentsProps))
-            {
-                def.comps.Add(combatExtendedFragmentsProps);
-                combatExtendedFragmentsProps.ResolveReferences(def);
-            }
-        }
-
-        private static bool HasCompProperties(ThingDef def, Type propsType)
-        {
-            for (int i = 0; i < def.comps.Count; i++)
-            {
-                if (propsType.IsInstanceOfType(def.comps[i]))
-                {
-                    return true;
-                }
-            }
-            return false;
         }
 
         private static bool TryMakeCombatExtendedExplosiveProps(out CompProperties props)

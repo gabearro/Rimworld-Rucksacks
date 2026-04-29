@@ -44,6 +44,7 @@ namespace Rucksacks
         private const string CombatExtendedTargettingModeClassName = "CombatExtended.TargettingMode";
         private const string AutoTurretMountDefName = "Rucksack_AutoTurretMount";
         private const float MountedGunDrawScale = 0.66f;
+        private const float AimingConeAltitudeOffset = 0.2f;
 
         private ThingWithComps mountedGun;
         private Thing_AutoTurretRucksackMount turretMount;
@@ -548,7 +549,7 @@ namespace Rucksacks
                 canTargetMechs = true,
                 canTargetSubhumans = true,
                 canTargetEntities = true,
-                validator = target => CanForceTarget(wearer, verb, target.Thing, out _)
+                validator = target => CanForceTarget(wearer, caster, verb, target.Thing, out _)
             };
 
             Find.Targeter.BeginTargeting(
@@ -556,18 +557,18 @@ namespace Rucksacks
                 target =>
                 {
                     forceTargetingActive = false;
-                    SetForcedTarget(wearer, verb, target.Thing);
+                    SetForcedTarget(wearer, caster, verb, target.Thing);
                 },
                 highlightAction: target => DrawTargetingOverlay(wearer, verb, target),
-                targetValidator: target => CanForceTarget(wearer, verb, target.Thing, out _),
+                targetValidator: target => CanForceTarget(wearer, caster, verb, target.Thing, out _),
                 caster: wearer,
                 mouseAttachment: TexCommand.Attack,
                 onUpdateAction: target => DrawTargetingOverlay(wearer, verb, target));
         }
 
-        private void SetForcedTarget(Pawn wearer, Verb verb, Thing target)
+        private void SetForcedTarget(Pawn wearer, Thing_AutoTurretRucksackMount caster, Verb verb, Thing target)
         {
-            if (!CanForceTarget(wearer, verb, target, out string reason))
+            if (!CanForceTarget(wearer, caster, verb, target, out string reason))
             {
                 Messages.Message(reason ?? "The mounted weapon cannot target that.", MessageTypeDefOf.RejectInput, historical: false);
                 return;
@@ -589,7 +590,7 @@ namespace Rucksacks
             ResetWarmup();
         }
 
-        private static bool CanForceTarget(Pawn wearer, Verb verb, Thing target, out string reason)
+        private static bool CanForceTarget(Pawn wearer, Thing_AutoTurretRucksackMount caster, Verb verb, Thing target, out string reason)
         {
             reason = null;
             if (wearer == null || verb == null || target == null || target.Destroyed || !target.Spawned)
@@ -617,9 +618,8 @@ namespace Rucksacks
                 reason = "Target is outside the mounted weapon's range.";
                 return false;
             }
-            if (!verb.CanHitTargetFrom(wearer.Position, new LocalTargetInfo(target)))
+            if (!CanMountedTurretHitTarget(wearer, caster, verb, target, out reason))
             {
-                reason = "Mounted weapon has no line of fire.";
                 return false;
             }
 
@@ -701,7 +701,7 @@ namespace Rucksacks
                 return;
             }
 
-            Thing target = FindBestTarget(wearer, verb);
+            Thing target = FindBestTarget(wearer, caster, verb);
             if (target == null)
             {
                 ResetWarmup();
@@ -713,13 +713,13 @@ namespace Rucksacks
                 return;
             }
 
-            LocalTargetInfo targetInfo = new LocalTargetInfo(target);
-            if (!verb.CanHitTargetFrom(wearer.Position, targetInfo))
+            if (!CanMountedTurretHitTarget(wearer, caster, verb, target, out _))
             {
                 ResetWarmup();
                 return;
             }
 
+            LocalTargetInfo targetInfo = new LocalTargetInfo(target);
             if (!IsWarmupComplete(target, verb, wearer))
             {
                 return;
@@ -740,7 +740,7 @@ namespace Rucksacks
             }
         }
 
-        private Thing FindBestTarget(Pawn wearer, Verb verb)
+        private Thing FindBestTarget(Pawn wearer, Thing_AutoTurretRucksackMount caster, Verb verb)
         {
             Map map = wearer.Map;
             if (map == null)
@@ -758,7 +758,7 @@ namespace Rucksacks
                     return null;
                 }
 
-                return CanShootTarget(wearer, forcedTarget, verb, searchRadiusSq, forced: true) ? forcedTarget : null;
+                return CanShootTarget(wearer, caster, forcedTarget, verb, searchRadiusSq, forced: true) ? forcedTarget : null;
             }
 
             Thing bestTarget = null;
@@ -767,7 +767,7 @@ namespace Rucksacks
             for (int i = 0; i < pawns.Count; i++)
             {
                 Pawn candidate = pawns[i];
-                if (!CanShootTarget(wearer, candidate, verb, searchRadiusSq, forced: false))
+                if (!CanShootTarget(wearer, caster, candidate, verb, searchRadiusSq, forced: false))
                 {
                     continue;
                 }
@@ -842,7 +842,7 @@ namespace Rucksacks
             warmupCompleteTick = -99999;
         }
 
-        private static bool CanShootTarget(Pawn wearer, Thing target, Verb verb, float searchRadiusSq, bool forced)
+        private static bool CanShootTarget(Pawn wearer, Thing_AutoTurretRucksackMount caster, Thing target, Verb verb, float searchRadiusSq, bool forced)
         {
             if (target == null ||
                 target == wearer ||
@@ -874,7 +874,46 @@ namespace Rucksacks
                 return false;
             }
 
-            return verb.CanHitTargetFrom(wearer.Position, new LocalTargetInfo(target));
+            return CanMountedTurretHitTarget(wearer, caster, verb, target, out _);
+        }
+
+        private static bool CanMountedTurretHitTarget(
+            Pawn wearer,
+            Thing_AutoTurretRucksackMount caster,
+            Verb verb,
+            Thing target,
+            out string reason)
+        {
+            reason = null;
+            if (wearer == null || verb == null || target == null)
+            {
+                reason = "Invalid target.";
+                return false;
+            }
+
+            LocalTargetInfo targetInfo = new LocalTargetInfo(target);
+            IntVec3 root = caster != null && !caster.Destroyed && caster.Spawned ? caster.Position : wearer.Position;
+            if (RucksackCombatExtendedLineOfFireUtility.TryCanHitTarget(
+                    verb,
+                    root,
+                    targetInfo,
+                    out bool ceCanHit,
+                    out string ceReport))
+            {
+                if (!ceCanHit)
+                {
+                    reason = ceReport.NullOrEmpty() ? "Mounted weapon has no CE line of fire." : ceReport;
+                }
+                return ceCanHit;
+            }
+
+            if (!verb.CanHitTargetFrom(root, targetInfo))
+            {
+                reason = "Mounted weapon has no line of fire.";
+                return false;
+            }
+
+            return true;
         }
 
         private static bool IsInVerbRange(Pawn wearer, Thing target, Verb verb)
@@ -1091,7 +1130,80 @@ namespace Rucksacks
             LocalTargetInfo targetInfo = new LocalTargetInfo(target);
             verb?.DrawHighlight(targetInfo);
             GenDraw.DrawTargetHighlight(targetInfo);
+            DrawAimingCone(wearer, target, verb);
             GenDraw.DrawLineBetween(TurretCasterDrawPos, target.TrueCenter(), SimpleColor.Yellow, 0.2f);
+        }
+
+        private void DrawAimingCone(Pawn wearer, Thing target, Verb verb)
+        {
+            if (wearer == null || target == null || verb?.verbProps == null || !verb.verbProps.drawAimPie ||
+                !TryGetAimingConeDegrees(target, out int degreesWide))
+            {
+                return;
+            }
+
+            Vector3 origin = TurretCasterDrawPos;
+            if (origin == Vector3.zero)
+            {
+                origin = wearer.DrawPos;
+            }
+
+            Vector3 delta = target.TrueCenter() - origin;
+            if (delta.MagnitudeHorizontalSquared() <= 0.001f)
+            {
+                return;
+            }
+
+            origin.y += AimingConeAltitudeOffset;
+            GenDraw.DrawAimPieRaw(origin, delta.AngleFlat(), degreesWide);
+        }
+
+        private bool TryGetAimingConeDegrees(Thing target, out int degreesWide)
+        {
+            degreesWide = 0;
+            int ticksGame = Find.TickManager.TicksGame;
+
+            if (warmupTarget == target && warmupCompleteTick > warmupStartTick && ticksGame < warmupCompleteTick)
+            {
+                degreesWide = AimingConeDegrees(warmupCompleteTick - ticksGame, warmupCompleteTick - warmupStartTick);
+                return degreesWide > 0;
+            }
+
+            int lockOnTicks = Mathf.Max(0, Props?.lockOnTicks ?? 0);
+            if (lockOnTarget == target && lockOnTicks > 0)
+            {
+                int elapsedTicks = Mathf.Max(0, ticksGame - lockOnStartTick);
+                if (elapsedTicks < lockOnTicks)
+                {
+                    degreesWide = AimingConeDegrees(lockOnTicks - elapsedTicks, lockOnTicks);
+                    return degreesWide > 0;
+                }
+            }
+
+            return false;
+        }
+
+        private static int AimingConeDegrees(int ticksRemaining, int initialTicks)
+        {
+            if (ticksRemaining <= 0 || initialTicks <= 0)
+            {
+                return 0;
+            }
+
+            return Mathf.Clamp(Mathf.CeilToInt(ticksRemaining * AimingConePieSizeFactor(initialTicks)), 1, 360);
+        }
+
+        private static float AimingConePieSizeFactor(int initialTicks)
+        {
+            if (initialTicks < 300)
+            {
+                return 1f;
+            }
+            if (initialTicks < 450)
+            {
+                return 0.75f;
+            }
+            return 0.5f;
         }
 
         private static float FacingAngle(Rot4 facing)
@@ -1536,27 +1648,33 @@ namespace Rucksacks
                 return true;
             }
 
-            if (accessors.CanBeFiredNow(ammoComp))
-            {
-                return true;
-            }
             if (wearer == null || wearer.Downed)
             {
                 return false;
             }
 
-            int ticksGame = Find.TickManager.TicksGame;
-            if (ticksGame < nextAmmoReloadTick)
-            {
-                return false;
-            }
-
-            nextAmmoReloadTick = ticksGame + Mathf.Max(15, Props.ammoReloadIntervalTicks);
             try
             {
                 PrepareVerbs(gunComp, wearer);
-                accessors.TryPickupAmmo(ammoComp);
+                if (accessors.CanBeFiredNow(ammoComp))
+                {
+                    return true;
+                }
+
+                int ticksGame = Find.TickManager.TicksGame;
+                if (ticksGame < nextAmmoReloadTick)
+                {
+                    return false;
+                }
+
+                nextAmmoReloadTick = ticksGame + Mathf.Max(15, Props.ammoReloadIntervalTicks);
+                if (!accessors.HasAmmo(ammoComp))
+                {
+                    return false;
+                }
+
                 accessors.LoadAmmo(ammoComp);
+                return accessors.CanBeFiredNow(ammoComp);
             }
             catch (Exception ex)
             {
@@ -1568,7 +1686,7 @@ namespace Rucksacks
                 PrepareVerbs(gunComp, caster);
             }
 
-            return accessors.CanBeFiredNow(ammoComp);
+            return false;
         }
 
         private static ThingComp TryGetCombatExtendedAmmoUser(ThingWithComps gun)
@@ -1602,7 +1720,7 @@ namespace Rucksacks
             }
 
             PropertyInfo canBeFiredNow = ammoUserType.GetProperty("CanBeFiredNow", InstancePublic);
-            MethodInfo tryPickupAmmo = ammoUserType.GetMethod("TryPickupAmmo", InstancePublic, null, Type.EmptyTypes, null);
+            PropertyInfo hasAmmo = ammoUserType.GetProperty("HasAmmo", InstancePublic);
             MethodInfo loadAmmo = ammoUserType.GetMethod("LoadAmmo", InstancePublic, null, new[] { typeof(Thing), typeof(bool) }, null);
 
             if (canBeFiredNow == null)
@@ -1611,7 +1729,7 @@ namespace Rucksacks
                 return null;
             }
 
-            accessors = new CombatExtendedAmmoAccessors(canBeFiredNow, tryPickupAmmo, loadAmmo);
+            accessors = new CombatExtendedAmmoAccessors(canBeFiredNow, hasAmmo, loadAmmo);
             ceAmmoAccessorsByType[ammoUserType] = accessors;
             return accessors;
         }
@@ -1736,13 +1854,13 @@ namespace Rucksacks
         private sealed class CombatExtendedAmmoAccessors
         {
             private readonly PropertyInfo canBeFiredNow;
-            private readonly MethodInfo tryPickupAmmo;
+            private readonly PropertyInfo hasAmmo;
             private readonly MethodInfo loadAmmo;
 
-            public CombatExtendedAmmoAccessors(PropertyInfo canBeFiredNow, MethodInfo tryPickupAmmo, MethodInfo loadAmmo)
+            public CombatExtendedAmmoAccessors(PropertyInfo canBeFiredNow, PropertyInfo hasAmmo, MethodInfo loadAmmo)
             {
                 this.canBeFiredNow = canBeFiredNow;
-                this.tryPickupAmmo = tryPickupAmmo;
+                this.hasAmmo = hasAmmo;
                 this.loadAmmo = loadAmmo;
             }
 
@@ -1752,9 +1870,10 @@ namespace Rucksacks
                 return value is bool ready && ready;
             }
 
-            public void TryPickupAmmo(ThingComp ammoComp)
+            public bool HasAmmo(ThingComp ammoComp)
             {
-                tryPickupAmmo?.Invoke(ammoComp, null);
+                object value = hasAmmo?.GetValue(ammoComp, null);
+                return value is bool ready && ready;
             }
 
             public void LoadAmmo(ThingComp ammoComp)

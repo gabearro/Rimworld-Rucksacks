@@ -14,7 +14,7 @@ namespace Rucksacks
             {
                 return true;
             }
-            return pawn.Reserve(TargetA, job, errorOnFailed: errorOnFailed);
+            return pawn.Reserve(TargetA, job, RucksackUtility.DroneReloadPodMaxReservations(reloadPod), 1, null, errorOnFailed);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()

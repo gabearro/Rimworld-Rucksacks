@@ -31,8 +31,8 @@ namespace Rucksacks
 
         private static bool startWickMethodsResolved;
         private static MethodInfo startWickMethod;
-        private static bool combatExtendedExplodeMethodResolved;
-        private static MethodInfo combatExtendedExplodeMethod;
+        private static readonly Dictionary<Type, MethodInfo> combatExtendedExplodeMethodsByType =
+            new Dictionary<Type, MethodInfo>();
 
         public static Command_Action MakeReleasePassengerCommand(CompMedicalCarryRucksack comp, string label = "Unstrap passenger", string desc = "Release the pawn strapped to this medical carry rucksack.")
         {
@@ -1133,7 +1133,7 @@ namespace Rucksacks
                 reason = "Drone reload pod is forbidden.";
                 return false;
             }
-            if (!pawn.CanReserve(reloadPod, 1, 1, null, forced))
+            if (!pawn.CanReserve(reloadPod, DroneReloadPodMaxReservations(reloadPod), 1, null, forced))
             {
                 reason = "Drone reload pod is reserved.";
                 return false;
@@ -1200,6 +1200,11 @@ namespace Rucksacks
                 }
             }
             return false;
+        }
+
+        public static int DroneReloadPodMaxReservations(Thing reloadPod)
+        {
+            return Mathf.Max(1, reloadPod?.stackCount ?? 0);
         }
 
         public static void ConsumeDroneReloadPod(Thing reloadPod)
@@ -1763,8 +1768,8 @@ namespace Rucksacks
                 return false;
             }
 
-            ResolveCombatExtendedExplodeMethod(explosiveComp.GetType());
-            if (combatExtendedExplodeMethod == null)
+            MethodInfo explodeMethod = GetCombatExtendedExplodeMethod(explosiveComp.GetType());
+            if (explodeMethod == null)
             {
                 return false;
             }
@@ -1775,7 +1780,7 @@ namespace Rucksacks
 
             try
             {
-                combatExtendedExplodeMethod.Invoke(explosiveComp, new object[]
+                explodeMethod.Invoke(explosiveComp, new object[]
                 {
                     instigator ?? thing,
                     thing.Position.ToVector3Shifted(),
@@ -1885,15 +1890,21 @@ namespace Rucksacks
             return null;
         }
 
-        private static void ResolveCombatExtendedExplodeMethod(Type compType)
+        private static MethodInfo GetCombatExtendedExplodeMethod(Type compType)
         {
-            if (combatExtendedExplodeMethodResolved)
+            if (compType == null)
             {
-                return;
+                return null;
+            }
+
+            if (combatExtendedExplodeMethodsByType.TryGetValue(compType, out MethodInfo cachedMethod))
+            {
+                return cachedMethod;
             }
 
             BindingFlags flags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
             MethodInfo[] methods = compType.GetMethods(flags);
+            MethodInfo resolvedMethod = null;
             for (int i = 0; i < methods.Length; i++)
             {
                 MethodInfo method = methods[i];
@@ -1911,11 +1922,13 @@ namespace Rucksacks
                     parameters[4].ParameterType == typeof(float?) &&
                     parameters[5].ParameterType == typeof(List<Thing>))
                 {
-                    combatExtendedExplodeMethod = method;
+                    resolvedMethod = method;
                     break;
                 }
             }
-            combatExtendedExplodeMethodResolved = true;
+
+            combatExtendedExplodeMethodsByType[compType] = resolvedMethod;
+            return resolvedMethod;
         }
 
         private static List<FragmentAngleRestore> SetCombatExtendedFragmentDirection(ThingWithComps thing, float direction)

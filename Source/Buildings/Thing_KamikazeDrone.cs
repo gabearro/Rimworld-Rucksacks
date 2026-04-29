@@ -394,6 +394,12 @@ namespace Rucksacks
             }
             if (!TryEnsurePathToTarget(showFailureMessage: false))
             {
+                if (CanDetonateFromCurrentPosition())
+                {
+                    DetonateNow(targetThing);
+                    return;
+                }
+
                 targetThing = null;
                 ReleasePath();
                 return;
@@ -403,7 +409,7 @@ namespace Rucksacks
             {
                 if (!TryConsumeNextPathCell())
                 {
-                    if (ReachedTarget())
+                    if (ReachedTarget() || CanDetonateFromCurrentPosition())
                     {
                         DetonateNow(targetThing);
                     }
@@ -561,6 +567,46 @@ namespace Rucksacks
                 Position.x <= rect.maxX + 1 &&
                 Position.z >= rect.minZ - 1 &&
                 Position.z <= rect.maxZ + 1;
+        }
+
+        private bool CanDetonateFromCurrentPosition()
+        {
+            if (targetThing.DestroyedOrNull() || targetThing.Map != Map || Map == null)
+            {
+                return false;
+            }
+
+            float triggerRadius = DetonationFallbackRadius();
+            if (triggerRadius <= 0f || DistanceToTargetRect() > triggerRadius)
+            {
+                return false;
+            }
+
+            return Position == targetThing.Position ||
+                GenSight.LineOfSight(Position, targetThing.Position, Map, skipFirstCell: true);
+        }
+
+        private float DetonationFallbackRadius()
+        {
+            CompProperties_KamikazeDrone props = DroneProps;
+            float impactRadius = props?.impactRadius ?? 0.45f;
+            float explosionRadius = props?.explosionRadius ?? 2.2f;
+            return Mathf.Max(impactRadius, Mathf.Min(explosionRadius, 3f));
+        }
+
+        private float DistanceToTargetRect()
+        {
+            CellRect rect = targetThing.OccupiedRect();
+            float minX = rect.minX;
+            float maxX = rect.maxX + 1f;
+            float minZ = rect.minZ;
+            float maxZ = rect.maxZ + 1f;
+            Vector3 pos = DrawPos;
+            float closestX = Mathf.Clamp(pos.x, minX, maxX);
+            float closestZ = Mathf.Clamp(pos.z, minZ, maxZ);
+            float dx = pos.x - closestX;
+            float dz = pos.z - closestZ;
+            return Mathf.Sqrt(dx * dx + dz * dz);
         }
 
         private TraverseParms DroneTraverseParms()
