@@ -20,6 +20,7 @@ namespace Rucksacks
             }
 
             Rot4 deployRot = job.overrideFacing.IsValid ? job.overrideFacing : pawn.Rotation;
+            this.FailOn(() => pawn.InMentalState);
             this.FailOn(() => !RucksackUtility.CanDeployShieldAt(TargetLocA, Map, comp.Props.deployedThingDef, deployRot, out _));
 
             yield return Toils_Goto.GotoCell(TargetIndex.A, PathEndMode.Touch);

@@ -58,7 +58,7 @@ namespace Rucksacks
             }
 
             Pawn wearer = Wearer;
-            if (wearer == null || wearer.Faction != Faction.OfPlayer || wearer.Dead || wearer.Downed)
+            if (wearer == null || wearer.Faction != Faction.OfPlayer || wearer.Dead || wearer.Downed || wearer.InMentalState)
             {
                 yield break;
             }
@@ -100,6 +100,11 @@ namespace Rucksacks
             if (Props.decoyThingDef == null)
             {
                 reason = "Missing decoy ThingDef.";
+                return false;
+            }
+            if (Wearer?.InMentalState == true)
+            {
+                reason = "Pawn is having a mental break.";
                 return false;
             }
             if (HasActiveDecoy)

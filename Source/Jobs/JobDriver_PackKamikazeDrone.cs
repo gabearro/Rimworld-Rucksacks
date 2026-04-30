@@ -18,6 +18,7 @@ namespace Rucksacks
                 " job=" + RucksackDebug.JobSummary(job));
 
             this.FailOnDespawnedOrNull(TargetIndex.A);
+            this.FailOn(() => pawn.InMentalState);
             this.FailOn(() =>
             {
                 Thing_KamikazeDrone drone = TargetThingA as Thing_KamikazeDrone;

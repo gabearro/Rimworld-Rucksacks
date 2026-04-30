@@ -19,7 +19,7 @@ namespace Rucksacks
                 yield break;
             }
 
-            this.FailOn(() => !comp.CanDeploy(out _) ||
+            this.FailOn(() => pawn.InMentalState || !comp.CanDeploy(out _) ||
                 !RucksackUtility.CanLaunchDecoyTo(pawn, comp, TargetLocA, out _));
 
             Toil launchWait = Toils_General.Wait(comp.Props.deployTicks, TargetIndex.A)

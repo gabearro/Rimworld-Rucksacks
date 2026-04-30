@@ -1097,14 +1097,15 @@
 		<size>(3,1)</size>
 		<rotatable>true</rotatable>
 		<passability>PassThroughOnly</passability>
-		<pathCost>42</pathCost>
-		<fillPercent>0.65</fillPercent>
-		<castEdgeShadows>false</castEdgeShadows>
-		<statBases>
-			<MaxHitPoints>180</MaxHitPoints>
-			<Flammability>0.4</Flammability>
-			<Beauty>-2</Beauty>
-		</statBases>
+			<pathCost>42</pathCost>
+			<fillPercent>0.65</fillPercent>
+			<castEdgeShadows>false</castEdgeShadows>
+			<repairEffect>ConstructMetal</repairEffect>
+			<statBases>
+				<MaxHitPoints>240</MaxHitPoints>
+				<Flammability>0.4</Flammability>
+				<Beauty>-2</Beauty>
+			</statBases>
 		<building>
 			<isInert>true</isInert>
 			<isEdifice>true</isEdifice>

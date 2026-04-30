@@ -31,6 +31,7 @@ namespace Rucksacks
             this.FailOn(() =>
             {
                 Pawn target = TargetThingA as Pawn;
+                if (pawn.InMentalState) return true;
                 if (target == null || target.Dead) return true;
                 if (cryoDef != null && target.health.hediffSet.HasHediff(cryoDef)) return true;
                 if (RucksackUtility.GetCryoComp(pawn) == null) return true;

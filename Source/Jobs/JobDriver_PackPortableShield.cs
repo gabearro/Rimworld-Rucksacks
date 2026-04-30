@@ -16,6 +16,7 @@ namespace Rucksacks
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
             this.FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
+            this.FailOn(() => pawn.InMentalState);
 
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
             yield return Toils_General.Wait(GetPackTicks(), TargetIndex.A)

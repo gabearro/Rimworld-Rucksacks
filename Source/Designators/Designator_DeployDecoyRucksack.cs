@@ -73,7 +73,7 @@ namespace Rucksacks
                 reason = "Missing decoy ThingDef.";
                 return false;
             }
-            if (wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || !wearer.Spawned)
+            if (wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || wearer.InMentalState || !wearer.Spawned)
             {
                 reason = "Selected pawn cannot deploy a decoy right now.";
                 return false;

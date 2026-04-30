@@ -55,6 +55,7 @@ namespace Rucksacks
 
         private bool IsValidTarget(Pawn target)
         {
+            if (wearer == null || wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || wearer.InMentalState) return false;
             if (target == null || target.DestroyedOrNull() || target.Dead) return false;
             if (!target.RaceProps.Humanlike) return false;
             if (target.Map != wearer.Map) return false;

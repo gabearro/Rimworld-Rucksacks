@@ -75,7 +75,7 @@ namespace Rucksacks
                 reason = "Missing deployed shield ThingDef.";
                 return false;
             }
-            if (wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || !wearer.Spawned)
+            if (wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || wearer.InMentalState || !wearer.Spawned)
             {
                 reason = "Selected pawn cannot deploy the shield right now.";
                 return false;

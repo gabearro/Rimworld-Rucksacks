@@ -65,7 +65,7 @@ namespace Rucksacks
             }
 
             Pawn wearer = Wearer;
-            if (wearer == null || wearer.Faction != Faction.OfPlayer || wearer.Dead || wearer.Downed)
+            if (wearer == null || wearer.Faction != Faction.OfPlayer || wearer.Dead || wearer.Downed || wearer.InMentalState)
             {
                 yield break;
             }
@@ -347,7 +347,7 @@ namespace Rucksacks
 
         private static bool IsOperational(Pawn pawn)
         {
-            return pawn != null && pawn.Spawned && !pawn.Dead && !pawn.Downed && pawn.Map != null;
+            return pawn != null && pawn.Spawned && !pawn.Dead && !pawn.Downed && !pawn.InMentalState && pawn.Map != null;
         }
 
         private static bool HasBleedingHediff(Pawn pawn)

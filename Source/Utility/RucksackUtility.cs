@@ -1376,7 +1376,7 @@ namespace Rucksacks
 
         public static bool CanReloadDroneRucksack(Pawn pawn, CompDroneRucksack comp, out string reason)
         {
-            if (pawn == null || pawn.Dead || pawn.Downed)
+            if (pawn == null || pawn.Dead || pawn.Downed || pawn.InMentalState)
             {
                 reason = "Selected pawn cannot reload right now.";
                 return false;
@@ -1565,7 +1565,7 @@ namespace Rucksacks
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
-            if (carrier.Dead || carrier.Downed)
+            if (carrier.Dead || carrier.Downed || carrier.InMentalState)
             {
                 reason = carrier.LabelShortCap + " cannot use the rucksack right now.";
                 TraceCanStrapRejected(carrier, passenger, reason);
@@ -1948,7 +1948,7 @@ namespace Rucksacks
             {
                 return false;
             }
-            if (pawn.Map == null || !pawn.Spawned)
+            if (pawn.Map == null || !pawn.Spawned || pawn.InMentalState)
             {
                 reason = "Selected pawn cannot launch a decoy right now.";
                 return false;

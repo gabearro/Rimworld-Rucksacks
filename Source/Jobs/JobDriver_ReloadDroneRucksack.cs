@@ -19,7 +19,7 @@ namespace Rucksacks
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            this.FailOn(() => !RucksackUtility.CanReloadDroneRucksackFrom(pawn, TargetThingA, out _, job.ignoreForbidden));
+            this.FailOn(() => pawn.InMentalState || !RucksackUtility.CanReloadDroneRucksackFrom(pawn, TargetThingA, out _, job.ignoreForbidden));
 
             CompDroneRucksack comp = RucksackUtility.GetDroneRucksackComp(pawn);
             int reloadTicks = comp?.Props.reloadTicks ?? 180;

@@ -188,7 +188,7 @@ namespace Rucksacks
             }
 
             Pawn wearer = Wearer;
-            if (wearer == null || wearer.Faction != Faction.OfPlayer || wearer.Dead || wearer.Downed)
+            if (wearer == null || wearer.Faction != Faction.OfPlayer || wearer.Dead || wearer.Downed || wearer.InMentalState)
             {
                 yield break;
             }
@@ -542,6 +542,7 @@ namespace Rucksacks
                 wearer.Spawned &&
                 !wearer.Dead &&
                 !wearer.Downed &&
+                !wearer.InMentalState &&
                 wearer.MapHeld != null &&
                 wearer.Faction != null;
         }

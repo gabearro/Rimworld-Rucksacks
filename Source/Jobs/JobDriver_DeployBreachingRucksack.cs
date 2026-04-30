@@ -21,6 +21,7 @@ namespace Rucksacks
 
             Thing targetStructure = TargetThingA;
             IntVec3 deployCell = job.targetB.IsValid ? job.targetB.Cell : targetStructure.Position;
+            this.FailOn(() => pawn.InMentalState);
             this.FailOn(() => !RucksackUtility.CanDeployBreachingChargeAt(targetStructure, deployCell, Map, comp.DeployedThingDef, out _));
 
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);

@@ -19,7 +19,7 @@ namespace Rucksacks
                 yield break;
             }
 
-            this.FailOn(() => !comp.CanDeploy(out _) ||
+            this.FailOn(() => pawn.InMentalState || !comp.CanDeploy(out _) ||
                 !RucksackUtility.CanDeployDroneAt(TargetLocA, Map, comp.Props.droneThingDef, out _));
 
             yield return Toils_Goto.GotoCell(TargetIndex.A, PathEndMode.Touch);
