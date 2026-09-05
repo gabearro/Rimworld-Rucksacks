@@ -52,18 +52,18 @@ namespace Rucksacks
             if (CanWearWithoutReplacing(rucksack))
             {
                 pawn.apparel.Wear(rucksack);
-                Messages.Message(pawn.LabelShortCap + " packed and equipped the portable shield.", pawn, MessageTypeDefOf.PositiveEvent);
+                Messages.Message("Rucksacks_PortableShieldPackedEquipped".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent);
                 return;
             }
 
             if (pawn.inventory?.innerContainer?.TryAdd(rucksack) == true)
             {
-                Messages.Message(pawn.LabelShortCap + " packed the portable shield into inventory.", pawn, MessageTypeDefOf.PositiveEvent);
+                Messages.Message("Rucksacks_PortableShieldPackedInventory".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent);
                 return;
             }
 
             GenPlace.TryPlaceThing(rucksack, pawn.Position, pawn.Map, ThingPlaceMode.Near);
-            Messages.Message(pawn.LabelShortCap + " packed the portable shield.", rucksack, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("Rucksacks_PortableShieldPacked".Translate(pawn.LabelShortCap), rucksack, MessageTypeDefOf.PositiveEvent);
         }
 
         private bool CanWearWithoutReplacing(Apparel apparel)

@@ -2,9 +2,11 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
+using System.Text;
 using RimWorld;
 using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace Rucksacks
 {
@@ -43,6 +45,7 @@ namespace Rucksacks
         private const string CombatExtendedAimModeClassName = "CombatExtended.AimMode";
         private const string CombatExtendedTargettingModeClassName = "CombatExtended.TargettingMode";
         private const string AutoTurretMountDefName = "Rucksack_AutoTurretMount";
+        private const int HostileGeneratedAmmoMagazineCount = 4;
         private const float MountedGunDrawScale = 0.66f;
         private const float AimingConeAltitudeOffset = 0.2f;
 
@@ -58,6 +61,7 @@ namespace Rucksacks
         private Thing lastAttackedTarget;
         private int lastAttackTargetTick = -99999;
         private Thing forcedTarget;
+        private bool forcedTargetWasHostile;
         private Thing lockOnTarget;
         private int lockOnStartTick = -99999;
         private Thing warmupTarget;
@@ -93,6 +97,7 @@ namespace Rucksacks
             Scribe_References.Look(ref lastAttackedTarget, "lastAttackedTarget");
             Scribe_Values.Look(ref lastAttackTargetTick, "lastAttackTargetTick", -99999);
             Scribe_References.Look(ref forcedTarget, "forcedTarget");
+            Scribe_Values.Look(ref forcedTargetWasHostile, "forcedTargetWasHostile");
             Scribe_References.Look(ref lockOnTarget, "lockOnTarget");
             Scribe_Values.Look(ref lockOnStartTick, "lockOnStartTick", -99999);
             Scribe_References.Look(ref warmupTarget, "warmupTarget");
@@ -106,6 +111,17 @@ namespace Rucksacks
             {
                 mountedGun = null;
                 turretMount = null;
+            }
+            if (Scribe.mode == LoadSaveMode.PostLoadInit)
+            {
+                if (forcedTarget == null)
+                {
+                    forcedTargetWasHostile = false;
+                }
+                else if (!forcedTargetWasHostile && Wearer != null && forcedTarget.HostileTo(Wearer))
+                {
+                    forcedTargetWasHostile = true;
+                }
             }
         }
 
@@ -129,6 +145,7 @@ namespace Rucksacks
         public override void PostDestroy(DestroyMode mode, Map previousMap)
         {
             base.PostDestroy(mode, previousMap);
+            RecoverMountedGunOnDestroyed(mode, previousMap);
             DestroyTurretMount();
         }
 
@@ -171,6 +188,13 @@ namespace Rucksacks
             ApplyCombatExtendedTurretSettings();
             gunComp.VerbTracker.VerbsTick();
 
+            Verb verb = gunComp.PrimaryVerb;
+            if (verb != null)
+            {
+                float searchRadius = EffectiveAutoSearchRadius(verb);
+                ClearInvalidTrackedTargets(wearer, caster, verb, searchRadius * searchRadius);
+            }
+
             if (holdFire || ticksGame < nextTargetScanTick)
             {
                 return;
@@ -178,6 +202,27 @@ namespace Rucksacks
 
             nextTargetScanTick = ticksGame + Mathf.Max(5, Props.targetScanIntervalTicks);
             TryShootTarget(wearer, gunComp, caster);
+        }
+
+        public override IEnumerable<Gizmo> CompGetGizmosExtra()
+        {
+            foreach (Gizmo gizmo in base.CompGetGizmosExtra())
+            {
+                yield return gizmo;
+            }
+
+            if (Wearer != null || mountedGun == null || parent == null || !parent.Spawned)
+            {
+                yield break;
+            }
+
+            yield return new Command_Action
+            {
+                defaultLabel = "Rucksacks_DismountTurretWeapon".Translate(),
+                defaultDesc = "Rucksacks_DismountTurretWeaponDesc".Translate(),
+                icon = mountedGun.def.uiIcon ?? TexCommand.Install,
+                action = () => TryDetachMountedGunToMap(parent.Position, parent.Map, showMessages: true)
+            };
         }
 
         public override IEnumerable<Gizmo> CompGetWornGizmosExtra()
@@ -197,8 +242,8 @@ namespace Rucksacks
             {
                 yield return new Command_Action
                 {
-                    defaultLabel = "Mount turret weapon",
-                    defaultDesc = "Attach a carried or equipped ranged weapon to this rucksack's auto turret mount.",
+                    defaultLabel = "Rucksacks_MountTurretWeapon".Translate(),
+                    defaultDesc = "Rucksacks_MountTurretWeaponDesc".Translate(),
                     icon = ContentFinder<Texture2D>.Get("Things/Rucksacks/AutoTurretRucksack", reportFailure: false) ?? TexCommand.Attack,
                     action = OpenMountMenu
                 };
@@ -207,22 +252,22 @@ namespace Rucksacks
             {
                 yield return new Command_Action
                 {
-                    defaultLabel = "Mounted turret: " + mountedGun.LabelCap,
-                    defaultDesc = "The rucksack auto turret is using this mounted weapon. Click for weapon options.",
+                    defaultLabel = "Rucksacks_MountedTurretWeapon".Translate(mountedGun.LabelCap),
+                    defaultDesc = "Rucksacks_MountedTurretWeaponDesc".Translate(),
                     icon = mountedGun.def.uiIcon ?? TexCommand.Attack,
                     action = OpenMountedGunMenu
                 };
 
                 Command_Action targetCommand = new Command_Action
                 {
-                    defaultLabel = forcedTarget == null ? "Set turret target" : "Retarget turret",
-                    defaultDesc = "Select a target for the mounted weapon. The targeting range will be shown while selecting.",
+                    defaultLabel = forcedTarget == null ? "Rucksacks_SetTurretTarget".Translate() : "Rucksacks_RetargetTurret".Translate(),
+                    defaultDesc = "Rucksacks_SetTurretTargetDesc".Translate(),
                     icon = TexCommand.Attack,
                     action = BeginTargetingForcedTarget
                 };
                 if (holdFire)
                 {
-                    targetCommand.Disable("The turret is holding fire.");
+                    targetCommand.Disable("Rucksacks_TurretHoldingFireDisabled".Translate());
                 }
                 yield return targetCommand;
 
@@ -230,8 +275,8 @@ namespace Rucksacks
                 {
                     yield return new Command_Action
                     {
-                        defaultLabel = "Clear turret target",
-                        defaultDesc = "Clear the forced target and let the rucksack turret automatically acquire hostiles.",
+                        defaultLabel = "Rucksacks_ClearTurretTarget".Translate(),
+                        defaultDesc = "Rucksacks_ClearTurretTargetDesc".Translate(),
                         icon = TexCommand.DesirePower,
                         action = ClearForcedTarget
                     };
@@ -246,8 +291,8 @@ namespace Rucksacks
 
             Command_Toggle holdFireCommand = new Command_Toggle
             {
-                defaultLabel = "Auto turret hold fire",
-                defaultDesc = "Prevent this rucksack turret from automatically engaging targets.",
+                defaultLabel = "Rucksacks_AutoTurretHoldFire".Translate(),
+                defaultDesc = "Rucksacks_AutoTurretHoldFireDesc".Translate(),
                 icon = TexCommand.DesirePower,
                 isActive = () => holdFire,
                 toggleAction = () =>
@@ -262,7 +307,7 @@ namespace Rucksacks
 
             if (mountedGun == null)
             {
-                holdFireCommand.Disable("No weapon is mounted.");
+                holdFireCommand.Disable("Rucksacks_NoWeaponMounted".Translate());
             }
 
             yield return holdFireCommand;
@@ -270,19 +315,69 @@ namespace Rucksacks
 
         public override string CompInspectStringExtra()
         {
-            string weapon = mountedGun == null ? "none" : mountedGun.LabelCap.ToString();
-            string status = holdFire ? "hold fire" : "active";
-            string target = forcedTarget == null ? "auto" : forcedTarget.LabelShortCap;
-            string text = "Mounted turret weapon: " + weapon +
-                "\nAuto turret: " + status +
-                "\nTurret target mode: " + target +
-                "\nTurret firing state: " + FiringStateLabel();
+            string weapon = mountedGun == null ? "Rucksacks_TurretInspectNoWeapon".Translate().ToString() : mountedGun.LabelCap.ToString();
+            string status = holdFire ? "Rucksacks_TurretInspectHoldFire".Translate() : "Rucksacks_TurretInspectActive".Translate();
+            string target = forcedTarget == null ? "Rucksacks_TurretInspectAutoTarget".Translate().ToString() : forcedTarget.LabelShortCap;
+            string text = "Rucksacks_MountedTurretWeaponInspect".Translate(weapon) +
+                "\n" + "Rucksacks_AutoTurretInspect".Translate(status) +
+                "\n" + "Rucksacks_TurretTargetModeInspect".Translate(target) +
+                "\n" + "Rucksacks_TurretFiringStateInspect".Translate(FiringStateLabel());
             if (TryGetCombatExtendedFireModes(mountedGun, out _, out _))
             {
-                text += "\nCE turret accuracy: " + CeAimModeLabel(ceAimMode) +
-                    "\nCE turret aiming area: " + CeTargetModeLabel(ceTargetMode);
+                text += "\n" + "Rucksacks_CeTurretAccuracyInspect".Translate(CeAimModeLabel(ceAimMode)) +
+                    "\n" + "Rucksacks_CeTurretAimingAreaInspect".Translate(CeTargetModeLabel(ceTargetMode));
+            }
+            if (mountedGun != null)
+            {
+                text += "\n" + "Rucksacks_MountedWeaponMassInspect".Translate(MountedGunMass().ToStringMass()) +
+                    "\n" + "Rucksacks_MountedWeaponValueInspect".Translate(MountedGunMarketValue().ToString("0.##"));
             }
             return text;
+        }
+
+        public override float GetStatOffset(StatDef stat)
+        {
+            float offset = base.GetStatOffset(stat);
+            if (mountedGun == null || stat == null)
+            {
+                return offset;
+            }
+            if (stat == StatDefOf.Mass)
+            {
+                return offset + MountedGunMass();
+            }
+            if (stat == StatDefOf.MarketValue)
+            {
+                return offset + MountedGunMarketValue();
+            }
+            return offset;
+        }
+
+        public override void GetStatsExplanation(StatDef stat, StringBuilder sb, string whitespace = "")
+        {
+            base.GetStatsExplanation(stat, sb, whitespace);
+            if (mountedGun == null || stat == null || sb == null)
+            {
+                return;
+            }
+            if (stat == StatDefOf.Mass)
+            {
+                sb.AppendLine(whitespace + "Mounted turret weapon (" + mountedGun.LabelCap + "): +" + MountedGunMass().ToStringMass());
+            }
+            else if (stat == StatDefOf.MarketValue)
+            {
+                sb.AppendLine(whitespace + "Mounted turret weapon (" + mountedGun.LabelCap + "): +" + MountedGunMarketValue().ToString("0.##"));
+            }
+        }
+
+        private float MountedGunMass()
+        {
+            return mountedGun == null ? 0f : Mathf.Max(0f, mountedGun.GetStatValue(StatDefOf.Mass));
+        }
+
+        private float MountedGunMarketValue()
+        {
+            return mountedGun == null ? 0f : Mathf.Max(0f, mountedGun.MarketValue);
         }
 
         private void OpenMountMenu()
@@ -292,7 +387,7 @@ namespace Rucksacks
 
             if (wearer == null || mountedGun != null)
             {
-                options.Add(new FloatMenuOption("Cannot mount a weapon right now", null));
+                options.Add(new FloatMenuOption("Rucksacks_CannotMountWeaponNow".Translate(), null));
                 Find.WindowStack.Add(new FloatMenu(options));
                 return;
             }
@@ -317,7 +412,7 @@ namespace Rucksacks
 
             if (options.Count == 0)
             {
-                options.Add(new FloatMenuOption("No carried or equipped ranged weapon available", null));
+                options.Add(new FloatMenuOption("Rucksacks_NoCarriedOrEquippedRangedWeapon".Translate(), null));
             }
 
             Find.WindowStack.Add(new FloatMenu(options));
@@ -331,7 +426,7 @@ namespace Rucksacks
             }
 
             ThingWithComps localGun = gun;
-            string label = "Mount " + localGun.LabelCap + " (" + sourceLabel + ")";
+            string label = "Rucksacks_MountWeaponOption".Translate(localGun.LabelCap, sourceLabel);
             options.Add(new FloatMenuOption(label, delegate
             {
                 TryMountGun(wearer, localGun);
@@ -344,9 +439,9 @@ namespace Rucksacks
             ThingWithComps localGun = mountedGun;
             if (localGun != null)
             {
-                options.Add(new FloatMenuOption("Dismount " + localGun.LabelCap, TryDismountGun, localGun.def.uiIcon, Color.white));
+                options.Add(new FloatMenuOption("Rucksacks_DismountWeaponOption".Translate(localGun.LabelCap), TryDismountGun, localGun.def.uiIcon, Color.white));
             }
-            options.Add(new FloatMenuOption(holdFire ? "Disable hold fire" : "Enable hold fire", delegate
+            options.Add(new FloatMenuOption(holdFire ? "Rucksacks_DisableHoldFire".Translate() : "Rucksacks_EnableHoldFire".Translate(), delegate
             {
                 holdFire = !holdFire;
                 if (holdFire)
@@ -361,23 +456,23 @@ namespace Rucksacks
         {
             if (mountedGun != null)
             {
-                Messages.Message("A weapon is already mounted.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_WeaponAlreadyMounted".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return;
             }
             if (!IsOperational(wearer) || !IsValidMountedGun(gun))
             {
-                Messages.Message("Cannot mount that weapon.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_CannotMountThatWeapon".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return;
             }
             if (!TryRemoveGunFromPawn(wearer, gun, out string reason))
             {
-                Messages.Message(reason ?? "Weapon must be equipped or carried.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message(reason ?? "Rucksacks_WeaponMustBeEquippedOrCarried".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return;
             }
 
             SetMountedGun(wearer, gun);
 
-            Messages.Message("Mounted " + mountedGun.LabelCap + " on the auto turret rucksack.", wearer, MessageTypeDefOf.PositiveEvent, historical: false);
+            Messages.Message("Rucksacks_MountedWeapon".Translate(mountedGun.LabelCap), wearer, MessageTypeDefOf.PositiveEvent, historical: false);
         }
 
         public bool TryEnsureHostileGeneratedWeapon(Pawn wearer)
@@ -409,6 +504,7 @@ namespace Rucksacks
             }
 
             TrySetGeneratedWeaponQuality(wearer, gun);
+            TryGiveHostileGeneratedWeaponAmmo(wearer, gun);
             SetMountedGun(wearer, gun);
             return true;
         }
@@ -418,6 +514,7 @@ namespace Rucksacks
             mountedGun = gun;
             holdFire = false;
             forcedTarget = null;
+            forcedTargetWasHostile = false;
             lockOnTarget = null;
             ResetWarmup();
             lastAttackedTarget = null;
@@ -460,6 +557,117 @@ namespace Rucksacks
             quality.SetQuality(category, ArtGenerationContext.Outsider);
         }
 
+        private static void TryGiveHostileGeneratedWeaponAmmo(Pawn wearer, ThingWithComps gun)
+        {
+            if (wearer?.inventory?.innerContainer == null)
+            {
+                return;
+            }
+
+            ThingComp ammoComp = TryGetCombatExtendedAmmoUser(gun);
+            if (ammoComp == null ||
+                !TryGetPreferredCombatExtendedAmmo(ammoComp, out ThingDef ammoDef, out int magazineSize, out int ammoConsumedPerShot))
+            {
+                return;
+            }
+
+            int stackCount = HostileGeneratedAmmoCount(wearer, magazineSize, ammoConsumedPerShot);
+            while (stackCount > 0)
+            {
+                int count = Mathf.Min(stackCount, Mathf.Max(1, ammoDef.stackLimit));
+                Thing ammo = ThingMaker.MakeThing(ammoDef);
+                ammo.stackCount = count;
+                if (!wearer.inventory.innerContainer.TryAdd(ammo))
+                {
+                    ammo.Destroy(DestroyMode.Vanish);
+                    break;
+                }
+
+                stackCount -= count;
+            }
+
+            TrySelectCombatExtendedAmmo(ammoComp, ammoDef);
+        }
+
+        private static int HostileGeneratedAmmoCount(Pawn wearer, int magazineSize, int ammoConsumedPerShot)
+        {
+            int effectiveMagazineSize = Mathf.Max(1, magazineSize);
+            int effectiveAmmoPerShot = Mathf.Max(1, ammoConsumedPerShot);
+            int factionAttackers = RucksackUtility.CountHostileFactionAttackersForRucksackAI(wearer);
+            int extraMagazines = Mathf.Clamp(factionAttackers / 8, 0, 2);
+            return effectiveMagazineSize * effectiveAmmoPerShot * (HostileGeneratedAmmoMagazineCount + extraMagazines);
+        }
+
+        private static bool TryGetPreferredCombatExtendedAmmo(
+            ThingComp ammoComp,
+            out ThingDef ammoDef,
+            out int magazineSize,
+            out int ammoConsumedPerShot)
+        {
+            ammoDef = null;
+            magazineSize = 1;
+            ammoConsumedPerShot = 1;
+            object props = ammoComp?.props;
+            if (props == null)
+            {
+                return false;
+            }
+
+            FieldInfo magazineSizeField = props.GetType().GetField("magazineSize", InstancePublic);
+            if (magazineSizeField?.GetValue(props) is int reflectedMagazineSize && reflectedMagazineSize > 0)
+            {
+                magazineSize = reflectedMagazineSize;
+            }
+
+            FieldInfo ammoSetField = props.GetType().GetField("ammoSet", InstancePublic);
+            object ammoSet = ammoSetField?.GetValue(props);
+            if (ammoSet == null)
+            {
+                return false;
+            }
+
+            FieldInfo ammoConsumedField = ammoSet.GetType().GetField("ammoConsumedPerShot", InstancePublic);
+            if (ammoConsumedField?.GetValue(ammoSet) is int reflectedAmmoConsumed && reflectedAmmoConsumed > 0)
+            {
+                ammoConsumedPerShot = reflectedAmmoConsumed;
+            }
+
+            FieldInfo ammoTypesField = ammoSet.GetType().GetField("ammoTypes", InstancePublic);
+            IEnumerable ammoTypes = ammoTypesField?.GetValue(ammoSet) as IEnumerable;
+            if (ammoTypes == null)
+            {
+                return false;
+            }
+
+            foreach (object ammoLink in ammoTypes)
+            {
+                FieldInfo ammoField = ammoLink?.GetType().GetField("ammo", InstancePublic);
+                ThingDef candidate = ammoField?.GetValue(ammoLink) as ThingDef;
+                if (candidate != null && !candidate.destroyOnDrop)
+                {
+                    ammoDef = candidate;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static void TrySelectCombatExtendedAmmo(ThingComp ammoComp, ThingDef ammoDef)
+        {
+            if (ammoComp == null || ammoDef == null)
+            {
+                return;
+            }
+
+            Type ammoUserType = ammoComp.GetType();
+            PropertyInfo selectedAmmo = ammoUserType.GetProperty("SelectedAmmo", InstancePublic);
+            if (selectedAmmo?.CanWrite == true && selectedAmmo.PropertyType.IsAssignableFrom(ammoDef.GetType()))
+            {
+                selectedAmmo.SetValue(ammoComp, ammoDef, null);
+            }
+        }
+
         private void TryDismountGun()
         {
             Pawn wearer = Wearer;
@@ -469,27 +677,81 @@ namespace Rucksacks
             }
             if (!IsOperational(wearer))
             {
-                Messages.Message("Cannot dismount the weapon right now.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_CannotDismountWeaponNow".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                return;
+            }
+
+            TryDetachMountedGunToMap(wearer.Position, wearer.Map, showMessages: true);
+        }
+
+        private bool TryDetachMountedGunToMap(IntVec3 cell, Map map, bool showMessages)
+        {
+            if (mountedGun == null)
+            {
+                return false;
+            }
+            if (map == null || !cell.IsValid || !cell.InBounds(map))
+            {
+                if (showMessages)
+                {
+                    Messages.Message("Rucksacks_CouldNotDropMountedWeapon".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                }
+                return false;
+            }
+
+            ThingWithComps gun = mountedGun;
+            ClearVerbCasters(gun.TryGetComp<CompEquippable>());
+
+            if (!GenPlace.TryPlaceThing(gun, cell, map, ThingPlaceMode.Near))
+            {
+                if (showMessages)
+                {
+                    Messages.Message("Rucksacks_CouldNotDropMountedWeapon".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                }
+                return false;
+            }
+
+            mountedGun = null;
+            ClearMountedGunTrackingState();
+            DestroyTurretMount();
+
+            if (showMessages)
+            {
+                Messages.Message("Rucksacks_DismountedMountedWeapon".Translate(gun.LabelCap), gun, MessageTypeDefOf.NeutralEvent, historical: false);
+            }
+            return true;
+        }
+
+        private void RecoverMountedGunOnDestroyed(DestroyMode mode, Map previousMap)
+        {
+            if (mountedGun == null)
+            {
+                return;
+            }
+            if (mode != DestroyMode.Vanish && previousMap != null && parent?.Position.IsValid == true && parent.Position.InBounds(previousMap))
+            {
+                TryDetachMountedGunToMap(parent.Position, previousMap, showMessages: false);
                 return;
             }
 
             ThingWithComps gun = mountedGun;
             mountedGun = null;
+            ClearMountedGunTrackingState();
+            ClearVerbCasters(gun.TryGetComp<CompEquippable>());
+            if (!gun.Destroyed)
+            {
+                gun.Destroy(DestroyMode.Vanish);
+            }
+        }
+
+        private void ClearMountedGunTrackingState()
+        {
             lastAttackedTarget = null;
             forcedTarget = null;
+            forcedTargetWasHostile = false;
             lockOnTarget = null;
+            lockOnStartTick = -99999;
             ResetWarmup();
-            ClearVerbCasters(gun.TryGetComp<CompEquippable>());
-            DestroyTurretMount();
-
-            if (!GenPlace.TryPlaceThing(gun, wearer.Position, wearer.Map, ThingPlaceMode.Near))
-            {
-                mountedGun = gun;
-                Messages.Message("Could not drop the mounted weapon.", MessageTypeDefOf.RejectInput, historical: false);
-                return;
-            }
-
-            Messages.Message("Dismounted " + gun.LabelCap + " from the auto turret rucksack.", gun, MessageTypeDefOf.NeutralEvent, historical: false);
         }
 
         private static bool TryRemoveGunFromPawn(Pawn pawn, ThingWithComps gun, out string reason)
@@ -508,7 +770,7 @@ namespace Rucksacks
                 return true;
             }
 
-            reason = "Weapon must be equipped or carried by the wearer.";
+            reason = "Rucksacks_WeaponMustBeEquippedOrCarried".Translate();
             return false;
         }
 
@@ -597,7 +859,7 @@ namespace Rucksacks
             Thing_AutoTurretRucksackMount caster = EnsureTurretMount(wearer);
             if (!IsOperational(wearer) || mountedGun == null || verb == null || caster == null)
             {
-                Messages.Message("No mounted weapon is ready.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_NoMountedWeaponReady".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return;
             }
 
@@ -637,21 +899,23 @@ namespace Rucksacks
         {
             if (!CanForceTarget(wearer, caster, verb, target, out string reason))
             {
-                Messages.Message(reason ?? "The mounted weapon cannot target that.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message(reason ?? "Rucksacks_InvalidTarget".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return;
             }
 
             forcedTarget = target;
+            forcedTargetWasHostile = target.HostileTo(wearer);
             lockOnTarget = null;
             lockOnStartTick = -99999;
             ResetWarmup();
             nextTargetScanTick = 0;
-            Messages.Message("Auto turret target set: " + target.LabelShortCap, target, MessageTypeDefOf.NeutralEvent, historical: false);
+            Messages.Message("Rucksacks_TurretTargetSet".Translate(target.LabelShortCap), target, MessageTypeDefOf.NeutralEvent, historical: false);
         }
 
         private void ClearForcedTarget()
         {
             forcedTarget = null;
+            forcedTargetWasHostile = false;
             lockOnTarget = null;
             lockOnStartTick = -99999;
             ResetWarmup();
@@ -662,27 +926,31 @@ namespace Rucksacks
             reason = null;
             if (wearer == null || verb == null || target == null || target.Destroyed || !target.Spawned)
             {
-                reason = "Invalid target.";
+                reason = "Rucksacks_InvalidTarget".Translate();
                 return false;
             }
             if (target == wearer)
             {
-                reason = "Cannot target the wearer.";
+                reason = "Rucksacks_CannotTargetWearer".Translate();
                 return false;
             }
             if (target.Map != wearer.Map)
             {
-                reason = "Target is on another map.";
+                reason = "Rucksacks_TargetOtherMap".Translate();
                 return false;
             }
             if (target.Position.Fogged(target.Map))
             {
-                reason = "Target is not visible.";
+                reason = "Rucksacks_TargetNotVisible".Translate();
+                return false;
+            }
+            if (!CanForceTargetState(wearer, target, out reason))
+            {
                 return false;
             }
             if (!IsInVerbRange(wearer, target, verb))
             {
-                reason = "Target is outside the mounted weapon's range.";
+                reason = "Rucksacks_TargetOutsideMountedWeaponRange".Translate();
                 return false;
             }
             if (!CanMountedTurretHitTarget(wearer, caster, verb, target, out reason))
@@ -825,7 +1093,20 @@ namespace Rucksacks
                     return null;
                 }
 
-                return CanShootTarget(wearer, caster, forcedTarget, verb, searchRadiusSq, forced: true) ? forcedTarget : null;
+                if (!CanShootTarget(
+                        wearer,
+                        caster,
+                        forcedTarget,
+                        verb,
+                        searchRadiusSq,
+                        forced: true,
+                        requireThreat: ForcedTargetRequiresThreat(forcedTarget)))
+                {
+                    ClearForcedTarget();
+                    return null;
+                }
+
+                return forcedTarget;
             }
 
             Thing bestTarget = null;
@@ -841,6 +1122,34 @@ namespace Rucksacks
 
                 float distanceSq = wearer.Position.DistanceToSquared(candidate.Position);
                 float score = -distanceSq;
+                if (candidate == lastAttackedTarget && Find.TickManager.TicksGame - lastAttackTargetTick < 300)
+                {
+                    score += 10000f;
+                }
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    bestTarget = candidate;
+                }
+            }
+
+            List<Thing> things = map.listerThings.AllThings;
+            for (int i = 0; i < things.Count; i++)
+            {
+                Thing candidate = things[i];
+                if (!IsAutomaticNonPawnTarget(candidate) ||
+                    !CanShootTarget(wearer, caster, candidate, verb, searchRadiusSq, forced: false))
+                {
+                    continue;
+                }
+
+                float distanceSq = wearer.Position.DistanceToSquared(candidate.Position);
+                float score = -distanceSq - 250f;
+                if (candidate is IAttackTarget)
+                {
+                    score += 500f;
+                }
                 if (candidate == lastAttackedTarget && Find.TickManager.TicksGame - lastAttackTargetTick < 300)
                 {
                     score += 10000f;
@@ -909,10 +1218,56 @@ namespace Rucksacks
             warmupCompleteTick = -99999;
         }
 
-        private static bool CanShootTarget(Pawn wearer, Thing_AutoTurretRucksackMount caster, Thing target, Verb verb, float searchRadiusSq, bool forced)
+        private void ClearInvalidTrackedTargets(Pawn wearer, Thing_AutoTurretRucksackMount caster, Verb verb, float searchRadiusSq)
         {
-            if (target == null ||
+            if (forcedTarget != null &&
+                !CanShootTarget(
+                    wearer,
+                    caster,
+                    forcedTarget,
+                    verb,
+                    searchRadiusSq,
+                    forced: true,
+                    requireThreat: ForcedTargetRequiresThreat(forcedTarget)))
+            {
+                ClearForcedTarget();
+            }
+            if (lockOnTarget != null && !CanShootTarget(wearer, caster, lockOnTarget, verb, searchRadiusSq, forced: false))
+            {
+                lockOnTarget = null;
+                lockOnStartTick = -99999;
+            }
+            if (warmupTarget != null && !CanShootTarget(wearer, caster, warmupTarget, verb, searchRadiusSq, forced: false))
+            {
+                ResetWarmup();
+            }
+            if (lastAttackedTarget != null &&
+                (Find.TickManager.TicksGame - lastAttackTargetTick >= 360 ||
+                    !CanShootTarget(wearer, caster, lastAttackedTarget, verb, searchRadiusSq, forced: false)))
+            {
+                lastAttackedTarget = null;
+                lastAttackTargetTick = -99999;
+            }
+        }
+
+        private bool ForcedTargetRequiresThreat(Thing target)
+        {
+            return forcedTargetWasHostile || target is Pawn;
+        }
+
+        private static bool CanShootTarget(
+            Pawn wearer,
+            Thing_AutoTurretRucksackMount caster,
+            Thing target,
+            Verb verb,
+            float searchRadiusSq,
+            bool forced,
+            bool requireThreat = true)
+        {
+            if (wearer == null ||
+                target == null ||
                 target == wearer ||
+                target.Destroyed ||
                 !target.Spawned ||
                 target.Map != wearer.Map ||
                 target.Position.Fogged(target.Map))
@@ -920,12 +1275,7 @@ namespace Rucksacks
                 return false;
             }
 
-            Pawn pawnTarget = target as Pawn;
-            if (pawnTarget != null && (pawnTarget.Dead || (!forced && pawnTarget.Downed)))
-            {
-                return false;
-            }
-            if (!forced && !target.HostileTo(wearer))
+            if (requireThreat && !IsThreatTarget(wearer, target, out _))
             {
                 return false;
             }
@@ -944,6 +1294,73 @@ namespace Rucksacks
             return CanMountedTurretHitTarget(wearer, caster, verb, target, out _);
         }
 
+        private static bool IsAutomaticNonPawnTarget(Thing target)
+        {
+            if (target == null || target is Pawn || target.Destroyed || !target.Spawned)
+            {
+                return false;
+            }
+            if (target is IAttackTarget)
+            {
+                return true;
+            }
+            return target.def.category == ThingCategory.Building && target.def.useHitPoints;
+        }
+
+        private static bool CanForceTargetState(Pawn wearer, Thing target, out string reason)
+        {
+            if (target is Pawn || target.HostileTo(wearer))
+            {
+                return IsThreatTarget(wearer, target, out reason);
+            }
+
+            reason = null;
+            return true;
+        }
+
+        private static bool IsThreatTarget(Pawn wearer, Thing target, out string reason)
+        {
+            reason = null;
+            if (wearer == null || target == null || target.Destroyed || !target.Spawned)
+            {
+                reason = "Rucksacks_InvalidTarget".Translate();
+                return false;
+            }
+            if (target == wearer)
+            {
+                reason = "Rucksacks_CannotTargetWearer".Translate();
+                return false;
+            }
+            if (target.Map != wearer.Map)
+            {
+                reason = "Rucksacks_TargetOtherMap".Translate();
+                return false;
+            }
+
+            Pawn pawnTarget = target as Pawn;
+            if (pawnTarget != null)
+            {
+                if (pawnTarget.Dead)
+                {
+                    reason = "Rucksacks_TargetDead".Translate();
+                    return false;
+                }
+                if (pawnTarget.Downed)
+                {
+                    reason = "Rucksacks_TargetDowned".Translate();
+                    return false;
+                }
+            }
+
+            if (!target.HostileTo(wearer))
+            {
+                reason = "Rucksacks_TargetNotHostile".Translate();
+                return false;
+            }
+
+            return true;
+        }
+
         private static bool CanMountedTurretHitTarget(
             Pawn wearer,
             Thing_AutoTurretRucksackMount caster,
@@ -954,7 +1371,7 @@ namespace Rucksacks
             reason = null;
             if (wearer == null || verb == null || target == null)
             {
-                reason = "Invalid target.";
+                reason = "Rucksacks_InvalidTarget".Translate();
                 return false;
             }
 
@@ -976,7 +1393,7 @@ namespace Rucksacks
 
             if (!verb.CanHitTargetFrom(root, targetInfo))
             {
-                reason = "Mounted weapon has no line of fire.";
+                reason = "Rucksacks_MountedWeaponNoLineOfFire".Translate();
                 return false;
             }
 
@@ -1141,17 +1558,17 @@ namespace Rucksacks
         {
             if (mountedGun == null)
             {
-                return "no mounted weapon";
+                return "Rucksacks_TurretStateNoMountedWeapon".Translate();
             }
             if (holdFire)
             {
-                return "holding fire";
+                return "Rucksacks_TurretStateHoldingFire".Translate();
             }
 
             Thing target = CurrentDrawTarget();
             if (target == null || target.DestroyedOrNull() || !target.Spawned)
             {
-                return "scanning";
+                return "Rucksacks_TurretStateScanning".Translate();
             }
 
             if (lockOnTarget == target)
@@ -1163,7 +1580,7 @@ namespace Rucksacks
                     if (elapsedTicks < requiredTicks)
                     {
                         int percent = Mathf.Clamp(Mathf.FloorToInt(elapsedTicks * 100f / requiredTicks), 0, 99);
-                        return "locking " + target.LabelShortCap + " (" + percent + "%)";
+                        return "Rucksacks_TurretStateLocking".Translate(target.LabelShortCap, percent);
                     }
                 }
             }
@@ -1177,12 +1594,12 @@ namespace Rucksacks
                     if (elapsedTicks < requiredTicks)
                     {
                         int percent = Mathf.Clamp(Mathf.FloorToInt(elapsedTicks * 100f / requiredTicks), 0, 99);
-                        return "aiming " + target.LabelShortCap + " (" + percent + "%)";
+                        return "Rucksacks_TurretStateAiming".Translate(target.LabelShortCap, percent);
                     }
                 }
             }
 
-            return "tracking " + target.LabelShortCap;
+            return "Rucksacks_TurretStateTracking".Translate(target.LabelShortCap);
         }
 
         private void DrawCurrentTargetOverlay(Verb verb)
@@ -1371,7 +1788,7 @@ namespace Rucksacks
             turretMount.OwnerComp = this;
             if (turretMount.Position != wearer.Position)
             {
-                turretMount.Position = wearer.Position;
+                MoveTurretMountTo(wearer.Position, wearer.Map);
             }
             if (turretMount.Rotation != wearer.Rotation)
             {
@@ -1379,6 +1796,18 @@ namespace Rucksacks
             }
 
             return turretMount;
+        }
+
+        private void MoveTurretMountTo(IntVec3 cell, Map map)
+        {
+            if (turretMount == null || map == null || !cell.InBounds(map) || !turretMount.Spawned || turretMount.Map != map)
+            {
+                return;
+            }
+
+            map.thingGrid.Deregister(turretMount);
+            turretMount.Position = cell;
+            map.thingGrid.Register(turretMount);
         }
 
         private void DestroyTurretMount()
@@ -1397,8 +1826,8 @@ namespace Rucksacks
         {
             return new Command_Action
             {
-                defaultLabel = "Turret accuracy: " + CeAimModeLabel(ceAimMode),
-                defaultDesc = "Set the Combat Extended aim mode used by the mounted turret weapon.",
+                defaultLabel = "Rucksacks_CeTurretAccuracy".Translate(CeAimModeLabel(ceAimMode)),
+                defaultDesc = "Rucksacks_CeTurretAccuracyDesc".Translate(),
                 icon = CeAimModeIcon(ceAimMode),
                 action = () => OpenCombatExtendedAimModeMenu(fireModesComp, accessors)
             };
@@ -1408,8 +1837,8 @@ namespace Rucksacks
         {
             return new Command_Action
             {
-                defaultLabel = "Turret aiming area: " + CeTargetModeLabel(ceTargetMode),
-                defaultDesc = "Set the Combat Extended body area used by the mounted turret weapon.",
+                defaultLabel = "Rucksacks_CeTurretAimingArea".Translate(CeTargetModeLabel(ceTargetMode)),
+                defaultDesc = "Rucksacks_CeTurretAimingAreaDesc".Translate(),
                 icon = CeTargetModeIcon(ceTargetMode),
                 action = () => OpenCombatExtendedTargetModeMenu(fireModesComp, accessors)
             };
@@ -1431,7 +1860,7 @@ namespace Rucksacks
                 string label = CeAimModeLabel(mode);
                 if (mode == ceAimMode)
                 {
-                    label += " (current)";
+                    label += " (" + "Rucksacks_CurrentSuffix".Translate() + ")";
                 }
 
                 Action action = null;
@@ -1466,7 +1895,7 @@ namespace Rucksacks
                 string label = CeTargetModeLabel(mode);
                 if (mode == ceTargetMode)
                 {
-                    label += " (current)";
+                    label += " (" + "Rucksacks_CurrentSuffix".Translate() + ")";
                 }
 
                 options.Add(new FloatMenuOption(label, delegate
@@ -1583,11 +2012,11 @@ namespace Rucksacks
             switch (mode)
             {
                 case RucksackCeAimMode.Snapshot:
-                    return "Snapshot";
+                    return "Rucksacks_CeAimModeSnapshot".Translate();
                 case RucksackCeAimMode.Suppression:
-                    return "Suppression";
+                    return "Rucksacks_CeAimModeSuppression".Translate();
                 default:
-                    return "Aimed";
+                    return "Rucksacks_CeAimModeAimed".Translate();
             }
         }
 
@@ -1596,13 +2025,13 @@ namespace Rucksacks
             switch (mode)
             {
                 case RucksackCeTargetMode.Torso:
-                    return "Torso";
+                    return "Rucksacks_CeTargetModeTorso".Translate();
                 case RucksackCeTargetMode.Head:
-                    return "Head";
+                    return "Rucksacks_CeTargetModeHead".Translate();
                 case RucksackCeTargetMode.Legs:
-                    return "Legs";
+                    return "Rucksacks_CeTargetModeLegs".Translate();
                 default:
-                    return "Anywhere";
+                    return "Rucksacks_CeTargetModeAnywhere".Translate();
             }
         }
 

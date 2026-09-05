@@ -19,6 +19,8 @@ namespace Rucksacks
         private static readonly HashSet<Pawn> cryoWakeDamagePawns = new HashSet<Pawn>();
         private const int HostileRucksackAiIntervalTicks = 120;
 
+        public static bool HasActiveStrapLocks => strapLockCarriersByPassenger.Count > 0;
+
         private const float PassengerMountBlendSpeed = 6f;
         private const string VanillaReloadJobDefName = "Reload";
         private const string CombatExtendedReloadWeaponJobDefName = "ReloadWeapon";
@@ -35,12 +37,12 @@ namespace Rucksacks
         private static readonly Dictionary<Type, MethodInfo> combatExtendedExplodeMethodsByType =
             new Dictionary<Type, MethodInfo>();
 
-        public static Command_Action MakeReleasePassengerCommand(CompMedicalCarryRucksack comp, string label = "Unstrap passenger", string desc = "Release the pawn strapped to this medical carry rucksack.")
+        public static Command_Action MakeReleasePassengerCommand(CompMedicalCarryRucksack comp, string label = null, string desc = null)
         {
             Command_Action command = new Command_Action
             {
-                defaultLabel = label,
-                defaultDesc = desc,
+                defaultLabel = label ?? "Rucksacks_UnstrapPassenger".Translate(),
+                defaultDesc = desc ?? "Rucksacks_UnstrapPassengerDesc".Translate(),
                 icon = TexCommand.DropCarriedPawn,
                 action = () => StartReleasePassengerJob(comp)
             };
@@ -48,11 +50,11 @@ namespace Rucksacks
             Pawn wearer = comp?.Wearer;
             if (wearer == null || wearer.Dead || wearer.Downed || !wearer.Spawned)
             {
-                command.Disable("Carrier cannot release the passenger right now.");
+                command.Disable("Rucksacks_CarrierCannotReleasePassenger".Translate());
             }
             else if (comp.HasPassenger != true)
             {
-                command.Disable("No pawn is strapped to this rucksack.");
+                command.Disable("Rucksacks_NoPawnStrapped".Translate());
             }
 
             return command;
@@ -929,6 +931,24 @@ namespace Rucksacks
             return null;
         }
 
+        public static CompMendingRucksack GetMendingRucksackComp(Pawn pawn)
+        {
+            if (pawn?.apparel == null)
+            {
+                return null;
+            }
+
+            for (int i = 0; i < pawn.apparel.WornApparel.Count; i++)
+            {
+                CompMendingRucksack comp = pawn.apparel.WornApparel[i].GetComp<CompMendingRucksack>();
+                if (comp != null)
+                {
+                    return comp;
+                }
+            }
+            return null;
+        }
+
         public static CompRelayRucksack GetRelayRucksackComp(Pawn pawn)
         {
             if (pawn?.apparel == null)
@@ -966,12 +986,22 @@ namespace Rucksacks
                 return;
             }
 
+            if (TryStartHostileDroneLaunch(pawn, enemy))
+            {
+                return;
+            }
+
             if (TryStartHostileDecoyLaunch(pawn, enemy))
             {
                 return;
             }
 
-            TryStartHostileShieldDeploy(pawn, enemy);
+            if (TryStartHostileShieldDeploy(pawn, enemy))
+            {
+                return;
+            }
+
+            TryStartHostileBreachingCharge(pawn, enemy);
         }
 
         public static bool TryFindAutoTurretWeaponDefFor(Pawn pawn, out ThingDef weaponDef)
@@ -1015,9 +1045,30 @@ namespace Rucksacks
                 pawn.Faction != Faction.OfPlayer &&
                 pawn.HostileTo(Faction.OfPlayer) &&
                 pawn.jobs != null &&
+                pawn.CurJobDef != RucksackDefOf.Rucksack_ArmBreachingCharge &&
+                pawn.CurJobDef != RucksackDefOf.Rucksack_DeployBreachingCharge &&
                 pawn.CurJobDef != RucksackDefOf.Rucksack_DeployDecoy &&
+                pawn.CurJobDef != RucksackDefOf.Rucksack_DeployDrone &&
                 pawn.CurJobDef != RucksackDefOf.Rucksack_DeployShield &&
                 !pawn.InMentalState;
+        }
+
+        private static bool TryStartHostileDroneLaunch(Pawn pawn, Pawn enemy)
+        {
+            CompDroneRucksack comp = GetDroneRucksackComp(pawn);
+            if (comp == null || !comp.CanDeploy(out _) || enemy == null)
+            {
+                return false;
+            }
+            if (!TryFindHostileDroneDeployCell(pawn, enemy, comp, out IntVec3 deployCell))
+            {
+                return false;
+            }
+
+            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployDrone, deployCell, enemy);
+            job.expiryInterval = 900;
+            job.checkOverrideOnExpire = true;
+            return pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
         }
 
         private static bool TryStartHostileDecoyLaunch(Pawn pawn, Pawn enemy)
@@ -1057,6 +1108,24 @@ namespace Rucksacks
 
             Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployShield, cell);
             job.overrideFacing = rot;
+            job.expiryInterval = 900;
+            job.checkOverrideOnExpire = true;
+            return pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+        }
+
+        private static bool TryStartHostileBreachingCharge(Pawn pawn, Pawn enemy)
+        {
+            CompBreachingRucksack comp = GetBreachingRucksackComp(pawn);
+            if (comp?.DeployedThingDef == null || enemy == null)
+            {
+                return false;
+            }
+            if (!TryFindHostileBreachingTarget(pawn, comp, out Thing targetStructure, out IntVec3 deployCell))
+            {
+                return false;
+            }
+
+            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployBreachingCharge, targetStructure, deployCell);
             job.expiryInterval = 900;
             job.checkOverrideOnExpire = true;
             return pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
@@ -1121,6 +1190,104 @@ namespace Rucksacks
             return false;
         }
 
+        private static bool TryFindHostileDroneDeployCell(Pawn pawn, Pawn enemy, CompDroneRucksack comp, out IntVec3 cell)
+        {
+            cell = IntVec3.Invalid;
+            Rot4 rot = Rot4.FromAngleFlat((enemy.DrawPos - pawn.DrawPos).AngleFlat());
+            IntVec3 forward = rot.FacingCell;
+            IntVec3 side = rot.RighthandCell;
+            IntVec3[] candidates =
+            {
+                pawn.Position + forward,
+                pawn.Position + forward + side,
+                pawn.Position + forward - side,
+                pawn.Position + side,
+                pawn.Position + side * -1,
+                pawn.Position + forward * -1
+            };
+
+            for (int i = 0; i < candidates.Length; i++)
+            {
+                if (CanUseHostileDroneDeployCell(pawn, comp, candidates[i]))
+                {
+                    cell = candidates[i];
+                    return true;
+                }
+            }
+
+            foreach (IntVec3 candidate in GenRadial.RadialCellsAround(pawn.Position, 4f, useCenter: false))
+            {
+                if (CanUseHostileDroneDeployCell(pawn, comp, candidate))
+                {
+                    cell = candidate;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static bool CanUseHostileDroneDeployCell(Pawn pawn, CompDroneRucksack comp, IntVec3 cell)
+        {
+            return CanDeployDroneAt(cell, pawn.Map, comp.Props.droneThingDef, out _) &&
+                pawn.CanReserve(cell) &&
+                pawn.CanReach(cell, PathEndMode.Touch, Danger.Deadly);
+        }
+
+        private static bool TryFindHostileBreachingTarget(Pawn pawn, CompBreachingRucksack comp, out Thing targetStructure, out IntVec3 deployCell)
+        {
+            targetStructure = null;
+            deployCell = IntVec3.Invalid;
+            Map map = pawn.Map;
+            if (map == null)
+            {
+                return false;
+            }
+
+            HashSet<Thing> seen = new HashSet<Thing>();
+            float bestScore = float.MinValue;
+            foreach (IntVec3 cell in GenRadial.RadialCellsAround(pawn.Position, 10f, useCenter: false))
+            {
+                Thing structure = GetBreachableStructureAt(cell, map);
+                if (structure == null || !seen.Add(structure) || !IsHostileBreachingStructure(pawn, structure))
+                {
+                    continue;
+                }
+                if (!CanDeployBreachingChargeAt(structure, cell, map, comp.DeployedThingDef, out _) ||
+                    !pawn.CanReserve(structure) ||
+                    !pawn.CanReach(structure, PathEndMode.Touch, Danger.Deadly))
+                {
+                    continue;
+                }
+
+                float score = -pawn.Position.DistanceToSquared(cell);
+                if (structure.Faction == Faction.OfPlayer)
+                {
+                    score += 500f;
+                }
+                if (structure is Building_Door)
+                {
+                    score += 250f;
+                }
+                score += Mathf.Min(200f, Mathf.Max(0f, structure.HitPoints) * 0.05f);
+
+                if (score > bestScore)
+                {
+                    bestScore = score;
+                    targetStructure = structure;
+                    deployCell = cell;
+                }
+            }
+
+            return targetStructure != null && deployCell.IsValid;
+        }
+
+        private static bool IsHostileBreachingStructure(Pawn pawn, Thing structure)
+        {
+            return structure != null &&
+                (structure.Faction == Faction.OfPlayer || structure.HostileTo(pawn));
+        }
+
         private static bool IsUsableGeneratedTurretWeaponDef(ThingDef def)
         {
             return def != null &&
@@ -1142,13 +1309,13 @@ namespace Rucksacks
             }
 
             float combatPower = pawn?.kindDef?.combatPower ?? 100f;
-            int factionAttackers = CountHostileFactionAttackers(pawn);
+            int factionAttackers = CountHostileFactionAttackersForRucksackAI(pawn);
             float raidScale = Mathf.Clamp(factionAttackers / 8f, 0f, 2f);
             float baseline = Mathf.Max(70f, combatPower * 1.2f);
             return Mathf.Clamp(Mathf.Max(currentWeaponValue * 0.75f, baseline) + raidScale * 80f, 80f, 650f);
         }
 
-        private static int CountHostileFactionAttackers(Pawn pawn)
+        public static int CountHostileFactionAttackersForRucksackAI(Pawn pawn)
         {
             if (pawn?.Map == null || pawn.Faction == null)
             {
@@ -1203,7 +1370,7 @@ namespace Rucksacks
             {
                 if (showMessages)
                 {
-                    Messages.Message(reason ?? "No drone reload pod available.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message(reason ?? "Rucksacks_NoDroneReloadPodAvailable".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
                 return false;
             }
@@ -1217,7 +1384,7 @@ namespace Rucksacks
             {
                 if (showMessages)
                 {
-                    Messages.Message(reason ?? "Cannot reload drone rucksack.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message(reason ?? "Rucksacks_CannotReloadDroneRucksack".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
                 return false;
             }
@@ -1225,7 +1392,7 @@ namespace Rucksacks
             bool accepted = pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
             if (!accepted && showMessages)
             {
-                Messages.Message("Cannot start reload job.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_CannotStartReloadJob".Translate(), MessageTypeDefOf.RejectInput, historical: false);
             }
             return accepted;
         }
@@ -1237,7 +1404,7 @@ namespace Rucksacks
             {
                 if (showMessages)
                 {
-                    Messages.Message("Drone is no longer available.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message("Rucksacks_DroneNoLongerAvailable".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
                 return false;
             }
@@ -1245,7 +1412,7 @@ namespace Rucksacks
             {
                 if (showMessages)
                 {
-                    Messages.Message("Cannot recall drone: " + reason, MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message("Rucksacks_CannotRecallDroneReason".Translate(reason), MessageTypeDefOf.RejectInput, historical: false);
                 }
                 return false;
             }
@@ -1255,9 +1422,464 @@ namespace Rucksacks
             bool accepted = wearer.jobs.TryTakeOrderedJob(job, JobTag.Misc);
             if (!accepted && showMessages)
             {
-                Messages.Message("Cannot start drone recall job.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_CannotStartDroneRecallJob".Translate(), MessageTypeDefOf.RejectInput, historical: false);
             }
             return accepted;
+        }
+
+        public static bool TryMakeReloadTriageRucksackJob(Pawn pawn, out Job job, out string reason, bool forced = false)
+        {
+            job = null;
+            CompTriageRucksack comp = GetTriageRucksackComp(pawn);
+            if (!TryFindTriageReloadMedicine(pawn, comp, out Thing medicine, out reason, forced))
+            {
+                return false;
+            }
+
+            job = MakeReloadTriageRucksackJob(pawn, comp, medicine, forced);
+            return true;
+        }
+
+        public static bool TryMakeReloadTriageRucksackJob(Pawn pawn, Thing medicine, out Job job, out string reason, bool forced = false)
+        {
+            job = null;
+            CompTriageRucksack comp = GetTriageRucksackComp(pawn);
+            if (!CanReloadTriageRucksackFrom(pawn, medicine, out reason, forced))
+            {
+                return false;
+            }
+
+            job = MakeReloadTriageRucksackJob(pawn, comp, medicine, forced);
+            return true;
+        }
+
+        public static bool TryStartReloadTriageRucksackJob(Pawn pawn, CompTriageRucksack comp, bool forced, bool showMessages)
+        {
+            if (!TryFindTriageReloadMedicine(pawn, comp ?? GetTriageRucksackComp(pawn), out Thing medicine, out string reason, forced))
+            {
+                if (showMessages)
+                {
+                    Messages.Message(reason ?? "Rucksacks_NoMedicineAvailable".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                }
+                return false;
+            }
+
+            return TryStartReloadTriageRucksackJob(pawn, medicine, forced, showMessages);
+        }
+
+        public static bool TryStartReloadTriageRucksackJob(Pawn pawn, Thing medicine, bool forced, bool showMessages)
+        {
+            if (!TryMakeReloadTriageRucksackJob(pawn, medicine, out Job job, out string reason, forced))
+            {
+                if (showMessages)
+                {
+                    Messages.Message(reason ?? "Rucksacks_CannotReloadTriageRucksack".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                }
+                return false;
+            }
+
+            bool accepted = pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+            if (!accepted && showMessages)
+            {
+                Messages.Message("Rucksacks_CannotStartTriageReloadJob".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+            }
+            return accepted;
+        }
+
+        public static Job MakeReloadTriageRucksackJob(Pawn pawn, CompTriageRucksack comp, Thing medicine, bool forced = false)
+        {
+            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_ReloadTriageRucksack, medicine);
+            job.count = TriageMedicineCountNeeded(comp, medicine);
+            job.ignoreForbidden = forced;
+            return job;
+        }
+
+        public static bool TryFindTriageReloadMedicine(Pawn pawn, CompTriageRucksack comp, out Thing medicine, out string reason, bool forced = false)
+        {
+            medicine = null;
+            if (!CanReloadTriageRucksack(pawn, comp, out reason))
+            {
+                return false;
+            }
+
+            Thing inventoryMedicine = CompTriageRucksack.FindMedicineInInventory(pawn);
+            if (inventoryMedicine != null && CanReloadTriageRucksackFrom(pawn, inventoryMedicine, out reason, forced))
+            {
+                medicine = inventoryMedicine;
+                return true;
+            }
+
+            Thing mapMedicine = FindMapTriageReloadMedicine(pawn, forced);
+            if (mapMedicine != null)
+            {
+                medicine = mapMedicine;
+                reason = null;
+                return true;
+            }
+
+            reason = "Rucksacks_NoReachableMedicineAvailable".Translate();
+            return false;
+        }
+
+        public static Thing FindMapTriageReloadMedicine(Pawn pawn, bool forced = false)
+        {
+            if (pawn?.Map == null)
+            {
+                return null;
+            }
+
+            return GenClosest.ClosestThingReachable(pawn.Position, pawn.Map, ThingRequest.ForGroup(ThingRequestGroup.Medicine),
+                PathEndMode.Touch, TraverseParms.For(pawn), validator: thing =>
+                    CanReloadTriageRucksackFrom(pawn, thing, out _, forced));
+        }
+
+        public static bool CanReloadTriageRucksackFrom(Pawn pawn, Thing medicine, out string reason, bool forced = false)
+        {
+            CompTriageRucksack comp = GetTriageRucksackComp(pawn);
+            if (!CanReloadTriageRucksack(pawn, comp, out reason))
+            {
+                return false;
+            }
+
+            if (medicine == null || medicine.Destroyed || medicine.stackCount <= 0)
+            {
+                reason = "Rucksacks_NoMedicineSelected".Translate();
+                return false;
+            }
+            if (medicine.def == null || !medicine.def.IsMedicine)
+            {
+                reason = "Rucksacks_NotMedicine".Translate();
+                return false;
+            }
+
+            if (IsInPawnInventory(pawn, medicine))
+            {
+                reason = null;
+                return true;
+            }
+
+            if (!medicine.Spawned || medicine.Map != pawn.Map)
+            {
+                reason = "Rucksacks_MedicineNotAvailable".Translate();
+                return false;
+            }
+            if (!forced && medicine.IsForbidden(pawn))
+            {
+                reason = "Rucksacks_MedicineForbidden".Translate();
+                return false;
+            }
+            if (!pawn.CanReserve(medicine, 1, 1, null, forced))
+            {
+                reason = "Rucksacks_MedicineReserved".Translate();
+                return false;
+            }
+            if (!pawn.CanReach(medicine, PathEndMode.Touch, Danger.Deadly))
+            {
+                reason = "Rucksacks_NoPathToMedicine".Translate();
+                return false;
+            }
+
+            reason = null;
+            return true;
+        }
+
+        public static bool CanReloadTriageRucksack(Pawn pawn, CompTriageRucksack comp, out string reason)
+        {
+            if (pawn == null || pawn.Dead || pawn.Downed || pawn.InMentalState)
+            {
+                reason = "Rucksacks_SelectedPawnCannotReload".Translate();
+                return false;
+            }
+            if (pawn.Map == null)
+            {
+                reason = "Rucksacks_SelectedPawnNotOnMap".Translate();
+                return false;
+            }
+            if (comp == null)
+            {
+                reason = "Rucksacks_NoWornTriageRucksack".Translate();
+                return false;
+            }
+            if (!comp.CanReload)
+            {
+                reason = "Rucksacks_TriageKitAlreadyFull".Translate();
+                return false;
+            }
+
+            reason = null;
+            return true;
+        }
+
+        public static int TriageMedicineCountNeeded(CompTriageRucksack comp, Thing medicine)
+        {
+            if (comp == null || medicine == null || medicine.stackCount <= 0)
+            {
+                return 1;
+            }
+
+            int chargesPerMedicine = Mathf.Max(1, comp.Props.chargesPerMedicine);
+            int missingCharges = Mathf.Max(1, comp.Props.maxCharges - comp.Charges);
+            int needed = Mathf.CeilToInt((float)missingCharges / chargesPerMedicine);
+            return Mathf.Clamp(needed, 1, medicine.stackCount);
+        }
+
+        public static bool TryMakeReloadMendingRucksackJob(Pawn pawn, out Job job, out string reason, bool forced = false, bool automatic = false)
+        {
+            job = null;
+            CompMendingRucksack comp = GetMendingRucksackComp(pawn);
+            if (!TryFindMendingReloadResource(pawn, comp, out Thing resource, out reason, forced, automatic))
+            {
+                return false;
+            }
+
+            job = MakeReloadMendingRucksackJob(comp, resource, forced);
+            return true;
+        }
+
+        public static bool TryMakeReloadMendingRucksackJob(Pawn pawn, Thing resource, out Job job, out string reason, bool forced = false, bool automatic = false)
+        {
+            job = null;
+            CompMendingRucksack comp = GetMendingRucksackComp(pawn);
+            if (!CanReloadMendingRucksackFrom(pawn, resource, out reason, forced, automatic))
+            {
+                return false;
+            }
+
+            job = MakeReloadMendingRucksackJob(comp, resource, forced);
+            return true;
+        }
+
+        public static bool TryStartReloadMendingRucksackJob(Pawn pawn, CompMendingRucksack comp, bool forced, bool showMessages)
+        {
+            if (!TryFindMendingReloadResource(pawn, comp ?? GetMendingRucksackComp(pawn), out Thing resource, out string reason, forced, automatic: false))
+            {
+                if (showMessages)
+                {
+                    Messages.Message(reason ?? "Rucksacks_NoMendingSuppliesAvailable".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                }
+                return false;
+            }
+
+            return TryStartReloadMendingRucksackJob(pawn, resource, forced, showMessages);
+        }
+
+        public static bool TryStartReloadMendingRucksackJob(Pawn pawn, Thing resource, bool forced, bool showMessages)
+        {
+            if (!TryMakeReloadMendingRucksackJob(pawn, resource, out Job job, out string reason, forced, automatic: false))
+            {
+                if (showMessages)
+                {
+                    Messages.Message(reason ?? "Rucksacks_CannotReloadMendingRucksack".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                }
+                return false;
+            }
+
+            bool accepted = pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+            if (!accepted && showMessages)
+            {
+                Messages.Message("Rucksacks_CannotStartMendingReloadJob".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+            }
+            return accepted;
+        }
+
+        public static Job MakeReloadMendingRucksackJob(CompMendingRucksack comp, Thing resource, bool forced = false)
+        {
+            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_ReloadMendingRucksack, resource);
+            job.count = MendingResourceCountNeeded(comp, resource);
+            job.ignoreForbidden = forced;
+            return job;
+        }
+
+        public static bool TryFindMendingReloadResource(Pawn pawn, CompMendingRucksack comp, out Thing resource, out string reason, bool forced = false, bool automatic = false)
+        {
+            resource = null;
+            if (!CanReloadMendingRucksack(pawn, comp, out reason, automatic))
+            {
+                return false;
+            }
+
+            foreach (MendingResourceKind kind in MendingReloadKinds(comp, automatic))
+            {
+                Thing inventoryResource = CompMendingRucksack.FindResourceInInventory(pawn, kind, comp, automatic);
+                if (inventoryResource != null && CanReloadMendingRucksackFrom(pawn, inventoryResource, out reason, forced, automatic))
+                {
+                    resource = inventoryResource;
+                    return true;
+                }
+            }
+
+            Thing mapResource = FindMapMendingReloadResource(pawn, comp, forced, automatic);
+            if (mapResource != null)
+            {
+                resource = mapResource;
+                reason = null;
+                return true;
+            }
+
+            reason = "Rucksacks_NoReachableMendingSuppliesAvailable".Translate();
+            return false;
+        }
+
+        public static Thing FindMapMendingReloadResource(Pawn pawn, CompMendingRucksack comp, bool forced = false, bool automatic = false)
+        {
+            if (pawn?.Map == null || comp == null)
+            {
+                return null;
+            }
+
+            Thing best = null;
+            float bestDistance = float.MaxValue;
+            foreach (MendingResourceKind kind in MendingReloadKinds(comp, automatic))
+            {
+                List<ThingDef> thingDefs = DefDatabase<ThingDef>.AllDefsListForReading;
+                for (int i = 0; i < thingDefs.Count; i++)
+                {
+                    ThingDef thingDef = thingDefs[i];
+                    if (thingDef == null || CompMendingRucksack.ResourceKindFor(thingDef) != kind)
+                    {
+                        continue;
+                    }
+
+                    List<Thing> resources = pawn.Map.listerThings.ThingsOfDef(thingDef);
+                    for (int j = 0; j < resources.Count; j++)
+                    {
+                        Thing candidate = resources[j];
+                        if (!CanReloadMendingRucksackFrom(pawn, candidate, out _, forced, automatic))
+                        {
+                            continue;
+                        }
+
+                        float distance = pawn.Position.DistanceToSquared(candidate.Position);
+                        if (distance < bestDistance)
+                        {
+                            best = candidate;
+                            bestDistance = distance;
+                        }
+                    }
+                }
+            }
+            return best;
+        }
+
+        public static bool CanReloadMendingRucksackFrom(Pawn pawn, Thing resource, out string reason, bool forced = false, bool automatic = false)
+        {
+            CompMendingRucksack comp = GetMendingRucksackComp(pawn);
+            if (!CanReloadMendingRucksack(pawn, comp, out reason, automatic))
+            {
+                return false;
+            }
+
+            if (!comp.CanReloadFrom(resource, out reason, automatic))
+            {
+                return false;
+            }
+
+            if (IsInPawnInventory(pawn, resource))
+            {
+                reason = null;
+                return true;
+            }
+
+            if (!resource.Spawned || resource.Map != pawn.Map)
+            {
+                reason = "Rucksacks_MendingSupplyNotAvailable".Translate();
+                return false;
+            }
+            if (!forced && resource.IsForbidden(pawn))
+            {
+                reason = "Rucksacks_MendingSupplyForbidden".Translate();
+                return false;
+            }
+            if (!pawn.CanReserve(resource, 1, 1, null, forced))
+            {
+                reason = "Rucksacks_MendingSupplyReserved".Translate();
+                return false;
+            }
+            if (!pawn.CanReach(resource, PathEndMode.Touch, Danger.Deadly))
+            {
+                reason = "Rucksacks_NoPathToMendingSupply".Translate();
+                return false;
+            }
+
+            reason = null;
+            return true;
+        }
+
+        public static bool CanReloadMendingRucksack(Pawn pawn, CompMendingRucksack comp, out string reason, bool automatic = false)
+        {
+            if (pawn == null || pawn.Dead || pawn.Downed || pawn.InMentalState)
+            {
+                reason = "Rucksacks_SelectedPawnCannotReload".Translate();
+                return false;
+            }
+            if (pawn.Map == null)
+            {
+                reason = "Rucksacks_SelectedPawnNotOnMap".Translate();
+                return false;
+            }
+            if (comp == null)
+            {
+                reason = "Rucksacks_NoWornMendingRucksack".Translate();
+                return false;
+            }
+            if (!comp.CanReload)
+            {
+                reason = "Rucksacks_MendingRucksackAlreadyFull".Translate();
+                return false;
+            }
+            if (automatic && !comp.NeedsAutoReload)
+            {
+                reason = "Rucksacks_MendingRucksackNotLow".Translate();
+                return false;
+            }
+
+            reason = null;
+            return true;
+        }
+
+        public static int MendingResourceCountNeeded(CompMendingRucksack comp, Thing resource)
+        {
+            if (comp == null)
+            {
+                return 1;
+            }
+            return comp.ResourceCountNeeded(resource);
+        }
+
+        private static IEnumerable<MendingResourceKind> MendingReloadKinds(CompMendingRucksack comp, bool automatic)
+        {
+            if (comp == null)
+            {
+                yield break;
+            }
+
+            bool steel = automatic ? comp.ShouldAutoReloadKind(MendingResourceKind.Steel) : comp.CanReloadKind(MendingResourceKind.Steel);
+            bool fabric = automatic ? comp.ShouldAutoReloadKind(MendingResourceKind.Fabric) : comp.CanReloadKind(MendingResourceKind.Fabric);
+            if (steel && fabric)
+            {
+                float steelPercent = comp.ChargesFor(MendingResourceKind.Steel) / (float)Mathf.Max(1, comp.MaxChargesFor(MendingResourceKind.Steel));
+                float fabricPercent = comp.ChargesFor(MendingResourceKind.Fabric) / (float)Mathf.Max(1, comp.MaxChargesFor(MendingResourceKind.Fabric));
+                if (steelPercent <= fabricPercent)
+                {
+                    yield return MendingResourceKind.Steel;
+                    yield return MendingResourceKind.Fabric;
+                }
+                else
+                {
+                    yield return MendingResourceKind.Fabric;
+                    yield return MendingResourceKind.Steel;
+                }
+                yield break;
+            }
+
+            if (steel)
+            {
+                yield return MendingResourceKind.Steel;
+            }
+            if (fabric)
+            {
+                yield return MendingResourceKind.Fabric;
+            }
         }
 
         public static Job MakeReloadDroneRucksackJob(Thing reloadPod, bool forced = false)
@@ -1291,7 +1913,7 @@ namespace Rucksacks
                 return true;
             }
 
-            reason = "No reachable drone reload pod available.";
+            reason = "Rucksacks_NoReachableDroneReloadPodAvailable".Translate();
             return false;
         }
 
@@ -1334,12 +1956,12 @@ namespace Rucksacks
 
             if (reloadPod == null || reloadPod.Destroyed || reloadPod.stackCount <= 0)
             {
-                reason = "No drone reload pod selected.";
+                reason = "Rucksacks_NoDroneReloadPodSelected".Translate();
                 return false;
             }
             if (reloadPod.def != comp.Props.reloadThingDef)
             {
-                reason = "That is not a drone reload pod.";
+                reason = "Rucksacks_NotDroneReloadPod".Translate();
                 return false;
             }
 
@@ -1351,22 +1973,22 @@ namespace Rucksacks
 
             if (!reloadPod.Spawned || reloadPod.Map != pawn.Map)
             {
-                reason = "Drone reload pod is not available.";
+                reason = "Rucksacks_DroneReloadPodNotAvailable".Translate();
                 return false;
             }
             if (!forced && reloadPod.IsForbidden(pawn))
             {
-                reason = "Drone reload pod is forbidden.";
+                reason = "Rucksacks_DroneReloadPodForbidden".Translate();
                 return false;
             }
             if (!pawn.CanReserve(reloadPod, DroneReloadPodMaxReservations(reloadPod), 1, null, forced))
             {
-                reason = "Drone reload pod is reserved.";
+                reason = "Rucksacks_DroneReloadPodReserved".Translate();
                 return false;
             }
             if (!pawn.CanReach(reloadPod, PathEndMode.Touch, Danger.Deadly))
             {
-                reason = "No path to drone reload pod.";
+                reason = "Rucksacks_NoPathToDroneReloadPod".Translate();
                 return false;
             }
 
@@ -1378,32 +2000,32 @@ namespace Rucksacks
         {
             if (pawn == null || pawn.Dead || pawn.Downed || pawn.InMentalState)
             {
-                reason = "Selected pawn cannot reload right now.";
+                reason = "Rucksacks_SelectedPawnCannotReload".Translate();
                 return false;
             }
             if (pawn.Map == null)
             {
-                reason = "Selected pawn is not on a map.";
+                reason = "Rucksacks_SelectedPawnNotOnMap".Translate();
                 return false;
             }
             if (comp == null)
             {
-                reason = "No worn drone rucksack.";
+                reason = "Rucksacks_NoWornDroneRucksack".Translate();
                 return false;
             }
             if (comp.Props.reloadThingDef == null)
             {
-                reason = "Missing drone reload pod ThingDef.";
+                reason = "Rucksacks_MissingDroneReloadPodThingDef".Translate();
                 return false;
             }
             if (comp.HasActiveDrone)
             {
-                reason = "Drone is deployed.";
+                reason = "Rucksacks_DroneIsDeployed".Translate();
                 return false;
             }
             if (!comp.CanReload)
             {
-                reason = "Drone rucksack magazine is already full.";
+                reason = "Rucksacks_DroneRucksackMagazineFull".Translate();
                 return false;
             }
 
@@ -1555,67 +2177,67 @@ namespace Rucksacks
 
             if (carrier == null || passenger == null)
             {
-                reason = "No pawn selected.";
+                reason = "Rucksacks_NoPawnSelected".Translate();
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (carrier == passenger)
             {
-                reason = "Cannot strap a pawn to themselves.";
+                reason = "Rucksacks_CannotStrapSelf".Translate();
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (carrier.Dead || carrier.Downed || carrier.InMentalState)
             {
-                reason = carrier.LabelShortCap + " cannot use the rucksack right now.";
+                reason = "Rucksacks_CarrierCannotUseRucksack".Translate(carrier.LabelShortCap);
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (passenger.Dead || !passenger.Spawned)
             {
-                reason = "Invalid passenger.";
+                reason = "Rucksacks_InvalidPassenger".Translate();
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (carrier.Map != passenger.Map)
             {
-                reason = "Passenger is not on the same map.";
+                reason = "Rucksacks_PassengerNotSameMap".Translate();
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (passenger.RaceProps?.Humanlike != true)
             {
-                reason = "Only humanlike pawns can be strapped in.";
+                reason = "Rucksacks_OnlyHumanlikeStrapped".Translate();
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (carrier.Faction != passenger.Faction && !IsColonyPrisoner(passenger))
             {
-                reason = "Only allied humanlike pawns or colony prisoners can be strapped in.";
+                reason = "Rucksacks_OnlyAlliedOrPrisonerStrapped".Translate();
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (GetMedicalCarryComp(carrier)?.HasPassenger == true)
             {
-                reason = carrier.LabelShortCap + " is already carrying someone.";
+                reason = "Rucksacks_CarrierAlreadyCarrying".Translate(carrier.LabelShortCap);
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (IsBeingCarried(passenger))
             {
-                reason = passenger.LabelShortCap + " is already strapped to a rucksack.";
+                reason = "Rucksacks_PassengerAlreadyStrapped".Translate(passenger.LabelShortCap);
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (TryGetStrapLockCarrier(passenger, out Pawn lockedCarrier) && lockedCarrier != carrier)
             {
-                reason = passenger.LabelShortCap + " is already being strapped to a rucksack.";
+                reason = "Rucksacks_PassengerAlreadyBeingStrapped".Translate(passenger.LabelShortCap);
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
             if (!carrier.CanReach(passenger, PathEndMode.Touch, Danger.Deadly))
             {
-                reason = "No path to " + passenger.LabelShortCap + ".";
+                reason = "Rucksacks_NoPathToPawn".Translate(passenger.LabelShortCap);
                 TraceCanStrapRejected(carrier, passenger, reason);
                 return false;
             }
@@ -1639,40 +2261,40 @@ namespace Rucksacks
 
             if (deployedThingDef == null)
             {
-                reason = "Missing deployed shield ThingDef.";
+                reason = "Rucksacks_MissingDeployedShieldThingDef".Translate();
                 return false;
             }
             if (map == null || !cell.InBounds(map))
             {
-                reason = "Target cell is outside the map.";
+                reason = "Rucksacks_TargetCellOutsideMap".Translate();
                 return false;
             }
             foreach (IntVec3 occupiedCell in GenAdj.OccupiedRect(cell, rot, deployedThingDef.size))
             {
                 if (!occupiedCell.InBounds(map))
                 {
-                    reason = "Portable shield footprint is outside the map.";
+                    reason = "Rucksacks_PortableShieldFootprintOutsideMap".Translate();
                     return false;
                 }
                 if (occupiedCell.Fogged(map))
                 {
-                    reason = "Cannot deploy in fog.";
+                    reason = "Rucksacks_CannotDeployInFog".Translate();
                     return false;
                 }
                 if (!occupiedCell.Standable(map))
                 {
-                    reason = "Portable shield needs clear standable cells.";
+                    reason = "Rucksacks_PortableShieldNeedsClearStandableCells".Translate();
                     return false;
                 }
                 if (occupiedCell.GetEdifice(map) != null)
                 {
-                    reason = "A building is already there.";
+                    reason = "Rucksacks_BuildingAlreadyThere".Translate();
                     return false;
                 }
             }
             if (!GenSpawn.CanSpawnAt(deployedThingDef, cell, map, rot, canWipeEdifices: false))
             {
-                reason = "Portable shield cannot be placed there.";
+                reason = "Rucksacks_PortableShieldCannotBePlacedThere".Translate();
                 return false;
             }
 
@@ -1686,7 +2308,7 @@ namespace Rucksacks
             if (pawn?.apparel == null || apparel == null ||
                 !CanDeployShieldAt(cell, pawn.Map, comp.Props.deployedThingDef, rot, out reason))
             {
-                Messages.Message(reason ?? "Cannot deploy portable shield.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message(reason ?? "Rucksacks_CannotDeployPortableShield".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return;
             }
 
@@ -1701,7 +2323,7 @@ namespace Rucksacks
                 Find.Selector.ClearSelection();
                 Find.Selector.Select(shield);
             }
-            Messages.Message(pawn.LabelShortCap + " deployed a portable shield.", shield, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("Rucksacks_DeployedPortableShield".Translate(pawn.LabelShortCap), shield, MessageTypeDefOf.PositiveEvent);
         }
 
         public static Thing GetBreachableStructureAt(IntVec3 cell, Map map)
@@ -1721,27 +2343,27 @@ namespace Rucksacks
 
             if (deployedThingDef == null)
             {
-                reason = "Missing breaching charge ThingDef.";
+                reason = "Rucksacks_MissingBreachingChargeThingDef".Translate();
                 return false;
             }
             if (map == null || !cell.InBounds(map))
             {
-                reason = "Target cell is outside the map.";
+                reason = "Rucksacks_TargetCellOutsideMap".Translate();
                 return false;
             }
             if (cell.Fogged(map))
             {
-                reason = "Cannot deploy in fog.";
+                reason = "Rucksacks_CannotDeployInFog".Translate();
                 return false;
             }
             if (!IsBreachableStructure(targetStructure) || targetStructure.Map != map)
             {
-                reason = "Choose a structure to breach.";
+                reason = "Rucksacks_ChooseStructureToBreach".Translate();
                 return false;
             }
             if (!targetStructure.OccupiedRect().Contains(cell))
             {
-                reason = "Breaching charge must be attached to the target structure.";
+                reason = "Rucksacks_BreachingChargeMustAttachToTarget".Translate();
                 return false;
             }
 
@@ -1751,7 +2373,7 @@ namespace Rucksacks
                 Thing thing = things[i];
                 if (thing.def == deployedThingDef || thing.TryGetComp<CompBreachingCharge>() != null)
                 {
-                    reason = "A breaching charge is already attached there.";
+                    reason = "Rucksacks_BreachingChargeAlreadyAttached".Translate();
                     return false;
                 }
             }
@@ -1759,24 +2381,27 @@ namespace Rucksacks
             return true;
         }
 
-        public static void DeployBreachingCharge(Pawn pawn, CompBreachingRucksack comp, Thing targetStructure, IntVec3 cell)
+        public static Thing DeployBreachingCharge(Pawn pawn, CompBreachingRucksack comp, Thing targetStructure, IntVec3 cell)
         {
             string reason = null;
             Apparel apparel = comp?.parent as Apparel;
             if (pawn?.apparel == null || apparel == null ||
                 !CanDeployBreachingChargeAt(targetStructure, cell, pawn.Map, comp.DeployedThingDef, out reason))
             {
-                Messages.Message(reason ?? "Cannot deploy breaching charge.", MessageTypeDefOf.RejectInput, historical: false);
-                return;
+                Messages.Message(reason ?? "Rucksacks_CannotDeployBreachingCharge".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                return null;
             }
 
             Thing charge = ThingMaker.MakeThing(comp.DeployedThingDef);
-            charge.TryGetComp<CompBreachingCharge>()?.StoreTargetStructure(targetStructure, pawn.Position);
+            CompBreachingCharge chargeComp = charge.TryGetComp<CompBreachingCharge>();
+            chargeComp?.StorePackedApparelState(apparel, charge);
+            chargeComp?.StoreTargetStructure(targetStructure, pawn.Position);
             pawn.apparel.Remove(apparel);
             apparel.Destroy(DestroyMode.Vanish);
             GenSpawn.Spawn(charge, cell, pawn.Map, WipeMode.Vanish);
             charge.SetFaction(pawn.Faction);
-            Messages.Message(pawn.LabelShortCap + " deployed a breaching charge.", charge, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("Rucksacks_DeployedBreachingCharge".Translate(pawn.LabelShortCap), charge, MessageTypeDefOf.PositiveEvent);
+            return charge;
         }
 
         public static bool CanDeployDroneAt(IntVec3 cell, Map map, ThingDef droneThingDef, out string reason)
@@ -1785,27 +2410,27 @@ namespace Rucksacks
 
             if (droneThingDef == null)
             {
-                reason = "Missing drone ThingDef.";
+                reason = "Rucksacks_MissingDroneThingDef".Translate();
                 return false;
             }
             if (map == null || !cell.InBounds(map))
             {
-                reason = "Target cell is outside the map.";
+                reason = "Rucksacks_TargetCellOutsideMap".Translate();
                 return false;
             }
             if (cell.Fogged(map))
             {
-                reason = "Cannot deploy in fog.";
+                reason = "Rucksacks_CannotDeployInFog".Translate();
                 return false;
             }
             if (!cell.Standable(map))
             {
-                reason = "Drone needs a clear standable cell.";
+                reason = "Rucksacks_DroneNeedsClearStandableCell".Translate();
                 return false;
             }
             if (cell.GetEdifice(map) != null)
             {
-                reason = "A structure is already there.";
+                reason = "Rucksacks_StructureAlreadyThere".Translate();
                 return false;
             }
 
@@ -1814,41 +2439,41 @@ namespace Rucksacks
             {
                 if (things[i] is Thing_KamikazeDrone)
                 {
-                    reason = "A drone is already deployed there.";
+                    reason = "Rucksacks_DroneAlreadyDeployedThere".Translate();
                     return false;
                 }
             }
 
             if (!GenSpawn.CanSpawnAt(droneThingDef, cell, map, Rot4.North, canWipeEdifices: false))
             {
-                reason = "Drone cannot be placed there.";
+                reason = "Rucksacks_DroneCannotBePlacedThere".Translate();
                 return false;
             }
 
             return true;
         }
 
-        public static void DeployDrone(Pawn pawn, CompDroneRucksack comp, IntVec3 cell)
+        public static Thing DeployDrone(Pawn pawn, CompDroneRucksack comp, IntVec3 cell)
         {
             string reason = null;
             if (pawn == null || comp == null || !comp.CanDeploy(out reason) ||
                 !CanDeployDroneAt(cell, pawn.Map, comp.Props.droneThingDef, out reason))
             {
-                Messages.Message(reason ?? "Cannot deploy drone.", MessageTypeDefOf.RejectInput, historical: false);
-                return;
+                Messages.Message(reason ?? "Rucksacks_CannotDeployDrone".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                return null;
             }
             if (!comp.TryConsumeDrone())
             {
-                Messages.Message("No drones loaded.", MessageTypeDefOf.RejectInput, historical: false);
-                return;
+                Messages.Message("Rucksacks_NoDronesLoaded".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                return null;
             }
 
             Thing drone = ThingMaker.MakeThing(comp.Props.droneThingDef);
             if (drone == null)
             {
                 comp.TryAddDrone();
-                Messages.Message("Cannot deploy drone: missing drone ThingDef.", MessageTypeDefOf.RejectInput, historical: false);
-                return;
+                Messages.Message("Rucksacks_CannotDeployDroneMissing".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                return null;
             }
 
             GenSpawn.Spawn(drone, cell, pawn.Map, WipeMode.Vanish);
@@ -1867,7 +2492,8 @@ namespace Rucksacks
                 comp.NotifyDroneDeployed(drone);
             }
 
-            Messages.Message(pawn.LabelShortCap + " deployed a drone.", drone, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("Rucksacks_DeployedDrone".Translate(pawn.LabelShortCap), drone, MessageTypeDefOf.PositiveEvent);
+            return drone;
         }
 
         public static bool CanDeployDecoyAt(IntVec3 cell, Map map, ThingDef decoyThingDef, out string reason)
@@ -1876,27 +2502,27 @@ namespace Rucksacks
 
             if (decoyThingDef == null)
             {
-                reason = "Missing decoy ThingDef.";
+                reason = "Rucksacks_MissingDecoyThingDef".Translate();
                 return false;
             }
             if (map == null || !cell.InBounds(map))
             {
-                reason = "Target cell is outside the map.";
+                reason = "Rucksacks_TargetCellOutsideMap".Translate();
                 return false;
             }
             if (cell.Fogged(map))
             {
-                reason = "Cannot deploy in fog.";
+                reason = "Rucksacks_CannotDeployInFog".Translate();
                 return false;
             }
             if (!cell.Standable(map))
             {
-                reason = "Decoy needs a clear standable cell.";
+                reason = "Rucksacks_DecoyNeedsClearStandableCell".Translate();
                 return false;
             }
             if (cell.GetEdifice(map) != null)
             {
-                reason = "A structure is already there.";
+                reason = "Rucksacks_StructureAlreadyThere".Translate();
                 return false;
             }
 
@@ -1905,14 +2531,14 @@ namespace Rucksacks
             {
                 if (things[i] is Thing_RucksackDecoy)
                 {
-                    reason = "A decoy is already deployed there.";
+                    reason = "Rucksacks_DecoyAlreadyDeployedThere".Translate();
                     return false;
                 }
             }
 
             if (!GenSpawn.CanSpawnAt(decoyThingDef, cell, map, Rot4.North, canWipeEdifices: false))
             {
-                reason = "Decoy cannot be placed there.";
+                reason = "Rucksacks_DecoyCannotBePlacedThere".Translate();
                 return false;
             }
 
@@ -1925,7 +2551,7 @@ namespace Rucksacks
             {
                 if (showMessages)
                 {
-                    Messages.Message(reason ?? "Cannot launch decoy.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message(reason ?? "Rucksacks_CannotLaunchDecoy".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
                 return false;
             }
@@ -1935,7 +2561,7 @@ namespace Rucksacks
             bool accepted = pawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
             if (!accepted && showMessages)
             {
-                Messages.Message("Cannot start decoy launch job.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_CannotStartDecoyLaunchJob".Translate(), MessageTypeDefOf.RejectInput, historical: false);
             }
             return accepted;
         }
@@ -1950,7 +2576,7 @@ namespace Rucksacks
             }
             if (pawn.Map == null || !pawn.Spawned || pawn.InMentalState)
             {
-                reason = "Selected pawn cannot launch a decoy right now.";
+                reason = "Rucksacks_SelectedPawnCannotLaunchDecoy".Translate();
                 return false;
             }
 
@@ -1966,7 +2592,7 @@ namespace Rucksacks
                 }
             }
 
-            reason = "No clear landing cell in front of " + pawn.LabelShortCap + ".";
+            reason = "Rucksacks_NoClearLandingCellFront".Translate(pawn.LabelShortCap);
             return false;
         }
 
@@ -1974,7 +2600,7 @@ namespace Rucksacks
         {
             if (pawn == null || comp == null)
             {
-                reason = "No pawn selected.";
+                reason = "Rucksacks_NoPawnSelected".Translate();
                 return false;
             }
             if (!CanDeployDecoyAt(cell, pawn.Map, comp.Props.decoyThingDef, out reason))
@@ -1983,12 +2609,12 @@ namespace Rucksacks
             }
             if (cell == pawn.Position)
             {
-                reason = "Decoy needs a clear landing cell in front of the wearer.";
+                reason = "Rucksacks_DecoyNeedsClearLandingCell".Translate();
                 return false;
             }
             if (!GenSight.LineOfSight(pawn.Position, cell, pawn.Map, skipFirstCell: true))
             {
-                reason = "No clear launch path.";
+                reason = "Rucksacks_NoClearLaunchPath".Translate();
                 return false;
             }
             return true;
@@ -2000,7 +2626,7 @@ namespace Rucksacks
             if (pawn == null || comp == null || !comp.CanDeploy(out reason) ||
                 !CanLaunchDecoyTo(pawn, comp, cell, out reason))
             {
-                Messages.Message(reason ?? "Cannot launch decoy.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message(reason ?? "Rucksacks_CannotLaunchDecoy".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return;
             }
 
@@ -2018,7 +2644,7 @@ namespace Rucksacks
             }
             launchedDecoy.InitializeLaunch(pawn, comp, cell);
             comp.NotifyDecoyDeployed(launchedDecoy);
-            Messages.Message(pawn.LabelShortCap + " launched a decoy.", launchedDecoy, MessageTypeDefOf.NeutralEvent);
+            Messages.Message("Rucksacks_LaunchedDecoy".Translate(pawn.LabelShortCap), launchedDecoy, MessageTypeDefOf.NeutralEvent);
         }
 
         public static void DeployDecoy(Pawn pawn, CompDecoyRucksack comp, IntVec3 cell)
@@ -2027,14 +2653,14 @@ namespace Rucksacks
             if (pawn == null || comp == null || !comp.CanDeploy(out reason) ||
                 !CanDeployDecoyAt(cell, pawn.Map, comp.Props.decoyThingDef, out reason))
             {
-                Messages.Message(reason ?? "Cannot deploy decoy.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message(reason ?? "Rucksacks_CannotDeployDecoy".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return;
             }
 
             Thing decoy = ThingMaker.MakeThing(comp.Props.decoyThingDef);
             if (decoy == null)
             {
-                Messages.Message("Cannot deploy decoy: missing decoy ThingDef.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_CannotDeployDecoyMissing".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return;
             }
 
@@ -2054,7 +2680,7 @@ namespace Rucksacks
                 comp.NotifyDecoyDeployed(decoy);
             }
 
-            Messages.Message(pawn.LabelShortCap + " deployed a decoy.", decoy, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("Rucksacks_DeployedDecoy".Translate(pawn.LabelShortCap), decoy, MessageTypeDefOf.PositiveEvent);
         }
 
         public static bool TryStartExplosiveWick(CompExplosive explosive, Thing instigator, int countdownTicks)

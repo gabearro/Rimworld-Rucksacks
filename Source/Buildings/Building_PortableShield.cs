@@ -23,17 +23,17 @@ namespace Rucksacks
 
             if (!selPawn.CanReach(this, PathEndMode.Touch, Danger.Deadly))
             {
-                yield return new FloatMenuOption("Cannot pack portable shield: no path", null);
+                yield return new FloatMenuOption("Rucksacks_PackPortableShieldNoPath".Translate(), null);
                 yield break;
             }
 
             if (DeployedComp?.Props?.packedThingDef == null)
             {
-                yield return new FloatMenuOption("Cannot pack portable shield: missing rucksack def", null);
+                yield return new FloatMenuOption("Rucksacks_PackPortableShieldMissingRucksackDef".Translate(), null);
                 yield break;
             }
 
-            yield return new FloatMenuOption("Pack and wear portable shield", () =>
+            yield return new FloatMenuOption("Rucksacks_PackAndWearPortableShield".Translate(), () =>
             {
                 Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_PackPortableShield, this);
                 selPawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
@@ -47,7 +47,7 @@ namespace Rucksacks
             {
                 text += "\n";
             }
-            return text + "Can be packed back into a wearable rucksack.";
+            return text + "Rucksacks_PortableShieldPackInspect".Translate();
         }
     }
 }

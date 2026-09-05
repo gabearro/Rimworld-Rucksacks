@@ -86,27 +86,27 @@ namespace Rucksacks
                 Thing_KamikazeDrone deployedDrone = ActiveDrone as Thing_KamikazeDrone;
                 Command_Action recallCommand = new Command_Action
                 {
-                    defaultLabel = "Recall drone",
-                    defaultDesc = "Walk to the deployed drone and pack it back into this rucksack.",
+                    defaultLabel = "Rucksacks_RecallDrone".Translate(),
+                    defaultDesc = "Rucksacks_RecallDroneDesc".Translate(),
                     icon = ContentFinder<Texture2D>.Get("Things/Rucksacks/KamikazeDrone", reportFailure: false) ?? TexCommand.Install,
                     action = () => RucksackUtility.TryStartRecallDroneJob(wearer, this, showMessages: true)
                 };
 
                 if (deployedDrone == null || deployedDrone.Destroyed || !deployedDrone.Spawned)
                 {
-                    recallCommand.Disable("Drone is no longer available.");
+                    recallCommand.Disable("Rucksacks_DroneNoLongerAvailable".Translate());
                 }
                 else if (deployedDrone.Map != wearer.Map)
                 {
-                    recallCommand.Disable("Drone is on another map.");
+                    recallCommand.Disable("Rucksacks_DroneOtherMap".Translate());
                 }
                 else if (!CanAcceptPackedDrone)
                 {
-                    recallCommand.Disable("Rucksack magazine is full.");
+                    recallCommand.Disable("Rucksacks_RucksackMagazineFull".Translate());
                 }
                 else if (!deployedDrone.CanPackInto(wearer, out string reason))
                 {
-                    recallCommand.Disable(GenText.CapitalizeFirst(reason ?? "Cannot recall drone."));
+                    recallCommand.Disable(GenText.CapitalizeFirst(reason ?? "Rucksacks_CannotStartDroneRecallJob".Translate()));
                 }
 
                 yield return recallCommand;
@@ -116,19 +116,19 @@ namespace Rucksacks
             {
                 Command_Action reloadCommand = new Command_Action
                 {
-                    defaultLabel = "Reload drone rucksack (0/" + Props.maxDrones + ")",
-                    defaultDesc = "Reload this rucksack from a drone reload pod.",
+                    defaultLabel = "Rucksacks_ReloadDroneRucksackCount".Translate(0, Props.maxDrones),
+                    defaultDesc = "Rucksacks_ReloadDroneRucksackDesc".Translate(),
                     icon = ContentFinder<Texture2D>.Get("Things/Rucksacks/DroneRucksackReloadPod", reportFailure: false) ?? TexCommand.Install,
                     action = () => RucksackUtility.TryStartReloadDroneRucksackJob(wearer, this, forced: true, showMessages: true)
                 };
 
                 if (Props.reloadThingDef == null)
                 {
-                    reloadCommand.Disable("Missing drone reload pod ThingDef.");
+                    reloadCommand.Disable("Rucksacks_MissingDroneReloadPodThingDef".Translate());
                 }
                 else if (HasActiveDrone)
                 {
-                    reloadCommand.Disable("A drone from this rucksack is already deployed.");
+                    reloadCommand.Disable("Rucksacks_AnotherDroneFromRucksackDeployed".Translate());
                 }
 
                 yield return reloadCommand;
@@ -137,23 +137,23 @@ namespace Rucksacks
 
             Command_Action command = new Command_Action
             {
-                defaultLabel = "Deploy drone (" + DronesRemaining + "/" + Props.maxDrones + ")",
-                defaultDesc = "Deploy a drone from this rucksack. Only one drone can be active at a time.",
+                defaultLabel = "Rucksacks_DeployDroneCount".Translate(DronesRemaining, Props.maxDrones),
+                defaultDesc = "Rucksacks_DeployDroneCountDesc".Translate(),
                 icon = ContentFinder<Texture2D>.Get("Things/Rucksacks/KamikazeDrone", reportFailure: false) ?? TexCommand.Install,
                 action = () => Find.DesignatorManager.Select(new Designator_DeployDroneRucksack(wearer, this))
             };
 
             if (Props.droneThingDef == null)
             {
-                command.Disable("Missing drone ThingDef.");
+                command.Disable("Rucksacks_MissingDroneThingDef".Translate());
             }
             else if (DronesRemaining <= 0)
             {
-                command.Disable("No drones loaded.");
+                command.Disable("Rucksacks_NoDronesLoaded".Translate());
             }
             else if (HasActiveDrone)
             {
-                command.Disable("A drone from this rucksack is already deployed.");
+                command.Disable("Rucksacks_AnotherDroneFromRucksackDeployed".Translate());
             }
 
             yield return command;
@@ -164,22 +164,22 @@ namespace Rucksacks
             reason = null;
             if (Props.droneThingDef == null)
             {
-                reason = "Missing drone ThingDef.";
+                reason = "Rucksacks_MissingDroneThingDef".Translate();
                 return false;
             }
             if (Wearer?.InMentalState == true)
             {
-                reason = "Pawn is having a mental break.";
+                reason = "Rucksacks_PawnMentalBreak".Translate();
                 return false;
             }
             if (DronesRemaining <= 0)
             {
-                reason = "No drones loaded.";
+                reason = "Rucksacks_NoDronesLoaded".Translate();
                 return false;
             }
             if (HasActiveDrone)
             {
-                reason = "A drone from this rucksack is already deployed.";
+                reason = "Rucksacks_AnotherDroneFromRucksackDeployed".Translate();
                 return false;
             }
             return true;
@@ -231,7 +231,7 @@ namespace Rucksacks
 
         public override string CompInspectStringExtra()
         {
-            return "Drones loaded: " + DronesRemaining + "/" + Props.maxDrones;
+            return "Rucksacks_DronesLoadedInspect".Translate(DronesRemaining, Props.maxDrones);
         }
 
         private void EnsureInitialized()

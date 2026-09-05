@@ -29,13 +29,26 @@ namespace Rucksacks
 
             if (!comp.CanArm(selPawn, out string reason))
             {
-                yield return new FloatMenuOption("Cannot arm breaching charge: " + reason, null);
+                yield return new FloatMenuOption("Rucksacks_BreachingChargeCannotArm".Translate(reason), null);
+            }
+            else
+            {
+                yield return new FloatMenuOption("Rucksacks_BreachingChargeArm".Translate(), () =>
+                {
+                    Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_ArmBreachingCharge, this);
+                    selPawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
+                }, MenuOptionPriority.High, revalidateClickTarget: this);
+            }
+
+            if (!comp.CanPack(selPawn, out reason))
+            {
+                yield return new FloatMenuOption("Rucksacks_BreachingChargeCannotPack".Translate(reason), null);
                 yield break;
             }
 
-            yield return new FloatMenuOption("Arm breaching charge", () =>
+            yield return new FloatMenuOption("Rucksacks_BreachingChargePack".Translate(), () =>
             {
-                Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_ArmBreachingCharge, this);
+                Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_PackBreachingCharge, this);
                 selPawn.jobs.TryTakeOrderedJob(job, JobTag.Misc);
             }, MenuOptionPriority.High, revalidateClickTarget: this);
         }
@@ -51,7 +64,7 @@ namespace Rucksacks
             {
                 text += "\n";
             }
-            return text + "Right-click with a colonist to arm the breaching charge.";
+            return text + "Rucksacks_BreachingChargeInspectUnarmed".Translate();
         }
     }
 }

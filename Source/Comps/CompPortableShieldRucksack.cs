@@ -38,15 +38,15 @@ namespace Rucksacks
 
             Command_Action command = new Command_Action
             {
-                defaultLabel = "Deploy shield",
-                defaultDesc = "Choose where to deploy this rucksack as portable cover. Deployment takes a short time.",
+                defaultLabel = "Rucksacks_DeployShield".Translate(),
+                defaultDesc = "Rucksacks_DeployShieldTimedDesc".Translate(),
                 icon = TexCommand.Install,
                 action = () => Find.DesignatorManager.Select(new Designator_DeployShieldRucksack(wearer, this))
             };
 
             if (Props.deployedThingDef == null)
             {
-                command.Disable("Missing deployed shield ThingDef.");
+                command.Disable("Rucksacks_MissingDeployedShieldThingDef".Translate());
             }
 
             yield return command;

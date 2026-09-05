@@ -26,10 +26,10 @@ namespace Rucksacks
 
         public HediffCompProperties_CryoOnRemoved Props => (HediffCompProperties_CryoOnRemoved)props;
 
-        public override string CompLabelInBracketsExtra => ThawRemainingPercent() + "% thaw remaining";
+        public override string CompLabelInBracketsExtra => "Rucksacks_CryoThawRemainingBracket".Translate(ThawRemainingPercent());
 
         public override string CompTipStringExtra =>
-            "Cryo-stasis thaw remaining: " + ThawRemainingPercent() + "%.";
+            "Rucksacks_CryoThawRemainingTip".Translate(ThawRemainingPercent());
 
         public override void CompPostTick(ref float severityAdjustment)
         {

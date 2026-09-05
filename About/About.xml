@@ -19,5 +19,5 @@
 		<li>CETeam.CombatExtended</li>
 		<li>SmashPhil.VehicleFramework</li>
 	</loadAfter>
-	<description>Adds colonist-wearable rucksacks with timed special actions: a medical carry rucksack for strapping and moving another pawn, a portable shield rucksack that deploys into reusable cover, and a breaching rucksack that deploys a timed charge onto structures.</description>
+	<description>Adds colonist-wearable rucksacks with tactical special actions: medical carry, portable shield, breaching charge, cryo stasis, drone, auto-turret, decoy, triage, nanomender, and relay packs. Includes hostile AI support, Combat Extended compatibility, reusable deployed gear where appropriate, and backpack-layer behavior for RimWorld 1.6.</description>
 </ModMetaData>

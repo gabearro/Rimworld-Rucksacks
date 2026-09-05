@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RimWorld;
 using Verse;
 using Verse.AI;
 
@@ -25,7 +26,15 @@ namespace Rucksacks
             yield return Toils_Goto.GotoCell(TargetIndex.A, PathEndMode.Touch);
             yield return Toils_General.Wait(comp.Props.deployTicks, TargetIndex.A)
                 .WithProgressBarToilDelay(TargetIndex.A);
-            yield return Toils_General.Do(() => RucksackUtility.DeployDrone(pawn, comp, TargetLocA));
+            yield return Toils_General.Do(() =>
+            {
+                Thing drone = RucksackUtility.DeployDrone(pawn, comp, TargetLocA);
+                Thing attackTarget = TargetThingB;
+                if (drone is Thing_KamikazeDrone kamikazeDrone && attackTarget != null && pawn.Faction != Faction.OfPlayer)
+                {
+                    kamikazeDrone.TryOrderAttackTarget(attackTarget, showMessages: false);
+                }
+            });
         }
     }
 }

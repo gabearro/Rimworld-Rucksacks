@@ -545,6 +545,72 @@
 				</li>
 
 				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/statBases</xpath>
+					<value>
+						<Bulk>8</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>MicroelectronicsBasics</researchPrerequisite>
+							<workAmount>8500</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>6</Crafting>
+							</skillRequirements>
+							<displayPriority>337</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
 					<xpath>Defs/ThingDef[defName="Rucksack_Relay"]/statBases</xpath>
 					<value>
 						<Bulk>8</Bulk>

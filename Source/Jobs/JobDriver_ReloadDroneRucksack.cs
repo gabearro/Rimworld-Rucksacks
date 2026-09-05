@@ -52,7 +52,7 @@ namespace Rucksacks
 
             RucksackUtility.ConsumeDroneReloadPod(reloadPod);
             comp.ReloadToFull();
-            Messages.Message(pawn.LabelShortCap + " reloaded the drone rucksack.", pawn, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("Rucksacks_ReloadedDroneRucksack".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent);
         }
     }
 }

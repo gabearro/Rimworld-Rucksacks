@@ -6,7 +6,7 @@ namespace Rucksacks
 {
     public static class RucksackDebug
     {
-        public static bool Enabled = true;
+        public static bool Enabled = false;
 
         private const string Prefix = "[Rucksacks trace] ";
         private static readonly Dictionary<string, int> nextLogTickByKey = new Dictionary<string, int>();

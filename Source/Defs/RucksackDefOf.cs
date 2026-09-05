@@ -12,9 +12,12 @@ namespace Rucksacks
         public static JobDef Rucksack_PackPortableShield;
         public static JobDef Rucksack_DeployBreachingCharge;
         public static JobDef Rucksack_ArmBreachingCharge;
+        public static JobDef Rucksack_PackBreachingCharge;
         public static JobDef Rucksack_DeployDrone;
         public static JobDef Rucksack_PackKamikazeDrone;
         public static JobDef Rucksack_ReloadDroneRucksack;
+        public static JobDef Rucksack_ReloadTriageRucksack;
+        public static JobDef Rucksack_ReloadMendingRucksack;
         public static JobDef Rucksack_CryoFreezeTarget;
         public static JobDef Rucksack_DeployDecoy;
 
@@ -26,6 +29,7 @@ namespace Rucksacks
         public static ThingDef Rucksack_Cryo;
         public static ThingDef Rucksack_DeployedDecoy;
         public static ThingDef Rucksack_LaunchedDecoy;
+        public static ThingDef Rucksack_DroneReloadPod;
 
         static RucksackDefOf()
         {

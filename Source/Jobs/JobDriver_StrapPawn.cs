@@ -78,7 +78,7 @@ namespace Rucksacks
                     RucksackDebug.Trace("StrapJob final TryStrap failed reason=" + reason +
                         " carrier=" + RucksackDebug.PawnSummary(pawn) +
                         " passenger=" + RucksackDebug.PawnSummary(TargetPawnA));
-                    Messages.Message(reason ?? "Could not strap pawn to rucksack.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message(reason ?? "Rucksacks_CouldNotStrapPawn".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
             });
         }

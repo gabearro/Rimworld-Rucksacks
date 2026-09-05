@@ -142,8 +142,8 @@ namespace Rucksacks
 
             yield return new Command_Action
             {
-                defaultLabel = "Strap pawn",
-                defaultDesc = "Strap a nearby colonist or prisoner into the medical carry rucksack. A conscious non-prisoner passenger remains able to shoot while being carried.",
+                defaultLabel = "Rucksacks_StrapPawn".Translate(),
+                defaultDesc = "Rucksacks_StrapPawnDesc".Translate(),
                 icon = TexCommand.SelectCarriedPawn,
                 action = () => BeginTargetingPassenger(wearer)
             };
@@ -156,7 +156,7 @@ namespace Rucksacks
                 return null;
             }
 
-            return "Strapped passenger: " + carriedPawn.LabelShortCap;
+            return "Rucksacks_StrappedPassengerInspect".Translate(carriedPawn.LabelShortCap);
         }
 
         public bool TryStrap(Pawn passenger, out string reason)
@@ -182,7 +182,7 @@ namespace Rucksacks
             KeepPassengerWithCarrier(wearer);
             RucksackDebug.Trace("TryStrap success carrier=" + RucksackDebug.PawnSummary(wearer) +
                 " passenger=" + RucksackDebug.PawnSummary(passenger));
-            Messages.Message(passenger.LabelShortCap + " strapped to " + wearer.LabelShortCap + ".", new LookTargets(wearer, passenger), MessageTypeDefOf.PositiveEvent);
+            Messages.Message("Rucksacks_StrappedToCarrier".Translate(passenger.LabelShortCap, wearer.LabelShortCap), new LookTargets(wearer, passenger), MessageTypeDefOf.PositiveEvent);
             return true;
         }
 
@@ -246,7 +246,7 @@ namespace Rucksacks
 
             if (!forced && carrier != null)
             {
-                Messages.Message(passenger.LabelShortCap + " unstrapped from " + carrier.LabelShortCap + ".", new LookTargets(carrier, passenger), MessageTypeDefOf.PositiveEvent);
+                Messages.Message("Rucksacks_UnstrappedFromCarrier".Translate(passenger.LabelShortCap, carrier.LabelShortCap), new LookTargets(carrier, passenger), MessageTypeDefOf.PositiveEvent);
             }
         }
 
@@ -296,7 +296,7 @@ namespace Rucksacks
                     RucksackDebug.Trace("Carrier rejected strap job carrier=" + RucksackDebug.PawnSummary(wearer) +
                         " passenger=" + RucksackDebug.PawnSummary(passenger) +
                         " job=" + RucksackDebug.JobSummary(job));
-                    Messages.Message(wearer.LabelShortCap + " cannot strap " + passenger.LabelShortCap + " right now.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message("Rucksacks_CannotStrapPawnNow".Translate(wearer.LabelShortCap, passenger.LabelShortCap), MessageTypeDefOf.RejectInput, historical: false);
                 }
             }, wearer);
         }

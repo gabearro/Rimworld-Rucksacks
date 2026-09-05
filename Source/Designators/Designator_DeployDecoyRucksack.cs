@@ -19,8 +19,8 @@ namespace Rucksacks
         {
             this.wearer = wearer;
             this.comp = comp;
-            defaultLabel = "Deploy decoy";
-            defaultDesc = "Choose where to deploy a target decoy.";
+            defaultLabel = "Rucksacks_DeployDecoy".Translate();
+            defaultDesc = "Rucksacks_DeployDecoyDesc".Translate();
             icon = TexCommand.Install;
             useMouseIcon = true;
         }
@@ -33,7 +33,7 @@ namespace Rucksacks
             }
             if (wearer.Map != Map)
             {
-                return "Cannot deploy decoy on another map.";
+                return "Rucksacks_CannotDeployDecoyOtherMap".Translate();
             }
             if (!RucksackUtility.CanDeployDecoyAt(c, wearer.Map, comp.Props.decoyThingDef, out reason))
             {
@@ -41,7 +41,7 @@ namespace Rucksacks
             }
             if (!wearer.CanReach(c, PathEndMode.Touch, Danger.Deadly))
             {
-                return "No path to deployment site.";
+                return "Rucksacks_NoPathDeploymentSite".Translate();
             }
             return AcceptanceReport.WasAccepted;
         }
@@ -70,17 +70,17 @@ namespace Rucksacks
             reason = null;
             if (wearer == null || comp == null || comp.Props.decoyThingDef == null)
             {
-                reason = "Missing decoy ThingDef.";
+                reason = "Rucksacks_MissingDecoyThingDef".Translate();
                 return false;
             }
             if (wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || wearer.InMentalState || !wearer.Spawned)
             {
-                reason = "Selected pawn cannot deploy a decoy right now.";
+                reason = "Rucksacks_SelectedPawnCannotDeployDecoy".Translate();
                 return false;
             }
             if (RucksackUtility.GetDecoyRucksackComp(wearer) != comp)
             {
-                reason = "Selected pawn is no longer wearing this rucksack.";
+                reason = "Rucksacks_SelectedPawnNoLongerWearingRucksack".Translate();
                 return false;
             }
             if (!comp.CanDeploy(out reason))

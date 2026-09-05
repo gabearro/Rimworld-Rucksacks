@@ -14,6 +14,7 @@ namespace Rucksacks
             }
 
             RucksackUtility.GetAutoTurretRucksackComp(__instance)?.NotifyWearerTick();
+            RucksackUtility.GetMendingRucksackComp(__instance)?.NotifyWearerTick();
         }
     }
 }

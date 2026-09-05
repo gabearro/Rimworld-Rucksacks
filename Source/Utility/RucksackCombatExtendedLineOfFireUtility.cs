@@ -148,7 +148,7 @@ namespace Rucksacks
                     canHit = (bool)tryFindCeShootLine.Invoke(verb, args);
                     if (!canHit)
                     {
-                        report = "Mounted weapon has no CE line of fire.";
+                        report = "Rucksacks_MountedWeaponNoCeLineOfFire".Translate();
                     }
                     return true;
                 }

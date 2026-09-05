@@ -83,8 +83,8 @@ namespace Rucksacks
             {
                 yield return new Command_Action
                 {
-                    defaultLabel = "Dismiss decoy",
-                    defaultDesc = "Deactivate this target decoy.",
+                    defaultLabel = "Rucksacks_DismissDecoy".Translate(),
+                    defaultDesc = "Rucksacks_DismissThisDecoyDesc".Translate(),
                     icon = TexCommand.DesirePower,
                     action = () => Destroy(DestroyMode.Vanish)
                 };
@@ -100,11 +100,11 @@ namespace Rucksacks
             }
             if (expireTick > 0)
             {
-                text += "Decoy lifetime: " + Mathf.Max(0, expireTick - Find.TickManager.TicksGame).ToStringTicksToPeriod();
+                text += "Rucksacks_DecoyLifetimeInspect".Translate(Mathf.Max(0, expireTick - Find.TickManager.TicksGame).ToStringTicksToPeriod());
             }
             else
             {
-                text += "Target decoy active.";
+                text += "Rucksacks_TargetDecoyActive".Translate();
             }
             return text;
         }

@@ -14,8 +14,8 @@ namespace Rucksacks
         {
             this.wearer = wearer;
             this.comp = comp;
-            defaultLabel = "Deploy breaching charge";
-            defaultDesc = "Choose a structure to attach the breaching charge to.";
+            defaultLabel = "Rucksacks_DeployBreachingCharge".Translate();
+            defaultDesc = "Rucksacks_DeployBreachingChargeDesc".Translate();
             icon = TexCommand.Install;
             useMouseIcon = true;
             soundDragSustain = SoundDefOf.Designate_DragStandard;
@@ -32,7 +32,7 @@ namespace Rucksacks
             }
             if (wearer.Map != Map)
             {
-                return "Cannot deploy breaching charge on another map.";
+                return "Rucksacks_CannotDeployBreachingChargeOtherMap".Translate();
             }
 
             Thing structure = RucksackUtility.GetBreachableStructureAt(c, wearer.Map);
@@ -42,7 +42,7 @@ namespace Rucksacks
             }
             if (!wearer.CanReach(structure, PathEndMode.Touch, Danger.Deadly))
             {
-                return "No path to target structure.";
+                return "Rucksacks_NoPathTargetStructure".Translate();
             }
 
             return AcceptanceReport.WasAccepted;
@@ -80,17 +80,17 @@ namespace Rucksacks
             reason = null;
             if (wearer == null || comp == null || comp.DeployedThingDef == null)
             {
-                reason = "Missing breaching charge ThingDef.";
+                reason = "Rucksacks_MissingBreachingChargeThingDef".Translate();
                 return false;
             }
             if (wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || wearer.InMentalState || !wearer.Spawned)
             {
-                reason = "Selected pawn cannot deploy the charge right now.";
+                reason = "Rucksacks_SelectedPawnCannotDeployCharge".Translate();
                 return false;
             }
             if (RucksackUtility.GetBreachingRucksackComp(wearer) != comp)
             {
-                reason = "Selected pawn is no longer wearing this rucksack.";
+                reason = "Rucksacks_SelectedPawnNoLongerWearingRucksack".Translate();
                 return false;
             }
             return true;

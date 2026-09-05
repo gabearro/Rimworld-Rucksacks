@@ -26,11 +26,11 @@ namespace Rucksacks
 
             if (!RucksackUtility.TryMakeReloadDroneRucksackJob(selPawn, this, out _, out string reason, forced: true))
             {
-                yield return new FloatMenuOption("Cannot reload drone rucksack: " + reason, null);
+                yield return new FloatMenuOption("Rucksacks_CannotReloadDroneRucksackReason".Translate(reason), null);
                 yield break;
             }
 
-            yield return new FloatMenuOption("Reload drone rucksack", () =>
+            yield return new FloatMenuOption("Rucksacks_ReloadDroneRucksack".Translate(), () =>
             {
                 RucksackUtility.TryStartReloadDroneRucksackJob(selPawn, this, forced: true, showMessages: true);
             }, MenuOptionPriority.High, revalidateClickTarget: this);
@@ -40,18 +40,18 @@ namespace Rucksacks
         {
             if (!CanTakeToInventory(selPawn, out string reason))
             {
-                yield return new FloatMenuOption("Cannot take drone reload pod to inventory: " + reason, null);
+                yield return new FloatMenuOption("Rucksacks_CannotTakeDroneReloadPodToInventory".Translate(reason), null);
                 yield break;
             }
 
-            yield return FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption("Take drone reload pod to inventory", () =>
+            yield return FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption("Rucksacks_TakeDroneReloadPodToInventory".Translate(), () =>
             {
                 StartTakeToInventoryJob(selPawn, 1);
             }, MenuOptionPriority.High, revalidateClickTarget: this), selPawn, this, "ReservedBy");
 
             if (stackCount > 1)
             {
-                yield return FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption("Take all drone reload pods to inventory", () =>
+                yield return FloatMenuUtility.DecoratePrioritizedTask(new FloatMenuOption("Rucksacks_TakeAllDroneReloadPodsToInventory".Translate(), () =>
                 {
                     StartTakeToInventoryJob(selPawn, stackCount);
                 }, MenuOptionPriority.High, revalidateClickTarget: this), selPawn, this, "ReservedBy");
@@ -62,22 +62,22 @@ namespace Rucksacks
         {
             if (pawn == null || pawn.Dead || pawn.Downed)
             {
-                reason = "selected pawn cannot pick it up.";
+                reason = "Rucksacks_SelectedPawnCannotPickItUp".Translate();
                 return false;
             }
             if (!Spawned || pawn.Map != Map)
             {
-                reason = "pod is not available.";
+                reason = "Rucksacks_DroneReloadPodNotAvailable".Translate();
                 return false;
             }
             if (!pawn.CanReach(this, PathEndMode.Touch, Danger.Deadly))
             {
-                reason = "no path.";
+                reason = "Rucksacks_NoPath".Translate();
                 return false;
             }
             if (!pawn.CanReserve(this, 1, 1))
             {
-                reason = "reserved.";
+                reason = "Rucksacks_Reserved".Translate();
                 return false;
             }
 
@@ -100,7 +100,7 @@ namespace Rucksacks
             {
                 text += "\n";
             }
-            return text + "Reloads a drone rucksack to three drones.";
+            return text + "Rucksacks_DroneReloadPodInspect".Translate();
         }
     }
 }

@@ -48,15 +48,15 @@ namespace Rucksacks
 
             Command_Action command = new Command_Action
             {
-                defaultLabel = "Deploy breaching charge",
-                defaultDesc = "Choose a structure and deploy this rucksack as a timed breaching charge.",
+                defaultLabel = "Rucksacks_DeployBreachingCharge".Translate(),
+                defaultDesc = "Rucksacks_DeployBreachingChargeTimedDesc".Translate(),
                 icon = TexCommand.Install,
                 action = () => Find.DesignatorManager.Select(new Designator_DeployBreachingRucksack(wearer, this))
             };
 
             if (DeployedThingDef == null)
             {
-                command.Disable("Missing breaching charge ThingDef.");
+                command.Disable("Rucksacks_MissingBreachingChargeThingDef".Translate());
             }
 
             yield return command;

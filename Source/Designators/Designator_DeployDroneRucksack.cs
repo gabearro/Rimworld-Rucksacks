@@ -19,8 +19,8 @@ namespace Rucksacks
         {
             this.wearer = wearer;
             this.comp = comp;
-            defaultLabel = "Deploy drone";
-            defaultDesc = "Choose where to deploy a drone from this rucksack.";
+            defaultLabel = "Rucksacks_DeployDrone".Translate();
+            defaultDesc = "Rucksacks_DeployDroneDesc".Translate();
             icon = TexCommand.Install;
             useMouseIcon = true;
         }
@@ -33,7 +33,7 @@ namespace Rucksacks
             }
             if (wearer.Map != Map)
             {
-                return "Cannot deploy drone on another map.";
+                return "Rucksacks_CannotDeployDroneOtherMap".Translate();
             }
             if (!RucksackUtility.CanDeployDroneAt(c, wearer.Map, comp.Props.droneThingDef, out reason))
             {
@@ -41,7 +41,7 @@ namespace Rucksacks
             }
             if (!wearer.CanReach(c, PathEndMode.Touch, Danger.Deadly))
             {
-                return "No path to deployment site.";
+                return "Rucksacks_NoPathDeploymentSite".Translate();
             }
             return AcceptanceReport.WasAccepted;
         }
@@ -70,17 +70,17 @@ namespace Rucksacks
             reason = null;
             if (wearer == null || comp == null || comp.Props.droneThingDef == null)
             {
-                reason = "Missing drone ThingDef.";
+                reason = "Rucksacks_MissingDroneThingDef".Translate();
                 return false;
             }
             if (wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || wearer.InMentalState || !wearer.Spawned)
             {
-                reason = "Selected pawn cannot deploy a drone right now.";
+                reason = "Rucksacks_SelectedPawnCannotDeployDrone".Translate();
                 return false;
             }
             if (RucksackUtility.GetDroneRucksackComp(wearer) != comp)
             {
-                reason = "Selected pawn is no longer wearing this rucksack.";
+                reason = "Rucksacks_SelectedPawnNoLongerWearingRucksack".Translate();
                 return false;
             }
             if (!comp.CanDeploy(out reason))

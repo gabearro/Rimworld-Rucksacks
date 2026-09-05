@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using RimWorld;
 using Verse;
 using Verse.AI;
 
@@ -28,7 +29,14 @@ namespace Rucksacks
             yield return Toils_General.Wait(comp.Props.deployTicks, TargetIndex.A)
                 .FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch)
                 .WithProgressBarToilDelay(TargetIndex.A);
-            yield return Toils_General.Do(() => RucksackUtility.DeployBreachingCharge(pawn, comp, targetStructure, deployCell));
+            yield return Toils_General.Do(() =>
+            {
+                Thing charge = RucksackUtility.DeployBreachingCharge(pawn, comp, targetStructure, deployCell);
+                if (charge != null && pawn.Faction != Faction.OfPlayer)
+                {
+                    charge.TryGetComp<CompBreachingCharge>()?.Arm(pawn);
+                }
+            });
         }
     }
 }

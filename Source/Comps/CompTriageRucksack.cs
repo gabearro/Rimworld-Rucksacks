@@ -40,6 +40,8 @@ namespace Rucksacks
             }
         }
 
+        public bool CanReload => Charges < Props.maxCharges;
+
         public override void PostPostMake()
         {
             base.PostPostMake();
@@ -72,37 +74,37 @@ namespace Rucksacks
 
             Command_Action triageCommand = new Command_Action
             {
-                defaultLabel = "Triage target (" + Charges + "/" + Props.maxCharges + ")",
-                defaultDesc = "Stabilize bleeding on a nearby non-hostile pawn.",
+                defaultLabel = "Rucksacks_TriageTargetCount".Translate(Charges, Props.maxCharges),
+                defaultDesc = "Rucksacks_TriageTargetDesc".Translate(),
                 icon = TexCommand.ForbidOff,
                 action = BeginTargetingTriage
             };
 
             if (Charges <= 0)
             {
-                triageCommand.Disable("No triage charges loaded.");
+                triageCommand.Disable("Rucksacks_NoTriageChargesLoaded".Translate());
             }
             else if (Props.stabilizedHediffDef == null)
             {
-                triageCommand.Disable("Missing triage hediff.");
+                triageCommand.Disable("Rucksacks_MissingTriageHediff".Translate());
             }
             yield return triageCommand;
 
             Command_Action reloadCommand = new Command_Action
             {
-                defaultLabel = "Reload triage kit",
-                defaultDesc = "Consume carried medicine to refill triage charges.",
+                defaultLabel = "Rucksacks_ReloadTriageKit".Translate(),
+                defaultDesc = "Rucksacks_ReloadTriageKitDesc".Translate(),
                 icon = ContentFinder<Texture2D>.Get("Things/Item/Resource/Medicine/MedicineIndustrial", reportFailure: false) ?? TexCommand.Install,
-                action = () => TryReloadFromInventory(showMessages: true)
+                action = () => RucksackUtility.TryStartReloadTriageRucksackJob(wearer, this, forced: true, showMessages: true)
             };
 
-            if (Charges >= Props.maxCharges)
+            if (!CanReload)
             {
-                reloadCommand.Disable("Triage kit is full.");
+                reloadCommand.Disable("Rucksacks_TriageKitFull".Translate());
             }
-            else if (!HasMedicineInInventory(wearer))
+            else if (!RucksackUtility.TryFindTriageReloadMedicine(wearer, this, out _, out _, forced: true))
             {
-                reloadCommand.Disable("No carried medicine.");
+                reloadCommand.Disable("Rucksacks_NoReachableMedicine".Translate());
             }
             yield return reloadCommand;
         }
@@ -145,7 +147,7 @@ namespace Rucksacks
             {
                 if (showMessages)
                 {
-                    Messages.Message(reason ?? "Cannot triage target.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message(reason ?? "Rucksacks_CannotTriageTarget".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
                 return false;
             }
@@ -154,7 +156,7 @@ namespace Rucksacks
             {
                 if (showMessages)
                 {
-                    Messages.Message("No triage charges loaded.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message("Rucksacks_NoTriageChargesLoaded".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
                 return false;
             }
@@ -165,7 +167,7 @@ namespace Rucksacks
 
             if (showMessages || target.Downed)
             {
-                Messages.Message(wearer.LabelShortCap + " stabilized " + target.LabelShortCap + ".", target, MessageTypeDefOf.PositiveEvent, historical: false);
+                Messages.Message("Rucksacks_StabilizedTarget".Translate(wearer.LabelShortCap, target.LabelShortCap), target, MessageTypeDefOf.PositiveEvent, historical: false);
             }
             return tendedCount > 0 || target.health?.hediffSet != null;
         }
@@ -174,7 +176,7 @@ namespace Rucksacks
         {
             EnsureInitialized();
             Pawn wearer = Wearer;
-            if (wearer == null || charges >= Props.maxCharges)
+            if (wearer == null || !CanReload)
             {
                 return false;
             }
@@ -184,8 +186,28 @@ namespace Rucksacks
             {
                 if (showMessages)
                 {
-                    Messages.Message("No carried medicine.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message("Rucksacks_NoCarriedMedicine".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
+                return false;
+            }
+
+            if (!ReloadFromMedicine(medicine))
+            {
+                return false;
+            }
+
+            if (showMessages)
+            {
+                Messages.Message("Rucksacks_ReloadedTriageFromCarriedMedicine".Translate(), wearer, MessageTypeDefOf.PositiveEvent, historical: false);
+            }
+            return true;
+        }
+
+        public bool ReloadFromMedicine(Thing medicine)
+        {
+            EnsureInitialized();
+            if (medicine == null || medicine.Destroyed || medicine.stackCount <= 0 || medicine.def == null || !medicine.def.IsMedicine || !CanReload)
+            {
                 return false;
             }
 
@@ -194,17 +216,14 @@ namespace Rucksacks
             {
                 consumed.Destroy(DestroyMode.Vanish);
             }
-            charges = Mathf.Min(Props.maxCharges, charges + Mathf.Max(1, Props.chargesPerMedicine));
-            if (showMessages)
-            {
-                Messages.Message("Reloaded triage kit from carried medicine.", wearer, MessageTypeDefOf.PositiveEvent, historical: false);
-            }
+
+            AddChargesFromMedicine();
             return true;
         }
 
         public override string CompInspectStringExtra()
         {
-            return "Triage charges: " + Charges + "/" + Props.maxCharges;
+            return "Rucksacks_TriageChargesInspect".Translate(Charges, Props.maxCharges);
         }
 
         private void BeginTargetingTriage()
@@ -249,43 +268,43 @@ namespace Rucksacks
             reason = null;
             if (!IsOperational(wearer))
             {
-                reason = "Wearer cannot triage right now.";
+                reason = "Rucksacks_WearerCannotTriage".Translate();
                 return false;
             }
             if (target == null || target.Destroyed || target.Dead || target.Map != wearer.Map)
             {
-                reason = "Target is not available.";
+                reason = "Rucksacks_TriageTargetNotAvailable".Translate();
                 return false;
             }
             if (target.HostileTo(wearer))
             {
-                reason = "Cannot triage hostile pawns.";
+                reason = "Rucksacks_CannotTriageHostilePawns".Translate();
                 return false;
             }
             if (automatic && !CanAutoTriageTarget(wearer, target))
             {
-                reason = "Automatic triage only treats colony pawns, slaves, and prisoners.";
+                reason = "Rucksacks_AutoTriageAlliedOnly".Translate();
                 return false;
             }
             if (target.Position.DistanceTo(wearer.Position) > Props.scanRadius)
             {
-                reason = "Target is outside triage range.";
+                reason = "Rucksacks_TriageTargetOutsideRange".Translate();
                 return false;
             }
             if (target.Position != wearer.Position &&
                 !GenSight.LineOfSight(wearer.Position, target.Position, wearer.Map, skipFirstCell: true))
             {
-                reason = "No clear line of sight to target.";
+                reason = "Rucksacks_NoLineOfSightToTarget".Translate();
                 return false;
             }
             if (!HasBleedingHediff(target))
             {
-                reason = "Target is not bleeding.";
+                reason = "Rucksacks_TriageTargetNotBleeding".Translate();
                 return false;
             }
             if (Props.stabilizedHediffDef == null)
             {
-                reason = "Missing triage hediff.";
+                reason = "Rucksacks_MissingTriageHediff".Translate();
                 return false;
             }
             return true;
@@ -375,12 +394,7 @@ namespace Rucksacks
             return bleed;
         }
 
-        private static bool HasMedicineInInventory(Pawn pawn)
-        {
-            return FindMedicineInInventory(pawn) != null;
-        }
-
-        private static Thing FindMedicineInInventory(Pawn pawn)
+        public static Thing FindMedicineInInventory(Pawn pawn)
         {
             if (pawn?.inventory?.innerContainer == null)
             {
@@ -403,6 +417,11 @@ namespace Rucksacks
             {
                 charges = Mathf.Max(0, Props.maxCharges);
             }
+        }
+
+        private void AddChargesFromMedicine()
+        {
+            charges = Mathf.Min(Props.maxCharges, charges + Mathf.Max(1, Props.chargesPerMedicine));
         }
     }
 }

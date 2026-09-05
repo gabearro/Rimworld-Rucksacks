@@ -65,8 +65,8 @@ namespace Rucksacks
 
             Command_Action command = new Command_Action
             {
-                defaultLabel = "Launch decoy",
-                defaultDesc = "Launch a target decoy forward from the rucksack.",
+                defaultLabel = "Rucksacks_LaunchDecoy".Translate(),
+                defaultDesc = "Rucksacks_LaunchDecoyDesc".Translate(),
                 icon = ContentFinder<Texture2D>.Get("Things/Rucksacks/DeployedDecoy", reportFailure: false) ?? TexCommand.Install,
                 action = () => RucksackUtility.TryStartLaunchDecoyJob(wearer, this, showMessages: true)
             };
@@ -86,8 +86,8 @@ namespace Rucksacks
             {
                 yield return new Command_Action
                 {
-                    defaultLabel = "Dismiss decoy",
-                    defaultDesc = "Deactivate the currently deployed decoy.",
+                    defaultLabel = "Rucksacks_DismissDecoy".Translate(),
+                    defaultDesc = "Rucksacks_DismissDecoyDesc".Translate(),
                     icon = TexCommand.DesirePower,
                     action = DismissActiveDecoy
                 };
@@ -99,24 +99,24 @@ namespace Rucksacks
             reason = null;
             if (Props.decoyThingDef == null)
             {
-                reason = "Missing decoy ThingDef.";
+                reason = "Rucksacks_MissingDecoyThingDef".Translate();
                 return false;
             }
             if (Wearer?.InMentalState == true)
             {
-                reason = "Pawn is having a mental break.";
+                reason = "Rucksacks_PawnMentalBreak".Translate();
                 return false;
             }
             if (HasActiveDecoy)
             {
-                reason = "A decoy from this rucksack is already deployed.";
+                reason = "Rucksacks_DecoyAlreadyDeployed".Translate();
                 return false;
             }
 
             int ticksGame = Find.TickManager.TicksGame;
             if (ticksGame < nextDeployTick)
             {
-                reason = "Decoy recharging: " + ((nextDeployTick - ticksGame) / 60f).ToString("0.0") + " seconds.";
+                reason = "Rucksacks_DecoyRecharging".Translate(((nextDeployTick - ticksGame) / 60f).ToString("0.0"));
                 return false;
             }
             return true;
@@ -142,12 +142,12 @@ namespace Rucksacks
 
         public override string CompInspectStringExtra()
         {
-            string state = HasActiveDecoy ? "deployed" : "ready";
+            string state = HasActiveDecoy ? "Rucksacks_DecoyStateDeployed".Translate() : "Rucksacks_DecoyStateReady".Translate();
             if (!HasActiveDecoy && Find.TickManager.TicksGame < nextDeployTick)
             {
-                state = "recharging " + ((nextDeployTick - Find.TickManager.TicksGame) / 60f).ToString("0.0") + "s";
+                state = "Rucksacks_DecoyStateRecharging".Translate(((nextDeployTick - Find.TickManager.TicksGame) / 60f).ToString("0.0"));
             }
-            return "Decoy rucksack: " + state;
+            return "Rucksacks_DecoyRucksackInspect".Translate(state);
         }
 
         private void DismissActiveDecoy()

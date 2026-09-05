@@ -49,8 +49,8 @@ namespace Rucksacks
 
             Command_Toggle command = new Command_Toggle
             {
-                defaultLabel = "Relay link",
-                defaultDesc = "Broadcast a short range combat relay link to nearby colonists.",
+                defaultLabel = "Rucksacks_RelayLink".Translate(),
+                defaultDesc = "Rucksacks_RelayLinkDesc".Translate(),
                 icon = ContentFinder<Texture2D>.Get("Things/Rucksacks/RelayRucksack", reportFailure: false) ?? TexCommand.DesirePower,
                 isActive = () => active,
                 toggleAction = () => active = !active
@@ -58,7 +58,7 @@ namespace Rucksacks
 
             if (Props.linkedHediffDef == null)
             {
-                command.Disable("Missing relay hediff.");
+                command.Disable("Rucksacks_MissingRelayHediff".Translate());
             }
 
             yield return command;
@@ -91,8 +91,8 @@ namespace Rucksacks
 
         public override string CompInspectStringExtra()
         {
-            string state = active ? "active" : "off";
-            return "Relay link: " + state + " (" + Props.radius.ToString("0.#") + " cells)";
+            string state = active ? "Rucksacks_RelayStateActive".Translate() : "Rucksacks_RelayStateOff".Translate();
+            return "Rucksacks_RelayLinkInspect".Translate(state, Props.radius.ToString("0.#"));
         }
 
         private void ApplyOrRefreshRelayHediff(Pawn target)

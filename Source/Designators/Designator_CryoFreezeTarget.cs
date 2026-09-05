@@ -33,7 +33,7 @@ namespace Rucksacks
                 Pawn target = info.Pawn;
                 if (!IsValidTarget(target))
                 {
-                    Messages.Message("Invalid cryo-freeze target.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message("Rucksacks_InvalidCryoFreezeTarget".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                     return;
                 }
 
@@ -47,7 +47,7 @@ namespace Rucksacks
                     " target=" + RucksackDebug.PawnSummary(target));
                 if (!accepted)
                 {
-                    Messages.Message(wearer.LabelShortCap + " cannot start cryo-freeze right now.",
+                    Messages.Message("Rucksacks_CannotStartCryoFreeze".Translate(wearer.LabelShortCap),
                         MessageTypeDefOf.RejectInput, historical: false);
                 }
             }, wearer);

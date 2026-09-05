@@ -279,7 +279,7 @@
 	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Cryo</defName>
 		<label>cryo rucksack</label>
-		<description>A single-use cryogenic stasis pack worn on the back. When the wearer is fatally wounded, the pack auto-deploys, freezing them in deep stasis until they can be thawed. Can also be used manually to freeze the wearer or another pawn. Consumed on use. Frozen pawns are immune to attacks but vulnerable to kidnap.</description>
+		<description>A single-use cryogenic stasis pack worn on the back. When the wearer is downed and near death from blood loss, the pack auto-deploys, freezing them in deep stasis until they can be thawed. Can also be used manually to freeze the wearer or another pawn. Consumed on use. Frozen pawns are immune to attacks but vulnerable to kidnap.</description>
 		<techLevel>Spacer</techLevel>
 		<graphicData>
 			<texPath>Things/Rucksacks/CryoStasisRucksack</texPath>
@@ -729,6 +729,102 @@
 	</ThingDef>
 
 	<ThingDef ParentName="ApparelMakeableBase">
+		<defName>Rucksack_Mending</defName>
+		<label>nanomender rucksack</label>
+		<description>A utility rucksack carrying a reservoir of cloth, steel, and clothing-mending nanobots. When worn, it spends loaded fabric or steel to sew, weld, and rebuild damaged worn apparel.</description>
+		<techLevel>Industrial</techLevel>
+		<graphicData>
+			<texPath>Things/Rucksacks/MendingRucksack</texPath>
+			<graphicClass>Graphic_Single</graphicClass>
+		</graphicData>
+		<statBases>
+			<MaxHitPoints>150</MaxHitPoints>
+			<WorkToMake>8500</WorkToMake>
+			<Mass>6.5</Mass>
+			<Flammability>0.65</Flammability>
+			<EquipDelay>3</EquipDelay>
+			<StuffEffectMultiplierArmor>0.1</StuffEffectMultiplierArmor>
+		</statBases>
+		<costList>
+			<Cloth>80</Cloth>
+			<Steel>55</Steel>
+			<ComponentIndustrial>4</ComponentIndustrial>
+			<Gold>5</Gold>
+		</costList>
+		<thingCategories>
+			<li>ApparelUtility</li>
+		</thingCategories>
+		<apparel>
+			<bodyPartGroups>
+				<li>Torso</li>
+			</bodyPartGroups>
+			<layers>
+				<li>Rucksack</li>
+			</layers>
+			<wornGraphicPath>Things/Pawn/Humanlike/Apparel/Rucksacks/MendingRucksack/MendingRucksack</wornGraphicPath>
+			<wornGraphicData>
+				<renderUtilityAsPack>true</renderUtilityAsPack>
+				<north><offset>(0,-0.1)</offset></north>
+				<south><offset>(0,-0.08)</offset></south>
+				<east>
+					<offset>(-0.3,-0.05)</offset>
+					<thin><offset>(0.05,0)</offset></thin>
+					<hulk><offset>(-0.1,0)</offset></hulk>
+					<fat><offset>(-0.15,0)</offset></fat>
+				</east>
+				<west>
+					<offset>(0.3,-0.05)</offset>
+					<thin><offset>(-0.05,0)</offset></thin>
+					<hulk><offset>(0.1,0)</offset></hulk>
+					<fat><offset>(0.15,0)</offset></fat>
+				</west>
+				<male><scale>(0.72,0.72)</scale></male>
+				<female><scale>(0.72,0.72)</scale></female>
+				<thin><scale>(0.68,0.68)</scale></thin>
+				<hulk><scale>(0.86,0.86)</scale></hulk>
+				<fat><scale>(0.86,0.86)</scale></fat>
+			</wornGraphicData>
+			<tags>
+				<li>IndustrialBasic</li>
+			</tags>
+		</apparel>
+		<recipeMaker>
+			<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+			<researchPrerequisite>MicroelectronicsBasics</researchPrerequisite>
+			<workAmount>8500</workAmount>
+			<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+			<workSkill>Crafting</workSkill>
+			<effectWorking>Smith</effectWorking>
+			<soundWorking>Recipe_Machining</soundWorking>
+			<recipeUsers Inherit="False">
+				<li>TableMachining</li>
+			</recipeUsers>
+			<useIngredientsForColor>false</useIngredientsForColor>
+			<defaultIngredientFilter Inherit="False">
+				<categories>
+					<li>Root</li>
+				</categories>
+			</defaultIngredientFilter>
+			<skillRequirements>
+				<Crafting>6</Crafting>
+			</skillRequirements>
+			<displayPriority>337</displayPriority>
+		</recipeMaker>
+		<comps>
+			<li Class="Rucksacks.CompProperties_MendingRucksack">
+				<maxSteelCharges>40</maxSteelCharges>
+				<maxFabricCharges>40</maxFabricCharges>
+				<autoReloadThreshold>8</autoReloadThreshold>
+				<repairIntervalTicks>300</repairIntervalTicks>
+				<reloadTicks>120</reloadTicks>
+				<maxRepairPerCycle>12</maxRepairPerCycle>
+				<hitPointsPerSteel>8</hitPointsPerSteel>
+				<hitPointsPerFabric>10</hitPointsPerFabric>
+			</li>
+		</comps>
+	</ThingDef>
+
+	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Relay</defName>
 		<label>relay rucksack</label>
 		<description>A radio relay rucksack that broadcasts targeting data to nearby colonists, improving coordinated ranged fire while active.</description>
@@ -1061,7 +1157,9 @@
 		</statBases>
 		<comps>
 			<li Class="Rucksacks.CompProperties_BreachingCharge">
+				<packedThingDef>Rucksack_Breaching</packedThingDef>
 				<armTicks>60</armTicks>
+				<packTicks>180</packTicks>
 				<countdownTicks>300</countdownTicks>
 				<evacuationRadius>5</evacuationRadius>
 			</li>
@@ -1133,6 +1231,34 @@
 		<canBeDoneByMechs>false</canBeDoneByMechs>
 	</WorkGiverDef>
 
+	<WorkGiverDef>
+		<defName>Rucksack_ReloadTriageRucksackWorkGiver</defName>
+		<label>reload triage rucksacks</label>
+		<giverClass>Rucksacks.WorkGiver_ReloadTriageRucksack</giverClass>
+		<workType>Hauling</workType>
+		<verb>reload</verb>
+		<gerund>reloading</gerund>
+		<priorityInType>111</priorityInType>
+		<requiredCapacities>
+			<li>Manipulation</li>
+		</requiredCapacities>
+		<canBeDoneByMechs>false</canBeDoneByMechs>
+	</WorkGiverDef>
+
+	<WorkGiverDef>
+		<defName>Rucksack_ReloadMendingRucksackWorkGiver</defName>
+		<label>reload nanomender rucksacks</label>
+		<giverClass>Rucksacks.WorkGiver_ReloadMendingRucksack</giverClass>
+		<workType>Hauling</workType>
+		<verb>reload</verb>
+		<gerund>reloading</gerund>
+		<priorityInType>112</priorityInType>
+		<requiredCapacities>
+			<li>Manipulation</li>
+		</requiredCapacities>
+		<canBeDoneByMechs>false</canBeDoneByMechs>
+	</WorkGiverDef>
+
 	<JobDef>
 		<defName>Rucksack_StrapPawn</defName>
 		<driverClass>Rucksacks.JobDriver_StrapPawn</driverClass>
@@ -1180,6 +1306,13 @@
 	</JobDef>
 
 	<JobDef>
+		<defName>Rucksack_PackBreachingCharge</defName>
+		<driverClass>Rucksacks.JobDriver_PackBreachingCharge</driverClass>
+		<reportString>packing breaching charge.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
 		<defName>Rucksack_DeployDrone</defName>
 		<driverClass>Rucksacks.JobDriver_DeployDroneRucksack</driverClass>
 		<reportString>deploying drone.</reportString>
@@ -1204,6 +1337,20 @@
 		<defName>Rucksack_ReloadDroneRucksack</defName>
 		<driverClass>Rucksacks.JobDriver_ReloadDroneRucksack</driverClass>
 		<reportString>reloading drone rucksack.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_ReloadTriageRucksack</defName>
+		<driverClass>Rucksacks.JobDriver_ReloadTriageRucksack</driverClass>
+		<reportString>reloading triage rucksack.</reportString>
+		<casualInterruptible>false</casualInterruptible>
+	</JobDef>
+
+	<JobDef>
+		<defName>Rucksack_ReloadMendingRucksack</defName>
+		<driverClass>Rucksacks.JobDriver_ReloadMendingRucksack</driverClass>
+		<reportString>reloading nanomender rucksack.</reportString>
 		<casualInterruptible>false</casualInterruptible>
 	</JobDef>
 

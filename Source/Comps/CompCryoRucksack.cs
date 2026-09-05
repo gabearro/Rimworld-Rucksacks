@@ -56,14 +56,14 @@ namespace Rucksacks
 
             Command_Action selfFreezeCommand = new Command_Action
             {
-                defaultLabel = "Cryo-freeze self",
-                defaultDesc = "Activate the cryo rucksack on yourself immediately. Consumes the rucksack.",
+                defaultLabel = "Rucksacks_CryoFreezeSelf".Translate(),
+                defaultDesc = "Rucksacks_CryoFreezeSelfDesc".Translate(),
                 icon = TexCommand.HoldOpen,
                 action = () =>
                 {
                     if (!TryFreezePawn(wearer, FreezeReason.ManualSelf))
                     {
-                        Messages.Message("Cannot cryo-freeze self right now.",
+                        Messages.Message("Rucksacks_CannotCryoFreezeSelf".Translate(),
                             MessageTypeDefOf.RejectInput, historical: false);
                     }
                 }
@@ -72,8 +72,8 @@ namespace Rucksacks
 
             Command_Action targetFreezeCommand = new Command_Action
             {
-                defaultLabel = "Cryo-freeze target…",
-                defaultDesc = "Walk to a humanlike pawn and place them in cryo-stasis. Consumes the rucksack.",
+                defaultLabel = "Rucksacks_CryoFreezeTarget".Translate(),
+                defaultDesc = "Rucksacks_CryoFreezeTargetDesc".Translate(),
                 icon = TexCommand.Attack,
                 action = () => new Designator_CryoFreezeTarget(wearer, this).BeginTargeting()
             };
@@ -194,7 +194,7 @@ namespace Rucksacks
             {
                 if (reason != FreezeReason.AutoSelf)
                 {
-                    Messages.Message(target.LabelShortCap + " is already in cryo-stasis.",
+                    Messages.Message("Rucksacks_AlreadyInCryoStasis".Translate(target.LabelShortCap),
                         target, MessageTypeDefOf.RejectInput, historical: false);
                 }
                 RucksackDebug.Trace("CryoTryFreezePawn already frozen reason=" + reason +
@@ -247,7 +247,7 @@ namespace Rucksacks
                 }
             }
 
-            Messages.Message(target.LabelShortCap + " has been placed in cryo-stasis.",
+            Messages.Message("Rucksacks_PlacedInCryoStasis".Translate(target.LabelShortCap),
                 target, MessageTypeDefOf.NeutralEvent);
             return true;
         }

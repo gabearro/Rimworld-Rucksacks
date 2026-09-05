@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<Rucksack_ReloadDroneRucksackWorkGiver.label>reload drone rucksacks</Rucksack_ReloadDroneRucksackWorkGiver.label>
+	<Rucksack_ReloadDroneRucksackWorkGiver.verb>reload</Rucksack_ReloadDroneRucksackWorkGiver.verb>
+	<Rucksack_ReloadDroneRucksackWorkGiver.gerund>reloading</Rucksack_ReloadDroneRucksackWorkGiver.gerund>
+	<Rucksack_ReloadTriageRucksackWorkGiver.label>reload triage rucksacks</Rucksack_ReloadTriageRucksackWorkGiver.label>
+	<Rucksack_ReloadTriageRucksackWorkGiver.verb>reload</Rucksack_ReloadTriageRucksackWorkGiver.verb>
+	<Rucksack_ReloadTriageRucksackWorkGiver.gerund>reloading</Rucksack_ReloadTriageRucksackWorkGiver.gerund>
+	<Rucksack_ReloadMendingRucksackWorkGiver.label>reload nanomender rucksacks</Rucksack_ReloadMendingRucksackWorkGiver.label>
+	<Rucksack_ReloadMendingRucksackWorkGiver.verb>reload</Rucksack_ReloadMendingRucksackWorkGiver.verb>
+	<Rucksack_ReloadMendingRucksackWorkGiver.gerund>reloading</Rucksack_ReloadMendingRucksackWorkGiver.gerund>
+</LanguageData>

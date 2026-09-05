@@ -82,7 +82,7 @@ namespace Rucksacks
 
         public override string GetInspectString()
         {
-            return "Decoy deploying.";
+            return "Rucksacks_DecoyDeploying".Translate();
         }
 
         private void ThrowRocketTrail()
@@ -116,7 +116,7 @@ namespace Rucksacks
                 !TryFindFallbackLandingCell(launcher.Map, comp.Props.decoyThingDef, out landingCell))
             {
                 comp.NotifyDecoyGone(this);
-                Messages.Message("Decoy could not deploy at the landing site.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_DecoyCouldNotDeployLanding".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 Destroy(DestroyMode.Vanish);
                 return;
             }

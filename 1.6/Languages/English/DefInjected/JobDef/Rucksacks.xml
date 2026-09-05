@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<Rucksack_StrapPawn.reportString>using rucksack straps.</Rucksack_StrapPawn.reportString>
+	<Rucksack_PassengerCarried.reportString>strapped to rucksack.</Rucksack_PassengerCarried.reportString>
+	<Rucksack_DeployShield.reportString>deploying portable shield.</Rucksack_DeployShield.reportString>
+	<Rucksack_PackPortableShield.reportString>packing portable shield.</Rucksack_PackPortableShield.reportString>
+	<Rucksack_DeployBreachingCharge.reportString>deploying breaching charge.</Rucksack_DeployBreachingCharge.reportString>
+	<Rucksack_ArmBreachingCharge.reportString>arming breaching charge.</Rucksack_ArmBreachingCharge.reportString>
+	<Rucksack_PackBreachingCharge.reportString>packing breaching charge.</Rucksack_PackBreachingCharge.reportString>
+	<Rucksack_DeployDrone.reportString>deploying drone.</Rucksack_DeployDrone.reportString>
+	<Rucksack_DeployDecoy.reportString>deploying decoy.</Rucksack_DeployDecoy.reportString>
+	<Rucksack_PackKamikazeDrone.reportString>packing drone.</Rucksack_PackKamikazeDrone.reportString>
+	<Rucksack_ReloadDroneRucksack.reportString>reloading drone rucksack.</Rucksack_ReloadDroneRucksack.reportString>
+	<Rucksack_ReloadTriageRucksack.reportString>reloading triage rucksack.</Rucksack_ReloadTriageRucksack.reportString>
+	<Rucksack_ReloadMendingRucksack.reportString>reloading nanomender rucksack.</Rucksack_ReloadMendingRucksack.reportString>
+	<Rucksack_CryoFreezeTarget.reportString>cryo-freezing TargetA.</Rucksack_CryoFreezeTarget.reportString>
+</LanguageData>

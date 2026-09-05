@@ -6,7 +6,7 @@ using Verse.AI;
 
 namespace Rucksacks
 {
-    public class Thing_KamikazeDrone : Building, IAttackTarget
+    public class Thing_KamikazeDrone : Building, IAttackTarget, IAttackTargetSearcher
     {
         private const float InvalidHeading = -1f;
         private const int RepathIntervalTicks = 90;
@@ -32,6 +32,18 @@ namespace Rucksacks
         public override Vector3 DrawPos => exactPosition == Vector3.zero ? base.DrawPos : exactPosition;
 
         Thing IAttackTarget.Thing => this;
+
+        // RimWorld only considers an IAttackTarget an active threat when the
+        // target is also an IAttackTargetSearcher. Kamikaze drones do not use a
+        // Verb to attack, but implementing the searcher contract allows hostile
+        // pawns and turrets to acquire them normally.
+        Thing IAttackTargetSearcher.Thing => this;
+
+        Verb IAttackTargetSearcher.CurrentEffectiveVerb => null;
+
+        LocalTargetInfo IAttackTargetSearcher.LastAttackedTarget => TargetCurrentlyAimingAt;
+
+        int IAttackTargetSearcher.LastAttackTargetTick => -1;
 
         public LocalTargetInfo TargetCurrentlyAimingAt
         {
@@ -145,14 +157,14 @@ namespace Rucksacks
 
             Command_Action attackCommand = new Command_Action
             {
-                defaultLabel = "Attack target",
-                defaultDesc = "Order the drone to race into a target and detonate.",
+                defaultLabel = "Rucksacks_AttackTarget".Translate(),
+                defaultDesc = "Rucksacks_AttackTargetDesc".Translate(),
                 icon = TexCommand.Attack,
                 action = BeginTargetingAttack
             };
             if (IsLaunched)
             {
-                attackCommand.Disable("Drone is already attacking.");
+                attackCommand.Disable("Rucksacks_DroneAlreadyAttacking".Translate());
             }
             yield return attackCommand;
         }
@@ -171,11 +183,11 @@ namespace Rucksacks
 
             if (!CanPackInto(selPawn, out string reason))
             {
-                yield return new FloatMenuOption("Cannot pack drone: " + reason, null);
+                yield return new FloatMenuOption("Rucksacks_CannotPackDrone".Translate(reason), null);
                 yield break;
             }
 
-            yield return new FloatMenuOption("Pack drone into rucksack", () =>
+            yield return new FloatMenuOption("Rucksacks_PackDroneIntoRucksack".Translate(), () =>
             {
                 Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_PackKamikazeDrone, this);
                 job.playerForced = true;
@@ -188,43 +200,43 @@ namespace Rucksacks
             reason = null;
             if (pawn == null || pawn.Dead || pawn.Downed)
             {
-                reason = "selected pawn cannot pack the drone.";
+                reason = "Rucksacks_SelectedPawnCannotPackDrone".Translate();
                 return false;
             }
             if (IsLaunched)
             {
-                reason = "drone is already attacking.";
+                reason = "Rucksacks_DroneAlreadyAttacking".Translate();
                 return false;
             }
             if (detonating)
             {
-                reason = "drone is detonating.";
+                reason = "Rucksacks_DroneDetonating".Translate();
                 return false;
             }
             if (!Spawned || pawn.Map != Map)
             {
-                reason = "drone is not available.";
+                reason = "Rucksacks_DroneNotAvailable".Translate();
                 return false;
             }
             CompDroneRucksack comp = RucksackUtility.GetDroneRucksackComp(pawn);
             if (comp == null)
             {
-                reason = "no worn drone rucksack.";
+                reason = "Rucksacks_NoWornDroneRucksack".Translate();
                 return false;
             }
             if (comp.HasActiveDrone && comp.ActiveDrone != this)
             {
-                reason = "another drone from this rucksack is deployed.";
+                reason = "Rucksacks_AnotherDroneFromRucksackDeployed".Translate();
                 return false;
             }
             if (!comp.CanAcceptPackedDrone)
             {
-                reason = "rucksack magazine is full.";
+                reason = "Rucksacks_RucksackMagazineFull".Translate();
                 return false;
             }
             if (!pawn.CanReach(this, PathEndMode.Touch, Danger.Deadly))
             {
-                reason = "no path.";
+                reason = "Rucksacks_NoPath".Translate();
                 return false;
             }
             return true;
@@ -234,14 +246,14 @@ namespace Rucksacks
         {
             if (!CanPackInto(pawn, out string reason))
             {
-                Messages.Message(reason ?? "Cannot pack drone.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message(reason ?? "Rucksacks_CannotPackDroneGeneric".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return false;
             }
 
             CompDroneRucksack comp = RucksackUtility.GetDroneRucksackComp(pawn);
             if (!comp.TryAddDrone())
             {
-                Messages.Message("Cannot pack drone: rucksack magazine is full.", MessageTypeDefOf.RejectInput, historical: false);
+                Messages.Message("Rucksacks_CannotPackDroneMagazineFull".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 return false;
             }
 
@@ -249,7 +261,7 @@ namespace Rucksacks
             comp.NotifyDroneGone(this);
             packingAway = true;
             Destroy(DestroyMode.Vanish);
-            Messages.Message(pawn.LabelShortCap + " packed the drone into the rucksack.", pawn, MessageTypeDefOf.PositiveEvent);
+            Messages.Message("Rucksacks_DronePackedIntoRucksack".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent);
             return true;
         }
 
@@ -332,7 +344,9 @@ namespace Rucksacks
             {
                 text += "\n";
             }
-            return text + (IsLaunched ? "Attacking: " + targetThing.LabelShortCap : "Idle. Can be ordered to attack or packed into a drone rucksack.");
+            return text + (IsLaunched
+                ? "Rucksacks_DroneInspectAttacking".Translate(targetThing.LabelShortCap)
+                : "Rucksacks_DroneInspectIdle".Translate());
         }
 
         private void BeginTargetingAttack()
@@ -358,21 +372,33 @@ namespace Rucksacks
 
         private void OrderAttackTarget(LocalTargetInfo target)
         {
-            if (!CanAttackTarget(target.Thing))
+            TryOrderAttackTarget(target.Thing, showMessages: true);
+        }
+
+        public bool TryOrderAttackTarget(Thing target, bool showMessages)
+        {
+            if (!CanAttackTarget(target))
             {
-                Messages.Message("Drone cannot attack that target.", MessageTypeDefOf.RejectInput, historical: false);
-                return;
+                if (showMessages)
+                {
+                    Messages.Message("Rucksacks_DroneCannotAttackTarget".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                }
+                return false;
             }
 
-            targetThing = target.Thing;
+            targetThing = target;
             ReleasePath();
-            if (!TryEnsurePathToTarget(showFailureMessage: true))
+            if (!TryEnsurePathToTarget(showFailureMessage: showMessages))
             {
                 targetThing = null;
                 ReleasePath();
-                return;
+                return false;
             }
-            Messages.Message("Drone attacking " + targetThing.LabelShortCap + ".", new LookTargets(this, targetThing), MessageTypeDefOf.NeutralEvent);
+            if (showMessages)
+            {
+                Messages.Message("Rucksacks_DroneAttacking".Translate(targetThing.LabelShortCap), new LookTargets(this, targetThing), MessageTypeDefOf.NeutralEvent);
+            }
+            return true;
         }
 
         private bool CanAttackTarget(Thing target)
@@ -400,6 +426,11 @@ namespace Rucksacks
                     return;
                 }
 
+                if (TryStepAroundBlockedPath())
+                {
+                    return;
+                }
+
                 targetThing = null;
                 ReleasePath();
                 return;
@@ -415,7 +446,7 @@ namespace Rucksacks
                     }
                     else
                     {
-                        ReleasePath();
+                        TryStepAroundBlockedPath();
                     }
                     return;
                 }
@@ -492,7 +523,7 @@ namespace Rucksacks
             {
                 if (showFailureMessage)
                 {
-                    Messages.Message("Drone cannot reach that target.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message("Rucksacks_DroneCannotReachTarget".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
                 return false;
             }
@@ -503,7 +534,7 @@ namespace Rucksacks
                 path?.ReleaseToPool();
                 if (showFailureMessage)
                 {
-                    Messages.Message("Drone cannot find a path to that target.", MessageTypeDefOf.RejectInput, historical: false);
+                    Messages.Message("Rucksacks_DroneCannotFindPathTarget".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 }
                 return false;
             }
@@ -535,6 +566,51 @@ namespace Rucksacks
             }
 
             return false;
+        }
+
+        private bool TryStepAroundBlockedPath()
+        {
+            if (targetThing.DestroyedOrNull() || targetThing.Map != Map || Map == null)
+            {
+                return false;
+            }
+
+            IntVec3 bestCell = IntVec3.Invalid;
+            float bestDistance = float.MaxValue;
+            for (int dx = -1; dx <= 1; dx++)
+            {
+                for (int dz = -1; dz <= 1; dz++)
+                {
+                    if (dx == 0 && dz == 0)
+                    {
+                        continue;
+                    }
+
+                    IntVec3 cell = new IntVec3(Position.x + dx, Position.y, Position.z + dz);
+                    if (!CanMoveThroughPathCell(cell))
+                    {
+                        continue;
+                    }
+
+                    float distance = DistanceToTargetRect(cell.ToVector3Shifted());
+                    if (distance < bestDistance)
+                    {
+                        bestDistance = distance;
+                        bestCell = cell;
+                    }
+                }
+            }
+
+            if (!bestCell.IsValid)
+            {
+                ReleasePath();
+                return false;
+            }
+
+            ReleasePath();
+            MoveToCell(bestCell);
+            nextRepathTick = Find.TickManager.TicksGame;
+            return true;
         }
 
         private bool CanMoveThroughPathCell(IntVec3 cell)
@@ -596,12 +672,16 @@ namespace Rucksacks
 
         private float DistanceToTargetRect()
         {
+            return DistanceToTargetRect(DrawPos);
+        }
+
+        private float DistanceToTargetRect(Vector3 pos)
+        {
             CellRect rect = targetThing.OccupiedRect();
             float minX = rect.minX;
             float maxX = rect.maxX + 1f;
             float minZ = rect.minZ;
             float maxZ = rect.maxZ + 1f;
-            Vector3 pos = DrawPos;
             float closestX = Mathf.Clamp(pos.x, minX, maxX);
             float closestZ = Mathf.Clamp(pos.z, minZ, maxZ);
             float dx = pos.x - closestX;
@@ -611,10 +691,6 @@ namespace Rucksacks
 
         private TraverseParms DroneTraverseParms()
         {
-            if (launcher != null && !launcher.Destroyed)
-            {
-                return TraverseParms.For(launcher, Danger.Deadly, TraverseMode.ByPawn);
-            }
             return TraverseParms.For(TraverseMode.PassDoors, Danger.Deadly);
         }
 
