@@ -142,6 +142,7 @@ internal static partial class RegressionTests
             bool expected = passability != Traversability.Impassable;
             Check(fixture.CanMoveToPathCell(coverCell) == expected, $"{passability}: drone steps must agree with native building passability.");
             PawnPath route = new();
+            route.Nodes.Enqueue(drone.Position);
             route.Nodes.Enqueue(coverCell);
             fixture.currentPath = route;
             Check(fixture.TryConsumeNextPathCell() == expected && (expected ? (IntVec3)fixture.nextPathCell == coverCell : route.Releases == 1),

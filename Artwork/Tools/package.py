@@ -33,7 +33,7 @@ sources.update(Path("Tools", s) for s in (
 ))
 sources.update(f for f in Path("Preview").glob("*")
                if f.suffix in (".png", ".svg", ".tsv", ".html") and not f.name.startswith("."))
-sources.add(Path("README.md"))
+sources.update({Path("README.md"), Path("Cover.svg")})
 sources.update(Path("Tools/Capture", n) for n in ("About/About.xml", "Capture.cs", "Capture.csproj", "README.md"))
 bundle = {path: path for path in sources | textures}
 # Preserve those composed views so labels can be edited without running the game.

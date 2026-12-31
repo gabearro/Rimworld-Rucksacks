@@ -105,37 +105,17 @@ function paired(){
   })
  });
 }
-// The wordmark is original path lettering so the mod preview is font-independent.
-const letters={
- R:'M0 0H53L68 15V52L55 64L71 100H45L31 67H23V100H0ZM23 20V47H45V20Z',
- U:'M0 0H23V75L28 80H40L45 75V0H68V84L52 100H16L0 84Z',
- C:'M16 0H53L68 15V37H45V23L41 19H27L23 24V76L27 81H41L45 77V63H68V85L53 100H16L0 84V16Z',
- K:'M0 0H23V40H29L45 0H70L47 48L72 100H46L29 59H23V100H0Z',
- S:'M15 0H52L67 15V33H45V23L41 19H26L22 23V34L26 38L55 44L68 57V85L53 100H15L0 85V66H22V76L27 81H41L46 76V65L42 61L13 55L0 42V15Z',
- A:'M20 0H50L70 100H47L44 82H25L22 100H0ZM29 62H41L35 25Z'
-};
-function brand(cx,y,sc){
- let tx='translate('+(cx-355*sc)+' '+y+') scale('+sc+')';
- add('<g id="Wordmark" transform="'+tx+'"><title>Rucksacks</title>');
- for(let [i,c] of [...'RUCKSACKS'].entries())add('<path transform="translate('+(i*80)+' 0)" fill-rule="evenodd" d="'+letters[c]+'" fill="#fff1cd"/>');
- add('</g>');
-}
+// Keep the game renders and the path lettering in a single, self-contained master.
 function cover(){
- page('Mod-preview',1280,716,()=>{
-  rect(0,0,1280,716,'#203539');
-  add('<path d="M0 200L145 232L217 209L363 249L492 222L701 248L894 193L1006 229L1100 189L1280 228V716H0Z" fill="#43594f"/>');
-  add('<path d="M0 280L183 246L414 321L538 295L719 324L900 265L1046 289L1280 245V716H0Z" fill="#708269"/>');
-  add('<path d="M0 383L112 331L222 314L400 363L581 338L719 385L902 335L1073 318L1280 382V716H0Z" fill="#9c9f79"/>');
-  add('<path d="M0 500L274 488L595 511L980 495L1280 507V716H0Z" fill="#b5ac87"/>');
-  add('<path d="M0 607L267 596L501 612L655 607L1069 595L1280 631V716H0Z" fill="#958e6b"/>');
-  brand(640,57,1.31);
-  for(const x of [70,1210])add('<path transform="translate('+x+' 122) scale('+(x>640?-1:1)+' 1)" d="M0 -34L34 0L0 34M34 -34L68 0L34 34" fill="none" stroke="#dfb66a" stroke-width="15" stroke-linecap="square" stroke-linejoin="miter"/>');
-  const row=[['Breaching',181,439,321],['Relay',1099,413,340],['MedicalCarry',390,451,374],['Drone',891,453,368],['CryoStasis',640,449,438]];
-  for(let [k,x,y,w]of row)add('<ellipse cx="'+x+'" cy="'+(y+.407*w)+'" rx="'+(.4*w)+'" ry="'+(.057*w)+'" fill="#273228" opacity=".42"/>');
-  for(let [k,x,y,w]of row)stamp(k,'item',x,y,w);
- },2);
- fs.mkdirSync(path.join(out,'../About'), {recursive:true});
- fs.copyFileSync(path.join(out,'Mod-preview.png'),path.join(out,'../About/Preview.png'));
+ const master=path.join(out,'../Cover.svg');
+ const png=path.join(out,'../About/Preview.png');
+ fs.mkdirSync(path.dirname(png),{recursive:true});
+ fs.copyFileSync(master,path.join(out,'Mod-preview.svg'));
+ const art=new Resvg(fs.readFileSync(master),{font:{loadSystemFonts:false}}).render();
+ require('node:child_process').execFileSync(process.env.MAGICK_BIN || 'magick',[
+  'png:-','-filter','Lanczos','-resize','1600x900','-strip','-define','png:compression-level=9',
+  '-define','png:exclude-chunk=all','PNG24:'+png
+ ],{input:art.asPng()});
 }
 if(require.main===module){
  if(captures)spread(true);

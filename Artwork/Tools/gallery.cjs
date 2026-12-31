@@ -15,9 +15,12 @@ const art = require(path.join(tools, 'symbols.json'));
 const {sprite} = require(path.join(tools, 'fitting.cjs'))(art);
 const cover = fs.readFileSync(path.join(artRoot, 'Preview/Mod-preview.svg'), 'utf8');
 const title = cover.match(/<g id="Wordmark"[^>]*>([\s\S]*?)<\/g>/)[1];
-const ridge = cover.split('\n').filter(line=>line.startsWith('<path d="M0 ') && line.includes('V716H0Z')).join('\n');
-assert.equal((ridge.match(/<path /g)||[]).length,5,'Cover landscape changed');
-assert.equal((cover.match(/fill="#24758c"/g)||[]).length,1,'Check the cover cross');
+// The original ridge belongs to the six guide illustrations.
+const ridge = `<path d="M0 200L145 232L217 209L363 249L492 222L701 248L894 193L1006 229L1100 189L1280 228V716H0Z" fill="#43594f"/>
+<path d="M0 280L183 246L414 321L538 295L719 324L900 265L1046 289L1280 245V716H0Z" fill="#708269"/>
+<path d="M0 383L112 331L222 314L400 363L581 338L719 385L902 335L1073 318L1280 382V716H0Z" fill="#9c9f79"/>
+<path d="M0 500L274 488L595 511L980 495L1280 507V716H0Z" fill="#b5ac87"/>
+<path d="M0 607L267 596L501 612L655 607L1069 595L1280 631V716H0Z" fill="#958e6b"/>`;
 const C = {ink:'#203539', sep:'#d6cdb6', paper:'#f6f1e4',gold:'#e9bf70', light:'#fff1cd'};
 const name = {MedicalCarry:'Medical carry',Triage:'Triage',CryoStasis:'Cryo',PortableShield:'Portable shield',Breaching:'Breaching',Drone:'Drone',Decoy:'Decoy',AutoTurret:'Auto-turret',Mending:'Nanomender',Relay:'Relay'};
 // Keep the index in the same left-to-right order as the four illustrated pages.

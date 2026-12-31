@@ -13,6 +13,7 @@ internal static partial class RegressionTests
         TestThawExcludesVitalParts();
         TestUnreachableDroneRecovery();
         TestRangedDroneFragments();
+        TestChargeFaction();
         TestShieldSelectionOwnership();
         TestRepackingForcedWear();
     }
@@ -80,6 +81,7 @@ internal static partial class RegressionTests
         Pawn target = new() { Map = drone.Map, Position = new IntVec3(5, 0, 10) };
         fixture.targetThing = target;
         PawnPath oldPath = new();
+        oldPath.Nodes.Enqueue(drone.Position);
         oldPath.Nodes.Enqueue(new IntVec3(5, 0, 6));
         fixture.currentPath = oldPath;
         fixture.nextPathCell = new IntVec3(5, 0, 6);
@@ -132,6 +134,7 @@ internal static partial class RegressionTests
         blockedDrone.Position = new IntVec3(5, 0, 5);
         blocked.targetThing = new Pawn { Map = blockedDrone.Map, Position = new IntVec3(5, 0, 10) };
         PawnPath blockedNodes = new();
+        blockedNodes.Nodes.Enqueue(blockedDrone.Position);
         blockedNodes.Nodes.Enqueue(new IntVec3(5, 0, 6));
         blocked.currentPath = blockedNodes;
         blocked.pathTargetCell = ((Thing)blocked.targetThing).Position;
@@ -177,6 +180,34 @@ internal static partial class RegressionTests
         Check(wearer.DamageEvents.Count == 0, "Changing fragment damage classification must not allow fragments through solid cover.");
         RucksackUtility.ShieldComp = null;
         RucksackUtility.MedicalComp = null;
+    }
+
+    private static void TestChargeFaction()
+    {
+        object fixture = Fixture("ChargeFactionFixture", """
+            private static bool CanDeployBreachingChargeAt(Thing target, IntVec3 cell, Map map, ThingDef def, out string reason)
+            { reason = null; return true; }
+            """ + Methods(UtilityFile, "DeployBreachingCharge", "CanUseWornRucksack"));
+        var deploy = fixture.GetType().GetMethod("DeployBreachingCharge")
+            .CreateDelegate<Func<Pawn, CompBreachingRucksack, Thing, IntVec3, Thing>>();
+        foreach (bool canOwn in new[] { false, true })
+        {
+            Pawn wearer = new() { Faction = Faction.OfPlayer };
+            Apparel pack = new();
+            wearer.apparel.Wear(pack);
+            Thing wall = new() { Map = wearer.Map };
+            ThingWithComps charge = new();
+            CompBreachingCharge deployed = new() { parent = charge };
+            charge.Components[typeof(CompBreachingCharge)] = deployed;
+            CompBreachingRucksack comp = new() { parent = pack };
+            comp.DeployedThingDef = new ThingDef { CanHaveFaction = canOwn, Factory = () => charge };
+            Thing result = deploy(wearer, comp, wall, wall.Position);
+            Check(result == charge && charge.Spawned && deployed.TargetStructure == wall,
+                "The breaching charge must be placed on its target regardless of faction support.");
+            Check(charge.Faction == (canOwn ? wearer.Faction : null),
+                "Only charge definitions that support factions can receive the wearer's faction.");
+            GenSpawn.SpawnedThings.Remove(charge);
+        }
     }
 
     private static void TestShieldSelectionOwnership()

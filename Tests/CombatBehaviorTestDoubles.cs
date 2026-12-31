@@ -57,7 +57,13 @@ namespace Verse.AI
         public bool Finished => Nodes.Count == 0;
         public int NodesLeftCount => Nodes.Count;
         public int Releases;
-        public IntVec3 ConsumeNextNode() => Nodes.Dequeue();
+        public IntVec3 ConsumeNextNode()
+        {
+            // Like PawnPath.Peek(1), advance from the current cell to the next.
+            if (Nodes.Count < 2) throw new ArgumentOutOfRangeException(nameof(Nodes));
+            Nodes.Dequeue();
+            return Nodes.Peek();
+        }
         public void ReleaseToPool() { Releases++; }
     }
     public class Reachability

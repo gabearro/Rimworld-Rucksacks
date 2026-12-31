@@ -80,8 +80,17 @@ try {
     const src=path.join(root,name), output=path.join(work,i+'.png');
     const original=fs.readFileSync(src), pixels=PNG.sync.read(original);
     const isCover=name===cover, cached=cache.get(name);
-    assert.equal(pixels.width,isCover ? 2560 : 256);
-    assert.equal(pixels.height,isCover ? 1432 : 256);
+    assert.equal(pixels.width,isCover ? 1600 : 256);
+    assert.equal(pixels.height,isCover ? 900 : 256);
+    if(isCover) {
+      // Inspect the actual in-game cross in the central area of the approved render.
+      let blue=0;
+      for(let y=515;y<635;y++) for(let x=610;x<725;x++) {
+        const i=(y*pixels.width+x)*4;
+        if(pixels.data.readUInt32BE(i)===0x24758cff) blue++;
+      }
+      assert(blue>100,'Expected the blue medical cross on the rescue pack.');
+    }
     if(cached && cached.length<=original.length && same(cached,pixels)) {
       fs.writeFileSync(output,cached);
     } else {

@@ -595,7 +595,8 @@ namespace Rucksacks
 
         private bool TryConsumeNextPathCell()
         {
-            while (currentPath != null && currentPath.Found && !currentPath.Finished && currentPath.NodesLeftCount > 0)
+            // The current cell counts as a node. ConsumeNextNode reads Peek(1).
+            while (currentPath != null && currentPath.Found && currentPath.NodesLeftCount > 1)
             {
                 IntVec3 cell = currentPath.ConsumeNextNode();
                 if (cell == Position)

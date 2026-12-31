@@ -10,7 +10,7 @@ I just wanted the rescuer to be able to shoot back. That's why I made the medica
 
 After that, I kept adding rucksacks whenever I thought of something else my pawns could use. Somehow I ended up with ten.
 
-[Source code](https://github.com/gabearro/Rimworld-Rucksacks/tree/master/Source) · [Workshop description](docs/Workshop.txt) · [Gallery](docs/README.md) · [Artwork](Artwork/README.md) · [Report a bug](https://github.com/gabearro/Rimworld-Rucksacks/issues)
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867117092) · [Gameplay GIFs](docs/README.md#gameplay) · [Pack guides](docs/README.md#pack-guides) · [Source code](Source) · [Artwork](Artwork/README.md) · [Report a bug](https://github.com/gabearro/Rimworld-Rucksacks/issues)
 
 ## Using a local copy
 

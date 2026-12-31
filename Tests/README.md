@@ -57,6 +57,9 @@ weapon biocoding, independent weapon valuation, CE bulk/cache handling, and
 localization keys. Additional checks cover burst teardown and single-use weapon
 consumption, relay accuracy scaling in both versions, hostile retreat and
 evacuation guards, structure-only breaching, and distinct thaw-damage targets.
+The drone path fixture counts the current cell and checks the final step on
+approach to a building. The charge placement fixture checks both item and
+faction-capable definitions while retaining the target structure.
 They also exercise Hold Fire/target-loss/biocoding burst cancellation, post-burst
 cooldowns and restored burst state, closed-door/corner path validation, recorded
 damage direction, and whole-medicine automatic reloads versus manual top-offs.

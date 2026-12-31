@@ -2539,7 +2539,10 @@ namespace Rucksacks
             }
             chargeComp?.StoreTargetStructure(targetStructure, pawn.Position);
             GenSpawn.Spawn(charge, cell, pawn.Map, WipeMode.Vanish);
-            charge.SetFaction(pawn.Faction);
+            if (charge.def.CanHaveFaction)
+            {
+                charge.SetFaction(pawn.Faction);
+            }
             Messages.Message("Rucksacks_DeployedBreachingCharge".Translate(pawn.LabelShortCap), charge, MessageTypeDefOf.PositiveEvent);
             return charge;
         }

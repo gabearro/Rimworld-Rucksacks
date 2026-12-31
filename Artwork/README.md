@@ -4,7 +4,7 @@ The editable drawings are in [draw.js](Tools/draw.js) and [gear.js](Tools/gear.j
 
 ## Build
 
-Use Node.js 22, npm and Python 3.9 or later. From the repository root, run
+Use Node.js 22, npm, ImageMagick 7 and Python 3.9 or later. From the repository root, run
 
 ```sh
 cd Artwork/Tools
@@ -27,9 +27,17 @@ For a fresh compression pass, install ImageMagick 7 and OxiPNG 10 locally and ru
 
 ## Workshop images
 
-After running `sh run.sh`, run `node gallery.cjs` from the same directory. It renders six 3200 × 1800 PNGs in `Artwork/Workshop/Gallery` and editable SVGs in `Artwork/Workshop/Source/Vectors`. The 2560 × 1432 cover uses the same vector drawings as the gallery. The wordmark is drawn with paths. The original captions use Avenir Next and Avenir Next Condensed on macOS. Check the line widths if your system substitutes a different font.
+After running `sh run.sh`, run `node gallery.cjs` from the same directory. It renders six 3200 × 1800 PNGs in `Artwork/Workshop/Gallery` and editable SVGs in `Artwork/Workshop/Source/Vectors`. The gallery keeps its own landscape and uses the path lettering from the [rescue cover](Cover.svg). The original captions use Avenir Next and Avenir Next Condensed on macOS. Check the line widths if your system substitutes a different font.
 
 The [gallery](../docs/README.md) uses the PNGs in `docs` with the two-digit upload prefixes removed. The numbered files are for Steam. Only the cover belongs in `About`.
+
+### Rescue cover and gameplay
+
+The 2560 × 1440 cover master combines a RimWorld 1.7 render of the rescuer and passenger with a generated dusk landscape, the original lettering and vector effects. The passenger sits a little farther back on the cover so both pawns and the blue cross are visible at thumbnail size. The first [gameplay clip](../docs/Gameplay/01-Medical-carry.gif) shows the normal in-game position.
+
+Edit `Artwork/Cover.svg` and run the build above. The renderer exports the cover at 1600 × 900. Keep it under 1 MB. If you move the pack, update the medical cross check in `render.cjs` to match its new location.
+
+The six [gameplay GIFs](../docs/Gameplay) are additional Workshop images. Keep them out of the game download. The clips use a staged test map, a title strip and edited timing. The rescue, shield, decoy, breach, drone and turret actions are in-game footage.
 
 ## Pawn previews
 

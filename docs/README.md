@@ -1,6 +1,20 @@
 # Rucksacks
 
-[Source code](../Source) · [Workshop description](Workshop.txt) · [Artwork source](../Artwork/README.md)
+[Steam Workshop](https://steamcommunity.com/sharedfiles/filedetails/?id=3867117092) · [Source code](../Source) · [Workshop description](Workshop.txt) · [Artwork source](../Artwork/README.md) · [Pack guides](#pack-guides)
+
+## Gameplay
+
+These clips were recorded in RimWorld 1.7. I sped up some of the prep and slowed down the shots so you can see what’s happening.
+
+| Medical carry | Portable shield |
+| --- | --- |
+| ![A pawn straps a downed colonist to his back, returns fire and carries her away.](Gameplay/01-Medical-carry.gif) | ![A pawn unfolds three tiles of cover, takes a burst on the shield and fires back.](Gameplay/02-Portable-shield.gif) |
+| **Decoy** | **Breaching charge** |
+| ![The raider shoots at the decoy while the wearer moves behind sandbags.](Gameplay/03-Decoy.gif) | ![A pawn plants a charge, arms it and retreats. The charge blows a hole in a wall.](Gameplay/04-Breaching-charge.gif) |
+| **Kamikaze drone** | **Auto-turret** |
+| ![A pawn sends the drone after a raider. It explodes on impact.](Gameplay/05-Kamikaze-drone.gif) | ![The wearer walks left while the shoulder-mounted rifle fires to the right.](Gameplay/06-Auto-turret.gif) |
+
+## Pack guides
 
 ![The top row shows medical carry, triage, cryo, portable shield and decoy. The bottom row shows breaching, drone, auto-turret, nanomender and relay.](All-ten-rucksacks.png)
 

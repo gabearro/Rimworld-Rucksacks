@@ -54,11 +54,14 @@ def validate():
   for e in tree.iter():
    tag=e.tag.split('}')[-1]
    if tag=='image':
-    assert svg.parent==root/'Preview' and svg.stem in ('On-pawn','At-64px','Deployment')
+    assert svg.parent==root/'Preview' and svg.stem in ('On-pawn','At-64px','Deployment','Mod-preview')
     uri=e.get('{http://www.w3.org/1999/xlink}href','')
     assert uri.startswith('data:image/png;base64,')
     graphic=base64.b64decode(uri.split(',',1)[1],validate=True)
-    assert graphic[:8]==bytes.fromhex('89504e470d0a1a0a') and struct.unpack_from('>II',graphic,16)==(256,256)
+    expected=(256,256)
+    if svg.stem=='Mod-preview':
+     expected={'Background':(1672,941),'RimWorldCapture':(2560,1440)}[e.get('id')]
+    assert graphic[:8]==bytes.fromhex('89504e470d0a1a0a') and struct.unpack_from('>II',graphic,16)==expected
     continue
    assert tag in {'svg','title','g','path','circle','rect','ellipse','stop','defs','linearGradient','radialGradient','text'},(svg,tag)
    if 'Vectors' in svg.parts:assert tag!='text' and tree.getroot().get('viewBox')=='0 0 256 256'
@@ -72,9 +75,9 @@ def validate():
   if 'Vectors' in svg.parts:assert {'Equipment','Silhouette'}<=seen
  cover=(root/'About'/'Preview.png').read_bytes()
  assert cover==(root/'Preview'/'Mod-preview.png').read_bytes()
- assert struct.unpack_from('>II',cover,16)==(2560,1432) and len(cover)<1024**2
- assert (root/'Preview'/'Mod-preview.svg').read_text().count('fill="#24758c"')==1
- print('Cover uses the same medical blue and renders at 2560 × 1432')
+ assert struct.unpack_from('>II',cover,16)==(1600,900) and len(cover)<1000000
+ assert (root/'Preview'/'Mod-preview.svg').read_bytes()==(root/'Cover.svg').read_bytes()
+ print('The rescue cover matches the master and renders at 1600 × 900')
  pngs={p.relative_to(root) for p in (root/'Textures').rglob('*.png')}
  assert len(pngs)==46 and len(list((root/'Vectors').rglob('*.svg')))==56
  return pngs

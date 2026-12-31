@@ -107,6 +107,8 @@ namespace Rucksacks
             public int packTicks = 180, armTicks = 60;
         }
         public Properties Props = new();
+        public Thing TargetStructure;
+        public void StoreTargetStructure(Thing target, IntVec3 from) => TargetStructure = target;
         public bool IsArmed;
         public int Arms;
         public bool Arm(Pawn pawn)

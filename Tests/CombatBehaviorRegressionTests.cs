@@ -155,6 +155,7 @@ internal static partial class RegressionTests
         Check(!fixture.CanMoveThroughPathCell(new IntVec3(-1)), "Out-of-bounds movement must remain blocked.");
 
         PawnPath cached = new();
+        cached.Nodes.Enqueue(drone.Position);
         cached.Nodes.Enqueue(doorCell);
         fixture.currentPath = cached;
         fixture.nextPathCell = doorCell;
@@ -165,16 +166,20 @@ internal static partial class RegressionTests
         Check(map.reachability.LastMode == TraverseMode.NoPassClosedDoors && map.pathFinder.Finds == 0,
             "A newly blocked route must fail without requesting an invalid replacement path.");
         PawnPath closedRoute = new();
+        closedRoute.Nodes.Enqueue(drone.Position);
         closedRoute.Nodes.Enqueue(doorCell);
         fixture.currentPath = closedRoute;
         Check(!fixture.TryConsumeNextPathCell() && closedRoute.Releases == 1,
             "Closed doors must also invalidate previously calculated but unconsumed path nodes.");
         door.Open = true;
         PawnPath openRoute = new();
+        openRoute.Nodes.Enqueue(drone.Position);
         openRoute.Nodes.Enqueue(doorCell);
         fixture.currentPath = openRoute;
         Check(fixture.TryConsumeNextPathCell() && (IntVec3)fixture.nextPathCell == doorCell,
             "The same route must be usable after its door opens.");
+        Check(openRoute.NodesLeftCount == 1 && !openRoute.Finished && !fixture.TryConsumeNextPathCell(),
+            "A drone at the final cell must not read beyond its route while approaching a building.");
         Check(!Read(DroneFile).Contains("TryStepAroundBlockedPath"), "Failed paths must not fall back to unbounded neighbor hopping.");
     }
 
