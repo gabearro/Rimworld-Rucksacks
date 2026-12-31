@@ -81,7 +81,7 @@ namespace Rucksacks
             {
                 defName = DefName,
                 label = "breaching charge",
-                description = "A shaped explosive charge attached to a structure. Right-click it with a colonist to arm a five second countdown.",
+                description = "This shaped charge is attached to a structure. Select a colonist and right-click the charge to arm it or pack it back up. The charge explodes five seconds after you arm it.",
                 thingClass = typeof(Thing_BreachingCharge),
                 category = ThingCategory.Item,
                 tickerType = TickerType.Normal,

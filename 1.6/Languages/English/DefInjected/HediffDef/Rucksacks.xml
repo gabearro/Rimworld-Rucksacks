@@ -1,14 +1,14 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
 	<Rucksack_CarryingPassenger.label>carrying passenger</Rucksack_CarryingPassenger.label>
-	<Rucksack_CarryingPassenger.description>This pawn is carrying another pawn in a medical carry rucksack.</Rucksack_CarryingPassenger.description>
+	<Rucksack_CarryingPassenger.description>This pawn is carrying someone in a medical carry rucksack. The extra weight slows them down, but they can still use their weapon.</Rucksack_CarryingPassenger.description>
 	<Rucksack_CryoStasis.label>cryogenic stasis</Rucksack_CryoStasis.label>
 	<Rucksack_CryoStasis.labelNoun>cryogenic stasis</Rucksack_CryoStasis.labelNoun>
-	<Rucksack_CryoStasis.description>This pawn has been placed in deep cryogenic stasis. They are unconscious, immune to bleeding, and untargetable by attacks. Other health conditions, immunity, and needs do not progress during stasis. The stasis decays slowly; doctor tending speeds the thawing process. On thaw, the pawn wakes with hypothermia, frostbite on extremities, and exhaustion.</Rucksack_CryoStasis.description>
+	<Rucksack_CryoStasis.description>This pawn is unconscious and cannot bleed or be attacked. Injuries, illnesses, immunity and needs stay as they are until the pawn thaws. A doctor can speed up the thaw by tending the pawn. The pawn wakes up exhausted, with hypothermia and frostbite.</Rucksack_CryoStasis.description>
 	<Rucksack_CryoStasis.stages.0.label>thawing</Rucksack_CryoStasis.stages.0.label>
 	<Rucksack_CryoStasis.stages.1.label>frozen</Rucksack_CryoStasis.stages.1.label>
 	<Rucksack_TriageStabilized.label>triage stabilized</Rucksack_TriageStabilized.label>
-	<Rucksack_TriageStabilized.description>This pawn has been rapidly stabilized by a triage rucksack, reducing bleeding while the temporary dressing holds.</Rucksack_TriageStabilized.description>
+	<Rucksack_TriageStabilized.description>A temporary dressing from a triage rucksack slows this pawn's blood loss.</Rucksack_TriageStabilized.description>
 	<Rucksack_RelayLinked.label>relay linked</Rucksack_RelayLinked.label>
-	<Rucksack_RelayLinked.description>This pawn is receiving short range combat data from a relay rucksack.</Rucksack_RelayLinked.description>
+	<Rucksack_RelayLinked.description>A nearby relay rucksack is sharing targeting data with this pawn, helping them aim faster and shoot more accurately.</Rucksack_RelayLinked.description>
 </LanguageData>

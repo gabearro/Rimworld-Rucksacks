@@ -21,39 +21,40 @@
 		<li>CETeam.CombatExtended</li>
 		<li>SmashPhil.VehicleFramework</li>
 	</loadAfter>
-	<description>Combat Extended compatible. Harmony is the only required mod.
+	<description>Compatible with Combat Extended. Harmony is the only required mod.
 
-Originally, I just wanted a way for a pawn to strap another pawn to their back and haul them out of battle without having to put their gun away.
+Originally, I just wanted my pawns to be able to shoot back while carrying someone out of a firefight. That's how the medical carry rucksack came about. I kept adding packs as I thought of new uses for them, and now there are ten.
 
-After that I kept adding more rucksacks as they made sense to me. There are ten now.
+Getting your pawns home
 
-Either tailoring bench (Complex clothing)
+• Medical carry — Strap a colonist or prisoner to your pawn's back. The rescuer moves more slowly but can still shoot. A drafted passenger who's fit to fight can shoot too.
+• Triage — The pack automatically stabilizes bleeding allies within 7 tiles. Use medicine to refill its 6 charges.
+• Cryo — Freeze the wearer or another pawn to stop the bleeding. The pack can activate on its own if the wearer goes down and is about to bleed out. You get one use per pack. Expect frostbite.
 
-• Medical carry — Strap a pawn to your back and keep shooting. If they can still fight, you can draft them and they can shoot too.
-• Triage — Keep it stocked with medicine and it'll automatically stabilize bleeding allies nearby.
+Cover and decoys
 
-Machining table (Machining)
+• Portable shield — Unfold the shield for 3 tiles of cover. Pawns can walk through it. Right-click the shield to pack it back up.
+• Decoy — Launch a target decoy to draw fire for up to 30 seconds. The pack recharges on its own.
 
-• Portable shield — Unfold three tiles of cover your pawns can walk through. Right-click the shield to pack it back up.
-• Drone — Deploy one of three kamikaze drones. Send it after a target or recall it while idle. Refill the pack with a drone reload pod.
-• Decoy — Launch a target decoy to draw fire. Dismiss it or let it expire. The pack recharges on its own.
-• Auto-turret — Mount a spare gun on your shoulder. It fires at hostiles automatically.
+Charges and drones
 
-Machining table (IEDs)
+• Breaching — Attach a breaching charge to a structure. Right-click the charge to arm it or pack it back up. The charge explodes 5 seconds after you arm it.
+• Drone — Deploy one kamikaze drone at a time. It explodes on impact or if it gets shot down. You can recall an idle drone. Each reload pod holds 3 drones.
 
-• Breaching — Stick a breaching charge on a structure. Right-click to pack it up or arm the five-second fuse.
+Guns, repairs and a radio
 
-Machining table (Microelectronics)
+• Auto-turret — Mount a spare gun on your pawn's shoulder. The turret fires at enemies on its own.
+• Nanomender — Load the pack with steel and fabric to repair the wearer's clothes and armour automatically.
+• Relay — Shooters within 12 tiles of the wearer aim faster and hit more often.
 
-• Nanomender — Repair worn gear automatically using steel and fabric.
-• Relay — Help nearby shooters aim faster and fire more accurately.
+Where do I make them?
 
-Fabrication bench (Cryptosleep casket)
+• Either tailoring bench — Research Complex clothing for the medical carry and triage packs.
+• Machining table — Research Machining for the portable shield, drone, auto-turret and decoy packs as well as drone reload pods. Research IEDs for the breaching pack and Microelectronics for the nanomender and relay packs.
+• Fabrication bench — Research Cryptosleep casket for the cryo pack.
 
-• Cryo — Freeze the wearer or another pawn. It can trigger automatically if the wearer goes down and is about to bleed out. Single use.
+Raiders can use shields, decoys, breaching charges, drones and shoulder turrets too.
 
-Raiders can use the shields, drones, decoys, turrets and breaching charges too.
-
-Source code on GitHub
+Source code and bug reports
 https://github.com/gabearro/Rimworld-Rucksacks</description>
 </ModMetaData>

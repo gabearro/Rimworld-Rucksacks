@@ -1,60 +1,69 @@
-[b]Combat Extended compatible.[/b] CE is optional. All you need is [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
+[b]Compatible with Combat Extended (CE).[/b] [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url] is the only required mod.
 
-Originally, I just wanted a way for a pawn to strap another pawn to their back and haul them out of battle without having to put their gun away.
+One of your pawns goes down in a firefight. You send another one to help. Now you've got two pawns out in the open, and the one still standing has both hands full.
 
-After that I kept adding more rucksacks as they made sense to me. There are ten now.
+I just wanted the rescuer to be able to shoot back. That's why I made the medical carry rucksack.
 
-[h1]Getting your pawns out alive[/h1]
+After that, I kept adding rucksacks whenever I thought of something else my pawns could use. Somehow I ended up with ten.
+
+[h1]Getting your pawns home[/h1]
 [b]Medical carry rucksack[/b]
-Select [b]Strap pawn[/b] and pick who you want to carry. Your pawn will move a bit slower but can still use their gun. If the pawn on their back can still fight, you can draft them and they can shoot too. Use [b]Unstrap passenger[/b] to put them down.
+Select [b]Strap pawn[/b] and choose a colonist or prisoner. They'll ride on your pawn's back. Carrying someone slows the rescuer down, but they can still use their gun. A drafted passenger who's fit to fight can shoot too.
 
-Just keep in mind that if you get shot in the back, the pawn you went out there to rescue takes most of the damage.
+Watch your back, though. If the rescuer gets shot from behind, the pawn you went out to save takes most of the damage. Use [b]Unstrap passenger[/b] once you're somewhere safe.
 
 [b]Triage rucksack[/b]
-It automatically stabilizes bleeding allies within seven tiles. You can also pick who to treat. The pack holds six charges and each unit of medicine gives you two.
+The pack automatically stabilizes bleeding allies within 7 tiles. It starts with the pawn who's losing blood the fastest. The wearer needs a clear line of sight to the patient. Use [b]Triage target[/b] to choose a patient yourself. The pack holds 6 charges, and each unit of medicine restores 2.
 
 [b]Cryo rucksack[/b]
-If your pawn goes down and is about to bleed out, the pack can freeze them automatically. You can also choose to freeze the wearer or another pawn. They'll stop bleeding while frozen and tending them speeds up the thaw. The pack is single use. Expect a bit of frostbite.
+If a pawn won't make it to the hospital in time, freeze them. You can use the pack on the wearer or another humanlike pawn. If the wearer goes down and is about to bleed out, the pack can activate on its own.
 
-[h1]What can I deploy?[/h1]
+Bleeding stops while the pawn is frozen. Tending them speeds up the thaw. You get one use per pack. Expect some frostbite when the pawn wakes up.
+
+[h1]Cover and decoys[/h1]
 [b]Portable shield rucksack[/b]
-Folded up, it helps if you get shot in the back. Hit [b]Deploy shield[/b] to unfold a [b]portable shield[/b] three tiles wide. You can rotate it before placing it and your pawns can walk through it. When you're done, select a colonist and right-click the shield to pack it back up.
+Need cover while you get someone out? Use [b]Deploy shield[/b] to unfold a [b]portable shield[/b] 3 tiles wide. You can rotate it before placing it, and your pawns can walk through it.
 
-[b]Breaching rucksack[/b]
-Stick a [b]breaching charge[/b] on a wall or another structure. It won't go off just because you placed it. Right-click the charge to pack it back up or arm it. Once it's armed, you've got five seconds.
-
-[b]Drone rucksack[/b]
-You get three [b]kamikaze drones[/b]. Deploy one, select the drone and use [b]Attack target[/b]. It explodes on impact or if it gets shot down. You can only have one out at a time. Use [b]Recall drone[/b] to have your pawn go pick up an idle one. A [b]drone reload pod[/b] refills the pack.
+Select a colonist and right-click the shield to pack it back up. Even folded, it reduces damage from shots to the wearer's back.
 
 [b]Decoy rucksack[/b]
-Use [b]Launch decoy[/b] to fire a [b]target decoy[/b] out in front of your pawn. Raiders can shoot at it instead of you. It lasts up to 30 seconds unless someone destroys it or you dismiss it. The pack recharges on its own.
+Select [b]Launch decoy[/b] to give raiders something else to shoot at. The [b]target decoy[/b] lasts up to 30 seconds unless someone destroys it or you dismiss it early. The pack recharges on its own.
 
-[h1]What else is there?[/h1]
+[h1]Charges and drones[/h1]
+[b]Breaching rucksack[/b]
+Stick a [b]breaching charge[/b] on a wall or another structure. You can leave it there until you're ready. Select a colonist and right-click the charge to arm it or pack it back up. Once you arm it, you've got 5 seconds to get clear.
+
+[b]Drone rucksack[/b]
+The pack holds 3 [b]kamikaze drones[/b]. You can deploy one at a time. Select the drone and choose [b]Attack target[/b]. The drone explodes on impact or if it gets shot down.
+
+Changed your mind? Use [b]Stop attack[/b] to leave the drone idle. From there, choose a new target or use [b]Recall drone[/b] to send your pawn to pick it up. One [b]drone reload pod[/b] refills an empty pack.
+
+[h1]Guns, repairs and a radio[/h1]
 [b]Auto-turret rucksack[/b]
-Got a spare gun? Use [b]Mount turret weapon[/b] to stick it on your pawn's shoulder. You can mount a gun they're carrying or the one they've got equipped. The turret fires at hostiles on its own and you can take the gun back off.
+Got a spare gun? Use [b]Mount turret weapon[/b] to put it on your pawn's shoulder. Pick a gun from their inventory or use the one they've got equipped. The turret fires at enemies on its own. You can take the gun back whenever you need it.
 
 [b]Nanomender rucksack[/b]
-Load it with steel and fabric and it'll repair the clothes and armour your pawn is wearing as they take damage.
+Load the pack with steel and fabric. It automatically repairs the clothes and armour your pawn is wearing.
 
 [b]Relay rucksack[/b]
-Turn on [b]Relay link[/b] and keep your shooters within 12 tiles of the pawn wearing it. They'll aim faster and shoot more accurately.
+Keep your shooters within 12 tiles of the pawn wearing the relay. They'll aim faster and hit more often. [b]Relay link[/b] is on by default.
 
 [h1]Where do I make them?[/h1]
 [list]
-[*][b]Complex clothing[/b] unlocks medical carry and triage at either tailoring bench.
-[*][b]Machining[/b] unlocks the portable shield, drone, auto-turret, decoy and drone reload pods at the machining table.
-[*][b]IEDs[/b] unlocks breaching at the machining table.
-[*][b]Microelectronics[/b] unlocks the nanomender and relay at the machining table.
-[*][b]Cryptosleep casket[/b] unlocks cryo at the fabrication bench.
+[*]Research [b]Complex clothing[/b] to make the medical carry and triage packs at either tailoring bench.
+[*]Research [b]Machining[/b] to make the portable shield, drone, auto-turret and decoy packs at the machining table. You can make drone reload pods there too.
+[*]Research [b]IEDs[/b] to make the breaching pack at the machining table.
+[*]Research [b]Microelectronics[/b] to make the nanomender and relay packs at the machining table.
+[*]Research [b]Cryptosleep casket[/b] to make the cryo pack at the fabrication bench.
 [/list]
 
 [h1]Can raiders use them?[/h1]
-Yes. They can put up shields, launch decoys, send drones after you, use the shoulder turrets and stick breaching charges on your walls.
+Yes. Raiders can put up shields, launch decoys, send drones after your pawns, use shoulder turrets and stick breaching charges on your walls.
 
-[h1]How does it work with Combat Extended?[/h1]
-With CE, the rucksacks use the backpack slot and have bulk. The shoulder turret uses the mounted gun's ammo, and the drones and breaching charges use CE explosives and fragments.
+[h1]What changes with Combat Extended?[/h1]
+With CE, rucksacks use the backpack slot and count towards bulk. The turret uses the mounted gun's ammo. Drones and breaching charges use CE's explosion and fragmentation mechanics.
 
 [h1]Source code and bug reports[/h1]
-You can find the [url=https://github.com/gabearro/Rimworld-Rucksacks]source code on GitHub[/url]. Rucksacks supports RimWorld 1.6 and 1.7.
+The mod supports RimWorld 1.6 and 1.7. You can find the [url=https://github.com/gabearro/Rimworld-Rucksacks]source code on GitHub[/url].
 
-If something breaks, let me know which rucksack you were using, what you told your pawn to do and what they actually did. If you're running CE, mention that too.
+If something breaks, [url=https://github.com/gabearro/Rimworld-Rucksacks/issues]let me know[/url] which rucksack you were using, what you told your pawn to do and what actually happened. If you're running CE, mention that too.

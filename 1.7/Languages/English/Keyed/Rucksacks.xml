@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <LanguageData>
 	<Rucksacks_DismountTurretWeapon>Dismount turret weapon</Rucksacks_DismountTurretWeapon>
-	<Rucksacks_DismountTurretWeaponDesc>Remove the mounted weapon from this auto turret rucksack.</Rucksacks_DismountTurretWeaponDesc>
+	<Rucksacks_DismountTurretWeaponDesc>Remove the weapon from the shoulder turret.</Rucksacks_DismountTurretWeaponDesc>
 	<Rucksacks_MountTurretWeapon>Mount turret weapon</Rucksacks_MountTurretWeapon>
-	<Rucksacks_MountTurretWeaponDesc>Attach a carried or equipped ranged weapon to this rucksack's auto turret mount.</Rucksacks_MountTurretWeaponDesc>
+	<Rucksacks_MountTurretWeaponDesc>Mount a ranged weapon from the wearer's inventory or use their equipped weapon.</Rucksacks_MountTurretWeaponDesc>
 	<Rucksacks_MountedTurretWeapon>Mounted turret: {0}</Rucksacks_MountedTurretWeapon>
-	<Rucksacks_MountedTurretWeaponDesc>The rucksack auto turret is using this mounted weapon. Click for weapon options.</Rucksacks_MountedTurretWeaponDesc>
+	<Rucksacks_MountedTurretWeaponDesc>The shoulder turret is using this weapon. Click to see its options.</Rucksacks_MountedTurretWeaponDesc>
 	<Rucksacks_SetTurretTarget>Set turret target</Rucksacks_SetTurretTarget>
 	<Rucksacks_RetargetTurret>Retarget turret</Rucksacks_RetargetTurret>
-	<Rucksacks_SetTurretTargetDesc>Select a target for the mounted weapon. The targeting range will be shown while selecting.</Rucksacks_SetTurretTargetDesc>
+	<Rucksacks_SetTurretTargetDesc>Choose a target for the turret. The range indicator shows how far the mounted weapon can fire.</Rucksacks_SetTurretTargetDesc>
 	<Rucksacks_ClearTurretTarget>Clear turret target</Rucksacks_ClearTurretTarget>
-	<Rucksacks_ClearTurretTargetDesc>Clear the forced target and let the rucksack turret automatically acquire hostiles.</Rucksacks_ClearTurretTargetDesc>
+	<Rucksacks_ClearTurretTargetDesc>Clear the current target and let the turret choose its own targets again.</Rucksacks_ClearTurretTargetDesc>
 	<Rucksacks_AutoTurretHoldFire>Auto turret hold fire</Rucksacks_AutoTurretHoldFire>
-	<Rucksacks_AutoTurretHoldFireDesc>Prevent this rucksack turret from automatically engaging targets.</Rucksacks_AutoTurretHoldFireDesc>
+	<Rucksacks_AutoTurretHoldFireDesc>Stop the turret from firing automatically.</Rucksacks_AutoTurretHoldFireDesc>
 	<Rucksacks_TurretHoldingFireDisabled>The turret is holding fire.</Rucksacks_TurretHoldingFireDisabled>
 	<Rucksacks_NoWeaponMounted>No weapon is mounted.</Rucksacks_NoWeaponMounted>
 	<Rucksacks_MountedTurretWeaponInspect>Mounted turret weapon: {0}</Rucksacks_MountedTurretWeaponInspect>
@@ -81,9 +81,9 @@
 	<Rucksacks_TurretInspectActive>active</Rucksacks_TurretInspectActive>
 	<Rucksacks_TurretInspectAutoTarget>auto</Rucksacks_TurretInspectAutoTarget>
 	<Rucksacks_CeTurretAccuracy>Turret accuracy: {0}</Rucksacks_CeTurretAccuracy>
-	<Rucksacks_CeTurretAccuracyDesc>Set the Combat Extended aim mode used by the mounted turret weapon.</Rucksacks_CeTurretAccuracyDesc>
+	<Rucksacks_CeTurretAccuracyDesc>Choose the turret's aiming mode in Combat Extended.</Rucksacks_CeTurretAccuracyDesc>
 	<Rucksacks_CeTurretAimingArea>Turret aiming area: {0}</Rucksacks_CeTurretAimingArea>
-	<Rucksacks_CeTurretAimingAreaDesc>Set the Combat Extended body area used by the mounted turret weapon.</Rucksacks_CeTurretAimingAreaDesc>
+	<Rucksacks_CeTurretAimingAreaDesc>Choose which body part the turret aims for in Combat Extended.</Rucksacks_CeTurretAimingAreaDesc>
 	<Rucksacks_CurrentSuffix>current</Rucksacks_CurrentSuffix>
 	<Rucksacks_CeAimModeSnapshot>Snapshot</Rucksacks_CeAimModeSnapshot>
 	<Rucksacks_CeAimModeSuppression>Suppression</Rucksacks_CeAimModeSuppression>
@@ -104,14 +104,14 @@
 	<Rucksacks_MissingDroneThingDef>Missing drone ThingDef.</Rucksacks_MissingDroneThingDef>
 	<Rucksacks_SelectedPawnCannotDeployDrone>Selected pawn cannot deploy a drone right now.</Rucksacks_SelectedPawnCannotDeployDrone>
 	<Rucksacks_DeployShield>Deploy shield</Rucksacks_DeployShield>
-	<Rucksacks_DeployShieldDesc>Choose where to deploy this rucksack as portable cover.</Rucksacks_DeployShieldDesc>
-	<Rucksacks_DeployShieldTimedDesc>Choose where to deploy this rucksack as portable cover. Deployment takes a short time.</Rucksacks_DeployShieldTimedDesc>
+	<Rucksacks_DeployShieldDesc>Choose where to unfold the shield. Rotate it before placing it to change which way it faces.</Rucksacks_DeployShieldDesc>
+	<Rucksacks_DeployShieldTimedDesc>Choose where to unfold the shield. You can rotate it before placing it. Deployment takes a moment.</Rucksacks_DeployShieldTimedDesc>
 	<Rucksacks_CannotDeployShieldOtherMap>Cannot deploy portable shield on another map.</Rucksacks_CannotDeployShieldOtherMap>
 	<Rucksacks_MissingDeployedShieldThingDef>Missing deployed shield ThingDef.</Rucksacks_MissingDeployedShieldThingDef>
 	<Rucksacks_SelectedPawnCannotDeployShield>Selected pawn cannot deploy the shield right now.</Rucksacks_SelectedPawnCannotDeployShield>
 	<Rucksacks_DeployBreachingCharge>Deploy breaching charge</Rucksacks_DeployBreachingCharge>
-	<Rucksacks_DeployBreachingChargeDesc>Choose a structure to attach the breaching charge to.</Rucksacks_DeployBreachingChargeDesc>
-	<Rucksacks_DeployBreachingChargeTimedDesc>Choose a structure and deploy this rucksack as a timed breaching charge.</Rucksacks_DeployBreachingChargeTimedDesc>
+	<Rucksacks_DeployBreachingChargeDesc>Choose a structure for the charge. Right-click the charge after placing it to arm it or pack it back up.</Rucksacks_DeployBreachingChargeDesc>
+	<Rucksacks_DeployBreachingChargeTimedDesc>Attach the charge to a structure. The five-second countdown starts when you arm the charge.</Rucksacks_DeployBreachingChargeTimedDesc>
 	<Rucksacks_CannotDeployBreachingChargeOtherMap>Cannot deploy breaching charge on another map.</Rucksacks_CannotDeployBreachingChargeOtherMap>
 	<Rucksacks_MissingBreachingChargeThingDef>Missing breaching charge ThingDef.</Rucksacks_MissingBreachingChargeThingDef>
 	<Rucksacks_NoPathDeploymentSite>No path to deployment site.</Rucksacks_NoPathDeploymentSite>
@@ -124,7 +124,7 @@
 	<Rucksacks_NoPath>No path.</Rucksacks_NoPath>
 	<Rucksacks_PawnMentalBreak>Pawn is having a mental break.</Rucksacks_PawnMentalBreak>
 	<Rucksacks_AttackTarget>Attack target</Rucksacks_AttackTarget>
-	<Rucksacks_AttackTargetDesc>Order the drone to race into a target and detonate.</Rucksacks_AttackTargetDesc>
+	<Rucksacks_AttackTargetDesc>Send the drone towards a target. It explodes on impact or if it gets shot down.</Rucksacks_AttackTargetDesc>
 	<Rucksacks_DroneAlreadyAttacking>Drone is already attacking.</Rucksacks_DroneAlreadyAttacking>
 	<Rucksacks_CannotPackDrone>Cannot pack drone: {0}</Rucksacks_CannotPackDrone>
 	<Rucksacks_PackDroneIntoRucksack>Pack drone into rucksack</Rucksacks_PackDroneIntoRucksack>
@@ -151,14 +151,14 @@
 	<Rucksacks_CannotDeployDroneMissing>Cannot deploy drone: missing drone ThingDef.</Rucksacks_CannotDeployDroneMissing>
 	<Rucksacks_DeployedDrone>{0} deployed a drone.</Rucksacks_DeployedDrone>
 	<Rucksacks_RecallDrone>Recall drone</Rucksacks_RecallDrone>
-	<Rucksacks_RecallDroneDesc>Walk to the deployed drone and pack it back into this rucksack.</Rucksacks_RecallDroneDesc>
+	<Rucksacks_RecallDroneDesc>Send the wearer to collect the idle drone and put it back in the rucksack.</Rucksacks_RecallDroneDesc>
 	<Rucksacks_DroneNoLongerAvailable>Drone is no longer available.</Rucksacks_DroneNoLongerAvailable>
 	<Rucksacks_DroneOtherMap>Drone is on another map.</Rucksacks_DroneOtherMap>
 	<Rucksacks_ReloadDroneRucksackCount>Reload drone rucksack ({0}/{1})</Rucksacks_ReloadDroneRucksackCount>
 	<Rucksacks_ReloadDroneRucksack>Reload drone rucksack</Rucksacks_ReloadDroneRucksack>
-	<Rucksacks_ReloadDroneRucksackDesc>Reload this rucksack from a drone reload pod.</Rucksacks_ReloadDroneRucksackDesc>
+	<Rucksacks_ReloadDroneRucksackDesc>Use a reload pod to refill the drone rucksack.</Rucksacks_ReloadDroneRucksackDesc>
 	<Rucksacks_DeployDroneCount>Deploy drone ({0}/{1})</Rucksacks_DeployDroneCount>
-	<Rucksacks_DeployDroneCountDesc>Deploy a drone from this rucksack. Only one drone can be active at a time.</Rucksacks_DeployDroneCountDesc>
+	<Rucksacks_DeployDroneCountDesc>Deploy a kamikaze drone. Each rucksack can have one drone in the field at a time.</Rucksacks_DeployDroneCountDesc>
 	<Rucksacks_DronesLoadedInspect>Drones loaded: {0}/{1}</Rucksacks_DronesLoadedInspect>
 	<Rucksacks_NoDronesLoaded>No drones loaded.</Rucksacks_NoDronesLoaded>
 	<Rucksacks_MissingDroneReloadPodThingDef>Missing drone reload pod ThingDef.</Rucksacks_MissingDroneReloadPodThingDef>
@@ -185,9 +185,9 @@
 	<Rucksacks_Reserved>Reserved.</Rucksacks_Reserved>
 	<Rucksacks_DroneReloadPodInspect>Reloads a drone rucksack to three drones.</Rucksacks_DroneReloadPodInspect>
 	<Rucksacks_LaunchDecoy>Launch decoy</Rucksacks_LaunchDecoy>
-	<Rucksacks_LaunchDecoyDesc>Launch a target decoy forward from the rucksack.</Rucksacks_LaunchDecoyDesc>
+	<Rucksacks_LaunchDecoyDesc>Launch a target decoy in front of the wearer to draw enemy fire.</Rucksacks_LaunchDecoyDesc>
 	<Rucksacks_DismissDecoy>Dismiss decoy</Rucksacks_DismissDecoy>
-	<Rucksacks_DismissDecoyDesc>Deactivate the currently deployed decoy.</Rucksacks_DismissDecoyDesc>
+	<Rucksacks_DismissDecoyDesc>Deactivate the decoy launched from this rucksack.</Rucksacks_DismissDecoyDesc>
 	<Rucksacks_DismissThisDecoyDesc>Deactivate this target decoy.</Rucksacks_DismissThisDecoyDesc>
 	<Rucksacks_DecoyAlreadyDeployed>A decoy from this rucksack is already deployed.</Rucksacks_DecoyAlreadyDeployed>
 	<Rucksacks_DecoyRecharging>Decoy recharging: {0} seconds.</Rucksacks_DecoyRecharging>
@@ -233,9 +233,9 @@
 	<Rucksacks_BreachingChargeMustAttachToTarget>Breaching charge must be attached to the target structure.</Rucksacks_BreachingChargeMustAttachToTarget>
 	<Rucksacks_BreachingChargeAlreadyAttached>A breaching charge is already attached there.</Rucksacks_BreachingChargeAlreadyAttached>
 	<Rucksacks_CryoFreezeSelf>Cryo-freeze self</Rucksacks_CryoFreezeSelf>
-	<Rucksacks_CryoFreezeSelfDesc>Activate the cryo rucksack on yourself immediately. Consumes the rucksack.</Rucksacks_CryoFreezeSelfDesc>
+	<Rucksacks_CryoFreezeSelfDesc>Freeze the wearer immediately to stop blood loss. This uses up the rucksack.</Rucksacks_CryoFreezeSelfDesc>
 	<Rucksacks_CryoFreezeTarget>Cryo-freeze target...</Rucksacks_CryoFreezeTarget>
-	<Rucksacks_CryoFreezeTargetDesc>Walk to a humanlike pawn and place them in cryo-stasis. Consumes the rucksack.</Rucksacks_CryoFreezeTargetDesc>
+	<Rucksacks_CryoFreezeTargetDesc>Walk to a humanlike pawn and freeze them to stop blood loss. This uses up the rucksack.</Rucksacks_CryoFreezeTargetDesc>
 	<Rucksacks_CannotCryoFreezeSelf>Cannot cryo-freeze self right now.</Rucksacks_CannotCryoFreezeSelf>
 	<Rucksacks_InvalidCryoFreezeTarget>Invalid cryo-freeze target.</Rucksacks_InvalidCryoFreezeTarget>
 	<Rucksacks_CannotStartCryoFreeze>{0} cannot start cryo-freeze right now.</Rucksacks_CannotStartCryoFreeze>
@@ -244,11 +244,11 @@
 	<Rucksacks_CryoThawRemainingBracket>{0}% thaw remaining</Rucksacks_CryoThawRemainingBracket>
 	<Rucksacks_CryoThawRemainingTip>Cryo-stasis thaw remaining: {0}%.</Rucksacks_CryoThawRemainingTip>
 	<Rucksacks_TriageTargetCount>Triage target ({0}/{1})</Rucksacks_TriageTargetCount>
-	<Rucksacks_TriageTargetDesc>Stabilize bleeding on a nearby non-hostile pawn.</Rucksacks_TriageTargetDesc>
+	<Rucksacks_TriageTargetDesc>Stabilize a bleeding pawn within seven tiles and in the wearer's line of sight. You can only treat non-hostile pawns.</Rucksacks_TriageTargetDesc>
 	<Rucksacks_NoTriageChargesLoaded>No triage charges loaded.</Rucksacks_NoTriageChargesLoaded>
 	<Rucksacks_MissingTriageHediff>Missing triage hediff.</Rucksacks_MissingTriageHediff>
 	<Rucksacks_ReloadTriageKit>Reload triage kit</Rucksacks_ReloadTriageKit>
-	<Rucksacks_ReloadTriageKitDesc>Use carried or nearby medicine to refill triage charges.</Rucksacks_ReloadTriageKitDesc>
+	<Rucksacks_ReloadTriageKitDesc>Refill the pack with medicine from the wearer's inventory or a nearby stack. Each unit restores two charges.</Rucksacks_ReloadTriageKitDesc>
 	<Rucksacks_TriageKitFull>Triage kit is full.</Rucksacks_TriageKitFull>
 	<Rucksacks_NoReachableMedicine>No reachable medicine.</Rucksacks_NoReachableMedicine>
 	<Rucksacks_CannotTriageTarget>Cannot triage target.</Rucksacks_CannotTriageTarget>
@@ -279,12 +279,12 @@
 	<Rucksacks_TriageKitAlreadyFull>Triage kit is already full.</Rucksacks_TriageKitAlreadyFull>
 	<Rucksacks_ReloadedTriageRucksack>{0} reloaded the triage rucksack.</Rucksacks_ReloadedTriageRucksack>
 	<Rucksacks_MendWornApparelCount>Mend apparel ({0}/{1} steel, {2}/{3} fabric)</Rucksacks_MendWornApparelCount>
-	<Rucksacks_MendWornApparelDesc>Spend loaded steel or fabric to repair the wearer's most damaged worn apparel.</Rucksacks_MendWornApparelDesc>
+	<Rucksacks_MendWornApparelDesc>Use steel or fabric from the pack to repair the most damaged item of clothing or armour the pawn is wearing.</Rucksacks_MendWornApparelDesc>
 	<Rucksacks_MendingRecharging>Nanomender is recharging.</Rucksacks_MendingRecharging>
 	<Rucksacks_NoDamagedWornApparel>No worn apparel is damaged.</Rucksacks_NoDamagedWornApparel>
 	<Rucksacks_NoMendingSuppliesLoaded>No matching mending supplies are loaded.</Rucksacks_NoMendingSuppliesLoaded>
 	<Rucksacks_ReloadMendingRucksack>Reload nanomender</Rucksacks_ReloadMendingRucksack>
-	<Rucksacks_ReloadMendingRucksackDesc>Use carried or nearby steel, cloth, or fabric/leather materials to refill the nanomender rucksack.</Rucksacks_ReloadMendingRucksackDesc>
+	<Rucksacks_ReloadMendingRucksackDesc>Refill the nanomender with steel, cloth or other allowed materials, including leather. The wearer can use supplies from their inventory or nearby stacks.</Rucksacks_ReloadMendingRucksackDesc>
 	<Rucksacks_MendingRucksackFull>Nanomender reserves are full.</Rucksacks_MendingRucksackFull>
 	<Rucksacks_NoReachableMendingSupplies>No reachable steel or fabric.</Rucksacks_NoReachableMendingSupplies>
 	<Rucksacks_WearerCannotMend>Wearer cannot mend apparel right now.</Rucksacks_WearerCannotMend>
@@ -310,17 +310,17 @@
 	<Rucksacks_MendingRucksackNotLow>Nanomender rucksack is not low.</Rucksacks_MendingRucksackNotLow>
 	<Rucksacks_ReloadedMendingRucksack>{0} reloaded the nanomender rucksack.</Rucksacks_ReloadedMendingRucksack>
 	<Rucksacks_RelayLink>Relay link</Rucksacks_RelayLink>
-	<Rucksacks_RelayLinkDesc>Broadcast a short range combat relay link to nearby colonists.</Rucksacks_RelayLinkDesc>
+	<Rucksacks_RelayLinkDesc>Switch the radio relay on or off. An active relay helps colonists within 12 tiles aim faster and shoot more accurately.</Rucksacks_RelayLinkDesc>
 	<Rucksacks_MissingRelayHediff>Missing relay hediff.</Rucksacks_MissingRelayHediff>
 	<Rucksacks_RelayStateActive>active</Rucksacks_RelayStateActive>
 	<Rucksacks_RelayStateOff>off</Rucksacks_RelayStateOff>
 	<Rucksacks_RelayLinkInspect>Relay link: {0} ({1} cells)</Rucksacks_RelayLinkInspect>
 	<Rucksacks_UnstrapPassenger>Unstrap passenger</Rucksacks_UnstrapPassenger>
-	<Rucksacks_UnstrapPassengerDesc>Release the pawn strapped to this medical carry rucksack.</Rucksacks_UnstrapPassengerDesc>
+	<Rucksacks_UnstrapPassengerDesc>Unstrap the passenger from the wearer's back and put them down.</Rucksacks_UnstrapPassengerDesc>
 	<Rucksacks_CarrierCannotReleasePassenger>Carrier cannot release the passenger right now.</Rucksacks_CarrierCannotReleasePassenger>
 	<Rucksacks_NoPawnStrapped>No pawn is strapped to this rucksack.</Rucksacks_NoPawnStrapped>
 	<Rucksacks_StrapPawn>Strap pawn</Rucksacks_StrapPawn>
-	<Rucksacks_StrapPawnDesc>Strap a nearby colonist or prisoner into the medical carry rucksack. A conscious non-prisoner passenger remains able to shoot while being carried.</Rucksacks_StrapPawnDesc>
+	<Rucksacks_StrapPawnDesc>Strap a nearby colonist or prisoner to the wearer's back. A drafted passenger who's fit to fight can shoot while being carried.</Rucksacks_StrapPawnDesc>
 	<Rucksacks_StrappedPassengerInspect>Strapped passenger: {0}</Rucksacks_StrappedPassengerInspect>
 	<Rucksacks_StrappedToCarrier>{0} strapped to {1}.</Rucksacks_StrappedToCarrier>
 	<Rucksacks_UnstrappedFromCarrier>{0} unstrapped from {1}.</Rucksacks_UnstrappedFromCarrier>
@@ -340,19 +340,19 @@
 	<Rucksacks_CouldNotStrapPawn>Could not strap pawn to rucksack.</Rucksacks_CouldNotStrapPawn>
 	<Rucksacks_MountedWeaponNoCeLineOfFire>Mounted weapon has no CE line of fire.</Rucksacks_MountedWeaponNoCeLineOfFire>
 	<Rucksacks_ReloadSupplies>Reload supplies</Rucksacks_ReloadSupplies>
-	<Rucksacks_ReloadSuppliesDesc>Allowed reload supplies for this rucksack.</Rucksacks_ReloadSuppliesDesc>
+	<Rucksacks_ReloadSuppliesDesc>Choose which supplies pawns can use to refill this rucksack.</Rucksacks_ReloadSuppliesDesc>
 	<Rucksacks_ReloadSuppliesTitle>Reload supplies: {0}</Rucksacks_ReloadSuppliesTitle>
 	<Rucksacks_ReloadSupplyDisallowed>This supply is not allowed by the rucksack's reload policy.</Rucksacks_ReloadSupplyDisallowed>
 	<Rucksacks_TurretStateReloading>Reloading ({0}s)</Rucksacks_TurretStateReloading>
 	<Rucksacks_MountedWeaponStatOffset>Mounted turret weapon ({0}): +{1}</Rucksacks_MountedWeaponStatOffset>
 	<Rucksacks_CeTurretFireMode>Turret fire mode: {0}</Rucksacks_CeTurretFireMode>
-	<Rucksacks_CeTurretFireModeDesc>Set the mounted weapon's single, burst, or automatic fire mode.</Rucksacks_CeTurretFireModeDesc>
+	<Rucksacks_CeTurretFireModeDesc>Choose single shots, bursts or automatic fire for the mounted weapon.</Rucksacks_CeTurretFireModeDesc>
 	<Rucksacks_CannotChangeMountedWeapon>The mounted weapon is firing or its wearer cannot operate it.</Rucksacks_CannotChangeMountedWeapon>
 	<Rucksacks_CeTurretAmmoCount>Turret ammunition: {0}/{1}</Rucksacks_CeTurretAmmoCount>
-	<Rucksacks_CeTurretAmmoDesc>Loaded: {0}. Selected: {1}. Select carried ammunition for the mounted weapon.</Rucksacks_CeTurretAmmoDesc>
+	<Rucksacks_CeTurretAmmoDesc>Loaded ammunition — {0}\nSelected ammunition — {1}\nChoose ammunition from the wearer's inventory.</Rucksacks_CeTurretAmmoDesc>
 	<Rucksacks_CeTurretAmmoOption>{0} ({1} carried)</Rucksacks_CeTurretAmmoOption>
 	<Rucksacks_CeReloadTurret>Reload turret ({0}/{1})</Rucksacks_CeReloadTurret>
-	<Rucksacks_CeReloadTurretDesc>Reload or top off the mounted weapon, including while holding fire.</Rucksacks_CeReloadTurretDesc>
+	<Rucksacks_CeReloadTurretDesc>Reload or top up the mounted weapon. You can do this while the turret is holding fire.</Rucksacks_CeReloadTurretDesc>
 	<Rucksacks_CeTurretCannotReload>The weapon is full, already reloading, unavailable, or has no selected ammunition in inventory.</Rucksacks_CeTurretCannotReload>
 	<Rucksacks_UnstrapFromCarrier>Unstrap from carrier</Rucksacks_UnstrapFromCarrier>
 	<Rucksacks_UnstrapFromCarrierDesc>Release this pawn from the medical carry rucksack.</Rucksacks_UnstrapFromCarrierDesc>
@@ -363,5 +363,5 @@
 	<Rucksacks_CannotBoardWithPassenger>{0} cannot safely store their passenger and hand-carried cargo for travel.</Rucksacks_CannotBoardWithPassenger>
 	<Rucksacks_PassengerCouldNotTravel>{0}'s passenger could not be stored for travel and was released.</Rucksacks_PassengerCouldNotTravel>
 	<Rucksacks_StopDroneAttack>Stop attack</Rucksacks_StopDroneAttack>
-	<Rucksacks_StopDroneAttackDesc>Cancel this drone's attack and leave it idle for retargeting or packing.</Rucksacks_StopDroneAttackDesc>
+	<Rucksacks_StopDroneAttackDesc>Stop the attack. The drone will wait for a new target or for a pawn to collect it.</Rucksacks_StopDroneAttackDesc>
 </LanguageData>

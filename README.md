@@ -2,11 +2,13 @@
 
 ![Rucksacks](About/Preview.png)
 
-**Combat Extended compatible.** [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) is the only required mod. Supports RimWorld 1.6 and 1.7.
+**Compatible with Combat Extended (CE).** [Harmony](https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077) is the only required mod. The mod supports RimWorld 1.6 and 1.7.
 
-Originally, I just wanted a way for a pawn to strap another pawn to their back and haul them out of battle without having to put their gun away.
+One of your pawns goes down in a firefight. You send another one to help. Now you've got two pawns out in the open, and the one still standing has both hands full.
 
-After that I kept adding more rucksacks as they made sense to me. There are ten now.
+I just wanted the rescuer to be able to shoot back. That's why I made the medical carry rucksack.
+
+After that, I kept adding rucksacks whenever I thought of something else my pawns could use. Somehow I ended up with ten.
 
 [Source code](https://github.com/gabearro/Rimworld-Rucksacks/tree/master/Source) · [Workshop description](docs/Workshop.txt) · [Gallery](docs/README.md) · [Artwork](Artwork/README.md) · [Report a bug](https://github.com/gabearro/Rimworld-Rucksacks/issues)
 
@@ -24,20 +26,31 @@ for that slot so each rucksack follows the wearer’s body type and facing.
 
 ![Where to make each rucksack](docs/Crafting.png)
 
-## Included Rucksacks
+## The ten rucksacks
 
-- Medical carry rucksack: straps another allied humanlike pawn to the wearer after a short job. The carrier receives a move speed penalty while carrying, and the passenger stays spawned on the map so a conscious drafted passenger can still use weapons from the carrier's position.
-- Portable shield rucksack: deploys through a building-placement style preview into a rotatable 1x3 pass-through cover building. Right-click the deployed shield with a colonist to recover the original wearable rucksack by packing it. Vanilla deconstruction is disabled.
-- Breaching rucksack: deploys a shaped charge onto a structure. Right-click the deployed charge with a colonist to arm a five second countdown, or pack an unarmed charge back into a wearable rucksack. The arming pawn, nearby same-faction allies, and player pawns are forced out of the blast radius while it counts down.
-- Cryo rucksack: single-use emergency stasis pack. It auto-fires when the wearer is downed and near death from blood loss, and can also manually freeze the wearer or another humanlike pawn. Other health conditions, immunity, and needs pause while the stasis thaws, and toxic environmental exposure is blocked until thaw. Thaw frostbite strikes distinct, still-present extremities rather than repeatedly damaging the same part. Wake-up exhaustion empties the Rest need when the pawn has one.
-- Drone rucksack: carries a reloadable three-drone magazine. The wearer deploys one drone at a time, then the selected drone can be ordered to attack a target, races into it, and detonates on impact or when shot down. Attacks can be stopped or retargeted before detonation. Idle drones can be packed back into a worn drone rucksack.
-- Auto-turret rucksack: mounts a carried or equipped ranged weapon onto the rucksack. The mounted weapon contributes mass and its independent market value to the rucksack, can be recovered from a dropped rucksack, and automatically engages hostile pawns and hostile attackable structures. Biocoded guns only work for their coded wearer, including after equipment changes. Forced hostile targets clear when they stop being active threats.
-- Decoy rucksack: launches a target decoy to draw hostile fire, with recharge and dismiss controls.
-- Triage rucksack: carries a limited medicine reserve for emergency stabilization and can be reloaded from medicine.
-- Nanomender rucksack: carries steel and fabric reserves and automatically spends them to repair the wearer's damaged apparel.
-- Relay rucksack: projects a short-range combat relay link to nearby colonists, adding 3 percentage points of shooting accuracy and reducing aiming delay by 20%.
+### Getting your pawns home
 
-## Reload Supplies
+- **Medical carry** — Strap a colonist or prisoner to your pawn's back. The rescuer moves more slowly but can still shoot. The passenger stays on the map, so a drafted colonist who's fit to fight can shoot from the rescuer's position too. The passenger takes most of the damage from shots to the rescuer's back.
+- **Triage** — The pack stabilizes bleeding allies within 7 tiles and in the wearer's line of sight. It starts with the pawn who's losing blood the fastest. You can also choose a patient with **Triage target**. The pack holds 6 charges, and each unit of medicine restores 2.
+- **Cryo** — Freeze the wearer or another humanlike pawn to stop blood loss. The pack can activate on its own if the wearer goes down and is about to bleed out. Each pack works once. While the pawn is frozen, health conditions, immunity and needs pause, and the pawn is protected from toxic exposure. Tending speeds up the thaw. The pawn wakes up exhausted, with hypothermia and frostbite. Frostbite affects separate extremities, and the pawn's Rest bar empties if they have one.
+
+### Cover and decoys
+
+- **Portable shield** — Rotate the preview before placing the shield. The deployed shield provides cover three tiles wide, and pawns can walk through it. Select a colonist and right-click the shield to recover the original rucksack. The standard deconstruction command is disabled. A folded shield reduces damage from shots to the wearer's back.
+- **Decoy** — Launch a target decoy to draw enemy fire for up to 30 seconds. You can dismiss it early, and enemies can destroy it. The pack recharges automatically.
+
+### Charges and drones
+
+- **Breaching** — Attach a shaped charge to a wall or another structure. Select a colonist and right-click the charge to arm it or pack it back up. Arming starts a five-second countdown. The pawn who armed the charge, nearby allies of the same faction and player-controlled pawns move out of the blast radius.
+- **Drone** — Each pack holds 3 kamikaze drones. Deploy one at a time and choose **Attack target**. The drone explodes on impact or if it gets shot down. Use **Stop attack** to leave it idle, then choose another target or use **Recall drone** to send a pawn to collect it. A drone reload pod refills the pack.
+
+### Guns, repairs and a radio
+
+- **Auto-turret** — Mount a gun from the wearer's inventory or use their equipped weapon. The turret automatically fires at hostile pawns and structures it can attack. It drops a forced target when that target stops being a threat. A biocoded gun only works for its owner, even if the rucksack changes hands. The gun adds its mass and market value to the pack. You can recover the gun from a dropped pack.
+- **Nanomender** — Load the pack with steel and fabric. It uses those supplies to repair the wearer's clothes and armour automatically.
+- **Relay** — The relay starts enabled. It increases shooting accuracy by 3 percentage points and reduces aiming delay by 20% for colonists within 12 tiles.
+
+## Reload supplies
 
 Triage and nanomender rucksacks have a per-pack reload-supplies filter, retained
 across save/load and equipment changes. Triage defaults to medicine no pricier
@@ -70,7 +83,7 @@ retain this restriction.
 Reload-pod production bills use the game's normal map, stockpile, item-validity,
 and include-equipped counting options.
 
-## Deployment And Travel
+## Deployment and travel
 
 Deployment jobs retain their original backpack through queuing and save/load,
 and stop if it is removed, destroyed, transferred, or replaced. Older saved
@@ -169,7 +182,7 @@ blocking manual repairs when new damage appears.
 
 ## Hostile AI
 
-Hostile pawns can use selected rucksack behavior instead of carrying dead gear. Raiders can generate and use an auto-turret weapon, launch decoys, deploy shields, deploy and launch drones, and place/arm breaching charges when useful.
+Raiders can arrive with a gun mounted on a shoulder turret and use it in combat. They can also launch decoys, put up shields, send drones after your pawns and place and arm breaching charges.
 
 When a drone mission ends without detonation, raiders retarget their idle drone
 or retrieve it through the normal packing job if reachable. Retrieval also works
@@ -181,7 +194,7 @@ structures even when no standing enemy pawn is nearby.
 
 ## Damage behavior
 
-The mod uses Harmony to adjust pawn damage before it is applied. Rear ranged hits against a pawn wearing the undeployed portable shield rucksack are reduced, and rear ranged hits against a pawn carrying someone in the medical rucksack are split so the strapped passenger takes most of the damage while the carrier takes the remainder.
+The mod uses Harmony to adjust damage from ranged attacks that hit a pawn from behind. A folded shield reduces that damage by 55%. With a medical carry rucksack, the passenger takes 80% of the damage and the rescuer takes the remaining 20%.
 
 Rear-hit direction uses the recorded damage angle, falling back to the attacker's
 position only when no angle is available. Moving after firing does not change
@@ -194,7 +207,7 @@ name, never similarly named vital organs such as the heart.
 
 ## Combat Extended
 
-Combat Extended is supported through a conditional XML patch. When CE is active, rucksacks use CE bulk stats, occupy the CE backpack layer, appear in the loadout category, and use CE's backpack apparel extension. The breaching charge and kamikaze drone swap to CE explosive and fragment comps so detonation uses CE explosive damage, armor penetration, fragmentation, and directional blast handling. The auto-turret rucksack also integrates with CE line-of-fire, fire mode, target mode, and ammo behavior.
+When Combat Extended is active, a conditional XML patch puts rucksacks in the CE backpack slot and loadout category. They use CE's bulk stats and backpack apparel extension. Breaching charges and kamikaze drones use CE's rules for explosive damage, armour penetration, fragmentation and blast direction. The shoulder turret uses CE's line-of-fire checks, fire modes, targeting modes and ammunition system.
 
 Mounted weapons contribute their full CE Bulk to both worn and carried rucksacks.
 Mounting, dismounting, and consuming a mounted weapon refresh CE inventory totals.

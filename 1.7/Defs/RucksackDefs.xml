@@ -9,7 +9,7 @@
 		<ThingDef ParentName="ApparelMakeableBase">
 			<defName>Rucksack_MedicalCarry</defName>
 			<label>medical carry rucksack</label>
-			<description>A reinforced medical rucksack with straps and support framing for carrying a colonist or prisoner. When worn, it lets the wearer strap a pawn to their back; the wearer moves slower while carrying them.</description>
+			<description>A reinforced harness lets the wearer carry a colonist or prisoner on their back and still use a weapon. The wearer moves more slowly while carrying someone. A drafted passenger who's fit to fight can shoot too. The passenger takes most of the damage from shots to the wearer's back.</description>
 			<techLevel>Industrial</techLevel>
 			<graphicData>
 				<texPath>Things/Rucksacks/MedicalCarryRucksack</texPath>
@@ -104,7 +104,7 @@
 		<ThingDef ParentName="ApparelMakeableBase">
 			<defName>Rucksack_PortableShield</defName>
 			<label>portable shield rucksack</label>
-			<description>A compact rucksack that unfolds into a portable ballistic shield. When worn, it can be deployed into nearby cover and later packed back into a wearable rucksack.</description>
+			<description>This rucksack unfolds into a ballistic shield three tiles wide. Pawns can walk through the deployed shield and use it for cover. When folded, it reduces damage from shots to the wearer's back.</description>
 			<techLevel>Industrial</techLevel>
 			<graphicData>
 				<texPath>Things/Rucksacks/PortableShieldRucksack</texPath>
@@ -193,7 +193,7 @@
 	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Breaching</defName>
 		<label>breaching rucksack</label>
-		<description>A demolition rucksack carrying a shaped breaching charge. When worn, it lets the wearer deploy the charge onto a structure, then arm it from the right-click menu for a short countdown.</description>
+		<description>This rucksack holds a shaped charge. Attach the charge to a wall or another structure, then right-click it to arm it or pack it back up. The charge explodes five seconds after you arm it.</description>
 		<techLevel>Industrial</techLevel>
 		<graphicData>
 			<texPath>Things/Rucksacks/BreachingRucksack</texPath>
@@ -279,7 +279,7 @@
 	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Cryo</defName>
 		<label>cryo rucksack</label>
-		<description>A single-use cryogenic stasis pack worn on the back. When the wearer is downed and near death from blood loss, the pack auto-deploys, freezing them in deep stasis until they can be thawed. Can also be used manually to freeze the wearer or another pawn. Consumed on use. Frozen pawns are immune to attacks but vulnerable to kidnap.</description>
+		<description>This single-use pack freezes the wearer or another humanlike pawn to stop blood loss. It can activate automatically if the wearer goes down and is about to bleed out. Frozen pawns are safe from attacks, but raiders can still kidnap them. Tending a frozen pawn speeds up the thaw.</description>
 		<techLevel>Spacer</techLevel>
 		<graphicData>
 			<texPath>Things/Rucksacks/CryoStasisRucksack</texPath>
@@ -370,7 +370,7 @@
 	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Drone</defName>
 		<label>drone rucksack</label>
-		<description>A drone carrier rucksack with a three-drone magazine. When worn, it lets the wearer deploy one controllable explosive drone at a time.</description>
+		<description>This rucksack holds three kamikaze drones. Deploy one at a time and order it to attack a target. You can recall an idle drone or refill an empty pack with a drone reload pod.</description>
 		<techLevel>Industrial</techLevel>
 		<graphicData>
 			<texPath>Things/Rucksacks/DroneRucksack</texPath>
@@ -467,7 +467,7 @@
 	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_AutoTurret</defName>
 		<label>auto turret rucksack</label>
-		<description>A powered rucksack carrying a compact shoulder-mounted auto turret. When worn, it can be configured with a ranged weapon profile and will automatically engage hostile targets.</description>
+		<description>This rucksack carries a shoulder-mounted turret. Mount a ranged weapon from the wearer's inventory or use their equipped weapon. The turret fires at enemies automatically. You can take the gun back by dismounting it.</description>
 		<techLevel>Industrial</techLevel>
 		<graphicData>
 			<texPath>Things/Rucksacks/AutoTurretRucksack</texPath>
@@ -562,7 +562,7 @@
 	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Decoy</defName>
 		<label>decoy rucksack</label>
-		<description>A combat rucksack with a compact deployable target decoy. When worn, it lets the wearer place a lure that hostile shooters can target.</description>
+		<description>This rucksack launches a target decoy to draw enemy fire for up to 30 seconds. You can dismiss the decoy early. The pack recharges automatically.</description>
 		<techLevel>Industrial</techLevel>
 		<graphicData>
 			<texPath>Things/Rucksacks/DecoyRucksack</texPath>
@@ -656,7 +656,7 @@
 	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Triage</defName>
 		<label>triage rucksack</label>
-		<description>A medical rucksack with a compact stabilization kit. When worn, it automatically spends loaded medicine charges to stabilize bleeding nearby allies.</description>
+		<description>This rucksack automatically stabilizes bleeding allies within seven tiles. The wearer needs a clear line of sight to the patient. The pawn losing blood fastest gets treated first. It holds six charges, and each unit of medicine restores two.</description>
 		<techLevel>Industrial</techLevel>
 		<graphicData>
 			<texPath>Things/Rucksacks/TriageRucksack</texPath>
@@ -748,7 +748,7 @@
 	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Mending</defName>
 		<label>nanomender rucksack</label>
-		<description>A utility rucksack carrying a reservoir of cloth, steel, and clothing-mending nanobots. When worn, it spends loaded fabric or steel to sew, weld, and rebuild damaged worn apparel.</description>
+		<description>Nanobots in this rucksack automatically repair the wearer's clothes and armour. Each repair uses steel or fabric from the pack, depending on the item.</description>
 		<techLevel>Industrial</techLevel>
 		<graphicData>
 			<texPath>Things/Rucksacks/MendingRucksack</texPath>
@@ -844,7 +844,7 @@
 	<ThingDef ParentName="ApparelMakeableBase">
 		<defName>Rucksack_Relay</defName>
 		<label>relay rucksack</label>
-		<description>A radio relay rucksack that broadcasts targeting data to nearby colonists, improving coordinated ranged fire while active.</description>
+		<description>This radio relay shares targeting data with nearby colonists. While the relay is active, shooters within 12 tiles of the wearer aim faster and fire more accurately.</description>
 		<techLevel>Industrial</techLevel>
 		<graphicData>
 			<texPath>Things/Rucksacks/RelayRucksack</texPath>
@@ -935,7 +935,7 @@
 	<ThingDef>
 		<defName>Rucksack_DeployedDecoy</defName>
 		<label>target decoy</label>
-		<description>A compact lure deployed from a decoy rucksack. Hostile shooters can target it until it is destroyed or times out.</description>
+		<description>This decoy draws enemy fire for up to 30 seconds. Enemies can destroy it, and you can dismiss it early.</description>
 		<thingClass>Rucksacks.Thing_RucksackDecoy</thingClass>
 		<category>Building</category>
 		<tickerType>Normal</tickerType>
@@ -970,7 +970,7 @@
 		<ThingDef>
 			<defName>Rucksack_LaunchedDecoy</defName>
 			<label>launched target decoy</label>
-			<description>A target decoy in flight from a decoy rucksack.</description>
+			<description>This decoy will draw enemy fire when it lands.</description>
 			<thingClass>Rucksacks.Thing_LaunchedDecoy</thingClass>
 			<category>Building</category>
 			<tickerType>Normal</tickerType>
@@ -1003,7 +1003,7 @@
 		<ThingDef>
 			<defName>Rucksack_DroneReloadPod</defName>
 		<label>drone reload pod</label>
-		<description>A sealed three-drone reload pod for a drone rucksack.</description>
+		<description>This sealed pod contains three kamikaze drones, enough to refill an empty drone rucksack.</description>
 		<thingClass>Rucksacks.Thing_DroneReloadPod</thingClass>
 		<category>Item</category>
 		<useHitPoints>true</useHitPoints>
@@ -1063,7 +1063,7 @@
 	<ThingDef>
 		<defName>Rucksack_KamikazeDrone</defName>
 		<label>kamikaze drone</label>
-		<description>A compact explosive drone deployed from a drone rucksack. It can be ordered to attack a target and will detonate on impact or when shot down.</description>
+		<description>This drone explodes on impact or if it gets shot down. You can stop an attack to choose another target or send a pawn to collect the idle drone.</description>
 		<thingClass>Rucksacks.Thing_KamikazeDrone</thingClass>
 		<category>Building</category>
 		<tickerType>Normal</tickerType>
@@ -1125,7 +1125,7 @@
 	<ThingDef>
 		<defName>Rucksack_AutoTurretMount</defName>
 		<label>auto turret rucksack mount</label>
-		<description>Hidden firing mount used by an auto turret rucksack.</description>
+		<description>This hidden mount lets the rucksack's turret fire the attached weapon.</description>
 		<thingClass>Rucksacks.Thing_AutoTurretRucksackMount</thingClass>
 		<category>Building</category>
 		<altitudeLayer>Item</altitudeLayer>
@@ -1156,7 +1156,7 @@
 	<ThingDef>
 		<defName>Rucksack_DeployedBreachingCharge</defName>
 		<label>breaching charge</label>
-		<description>A shaped explosive charge attached to a structure. Right-click it with a colonist to arm a five second countdown.</description>
+		<description>This shaped charge is attached to a structure. Select a colonist and right-click the charge to arm it or pack it back up. The charge explodes five seconds after you arm it.</description>
 		<thingClass>Rucksacks.Thing_BreachingCharge</thingClass>
 		<category>Item</category>
 		<tickerType>Normal</tickerType>
@@ -1200,7 +1200,7 @@
 	<ThingDef>
 		<defName>Rucksack_DeployedPortableShield</defName>
 		<label>portable shield</label>
-			<description>A deployed portable shield rucksack. It provides cover like a short barricade and can be packed back into a wearable rucksack.</description>
+			<description>This shield provides cover three tiles wide. Pawns can walk through it. Select a colonist and right-click the shield to pack it back into a rucksack.</description>
 			<thingClass>Rucksacks.Building_PortableShield</thingClass>
 		<category>Building</category>
 		<altitudeLayer>Building</altitudeLayer>
@@ -1384,7 +1384,7 @@
 	<HediffDef>
 		<defName>Rucksack_CarryingPassenger</defName>
 		<label>carrying passenger</label>
-		<description>This pawn is carrying another pawn in a medical carry rucksack.</description>
+		<description>This pawn is carrying someone in a medical carry rucksack. The extra weight slows them down, but they can still use their weapon.</description>
 		<isBad>true</isBad>
 		<scenarioCanAdd>false</scenarioCanAdd>
 		<stages>
@@ -1400,7 +1400,7 @@
 		<defName>Rucksack_CryoStasis</defName>
 		<label>cryogenic stasis</label>
 		<labelNoun>cryogenic stasis</labelNoun>
-		<description>This pawn has been placed in deep cryogenic stasis. They are unconscious, immune to bleeding, and untargetable by attacks. Other health conditions, immunity, and needs do not progress during stasis. The stasis decays slowly; doctor tending speeds the thawing process. On thaw, the pawn wakes with hypothermia, frostbite on extremities, and exhaustion.</description>
+		<description>This pawn is unconscious and cannot bleed or be attacked. Injuries, illnesses, immunity and needs stay as they are until the pawn thaws. A doctor can speed up the thaw by tending the pawn. The pawn wakes up exhausted, with hypothermia and frostbite.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<defaultLabelColor>(0.55, 0.85, 1.0)</defaultLabelColor>
 		<initialSeverity>1</initialSeverity>
@@ -1459,7 +1459,7 @@
 	<HediffDef>
 		<defName>Rucksack_TriageStabilized</defName>
 		<label>triage stabilized</label>
-		<description>This pawn has been rapidly stabilized by a triage rucksack, reducing bleeding while the temporary dressing holds.</description>
+		<description>A temporary dressing from a triage rucksack slows this pawn's blood loss.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>
@@ -1482,7 +1482,7 @@
 	<HediffDef>
 		<defName>Rucksack_RelayLinked</defName>
 		<label>relay linked</label>
-		<description>This pawn is receiving short range combat data from a relay rucksack.</description>
+		<description>A nearby relay rucksack is sharing targeting data with this pawn, helping them aim faster and shoot more accurately.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<initialSeverity>1</initialSeverity>
 		<maxSeverity>1</maxSeverity>

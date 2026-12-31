@@ -29,8 +29,18 @@ function group(x,y,s,inner,scaleY=s){add('<g transform="translate('+x+' '+y+') s
 function text(x,y,label,size,weight=600,anchor='middle',fill=C.ink,font='Avenir Next',space=0){
   if(explainer && y>142){
     assert.ok(topic,'Gameplay copy must belong to a single rucksack: '+label);
-    const owner=[[/passenger/i,'MedicalCarry'],[/after arming|fuse/i,'Breaching'],
-      [/reload pod|drone/i,'Drone'],[/folded shield/i,'PortableShield'],[/12 tiles/i,'Relay']];
+    const owner=[
+      [/passenger|carry a pawn/i,'MedicalCarry'],
+      [/allies within 7 tiles|6 charges/i,'Triage'],
+      [/frostbite|freeze a pawn/i,'CryoStasis'],
+      [/folded shield|3 tiles of cover/i,'PortableShield'],
+      [/decoy|30 seconds/i,'Decoy'],
+      [/after (?:arming|you arm)|fuse|breaching charge|5 seconds/i,'Breaching'],
+      [/reload pod|drone|shot down|pod holds/i,'Drone'],
+      [/spare gun|gun back/i,'AutoTurret'],
+      [/steel and fabric|clothes and armour/i,'Mending'],
+      [/12 tiles|aim faster/i,'Relay']
+    ];
     for(const [phrase,key] of owner) if(phrase.test(label))assert.equal(topic,key,label);
   }
   add('<text x="'+x+'" y="'+y+'" fill="'+fill+'" font-family="'+font+', Helvetica Neue, Arial, sans-serif" font-size="'+size+'" text-anchor="'+anchor+'" font-weight="'+weight+'" letter-spacing="'+space+'">'+label.replaceAll('&','&amp;').replaceAll('<','&lt;')+'</text>');
@@ -175,8 +185,8 @@ function three(file,head,topics){
 }
 three('02-Rescue','Getting your pawns home',[
   ['MedicalCarry',['Carry a pawn and','keep shooting.'],'east','Male',['Drafted passengers','can shoot too.']],
-  ['Triage',['Stabilize bleeding','allies within 7 tiles.'],'north','Female',['Holds 6 charges.','Uses medicine.']],
-  ['CryoStasis',['Freeze a pawn to','stop the bleeding.'],'east','Thin',['Single use. Expect','some frostbite.']]
+  ['Triage',['Stabilize bleeding','allies within 7 tiles.'],'north','Female',['Refill all 6 charges','with medicine.']],
+  ['CryoStasis',['Freeze a pawn to','stop the bleeding.'],'east','Thin',['You get one use.','Expect frostbite.']]
 ]);
 function pair(file,head,topics){
   save(file,head,()=>{
@@ -189,7 +199,7 @@ function pair(file,head,topics){
         lines(x,651,summary,48,55);
         rect(x-60,742,120,4,'#ba9c61');
         if(k==='Drone'){
-          gear('DroneRucksackReloadPod',920,818,134);
+          gear('DroneRucksackReloadPod',899,818,134);
           text(1270,797,detail[0],46);
           text(1270,852,detail[1],46,700);
         }else if(k==='Breaching'){
@@ -202,24 +212,24 @@ function pair(file,head,topics){
   });
 }
 pair('03-Shield-and-decoy','Cover and decoys',[
-  ['PortableShield','Portable shield',['Unfold it for 3 tiles of cover.','Right-click to pack it up.'],['Wearing the folded shield','helps protect your back.'],()=>{
+  ['PortableShield','Portable shield',['Unfold it for 3 tiles of cover.','Right-click to pack it up.'],['The folded shield reduces','damage from shots to the back.'],()=>{
     shadow(158,443,108);pack('PortableShield',158,325,289);
     chevrons(318,326,.49,C.light);
     shadow(564,401,188);gear('DeployedPortableShield',564,333,429);
   }],
-  ['Decoy','Target decoy',['Launch a decoy to draw fire','for up to 30 seconds.'],['The decoy pack','recharges on its own.'],()=>{
+  ['Decoy','Target decoy',['Launch a decoy to draw fire','away from your pawns.'],['The decoy lasts up to 30 seconds.','The pack recharges on its own.'],()=>{
     shadow(991,443,113);pack('Decoy',991,325,296);
     chevrons(1176,326,.49,C.light);
     shadow(1374,456,110);gear('DeployedDecoy',1374,320,312);
   }]
 ]);
 pair('04-Charges-and-drones','Charges and drones',[
-  ['Breaching','Breaching charge',['Place a charge on a structure.','Right-click to arm or repack.'],['The charge explodes','5 seconds after arming.'],()=>{
+  ['Breaching','Breaching charge',['Attach a charge to a structure.','Right-click to arm or repack it.'],['The charge explodes','5 seconds after you arm it.'],()=>{
     shadow(199,446,111);pack('Breaching',199,326,300);
     chevrons(380,326,.56,C.light);
     shadow(597,452,113);gear('DeployedBreachingCharge',597,322,305);
   }],
-  ['Drone','Kamikaze drone',['Drones explode on impact','or when shot down.'],['Deploy 1 drone at a time.','3 drones per reload pod.'],()=>{
+  ['Drone','Kamikaze drone',['The drone explodes on impact','or if it’s shot down.'],['Deploy one drone at a time.','Each pod holds 3 drones.'],()=>{
     shadow(995,452,112);pack('Drone',995,322,301);
     chevrons(1181,326,.56,C.light);
     shadow(1397,450,105);gear('KamikazeDrone',1397,310,300);
@@ -227,8 +237,8 @@ pair('04-Charges-and-drones','Charges and drones',[
 ]);
 three('05-Turret-repairs-and-relay','Guns, repairs and a radio',[
   ['AutoTurret',['Mount a spare gun.','It fires on its own.'],'east','Male',['Take the gun back','when you need it.']],
-  ['Mending',['Fixes your pawn’s','clothes and armour.'],'north','Female',['Refill with steel','and fabric.']],
-  ['Relay',['Turn on the relay.','It reaches 12 tiles.'],'east','Female',['Shooters aim faster','and hit more often.']]
+  ['Mending',['Load the pack with','steel and fabric.'],'north','Female',['It fixes your pawn’s','clothes and armour.']],
+  ['Relay',['Keep shooters within','12 tiles of the relay.'],'east','Female',['They’ll aim faster','and hit more often.']]
 ]);
 save('06-Crafting','Where do I make them?',()=>{
   const data=[
