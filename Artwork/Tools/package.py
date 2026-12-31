@@ -18,7 +18,7 @@ assert len(textures)==47
 package('Rucksacks-updated-art.zip',textures)
 source_files=set(Path('Vectors').rglob('*.svg'))|set(Path('Extras/West').glob('*.png'))
 assert len(source_files)==66
-source_files.update(Path('Tools',s)for s in ('draw.js','gear.js','export.js','fitting.cjs','package.json','package-lock.json','verify.cjs','check_art.py','run.sh','sheet.cjs','viewer.html','preview.cjs','placements.json','package.py'))
+source_files.update(Path('Tools',s)for s in ('draw.js','gear.js','export.js','fitting.cjs','package.json','package-lock.json','verify.cjs','check_art.py','run.sh','sheet.cjs','gallery.cjs','viewer.html','preview.cjs','placements.json','package.py'))
 source_files.update(f for f in Path('Preview').glob('*')if f.suffix in ('.png','.svg','.tsv','.html') and not f.name.startswith('.'))
 source_files.add(Path('README.md'))
 package('Rucksacks-vector-sources.zip',source_files|textures,'Rucksacks-Art/')

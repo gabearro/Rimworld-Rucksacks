@@ -8,7 +8,7 @@ Originally, I just wanted a way for a pawn to strap another pawn to their back a
 
 After that I kept adding more rucksacks as they made sense to me. There are ten now.
 
-[Source code](https://github.com/gabearro/Rimworld-Rucksacks/tree/master/Source) · [Workshop description](docs/Workshop.txt) · [Artwork](Artwork/README.md) · [Report a bug](https://github.com/gabearro/Rimworld-Rucksacks/issues)
+[Source code](https://github.com/gabearro/Rimworld-Rucksacks/tree/master/Source) · [Workshop description](docs/Workshop.txt) · [Gallery](docs/README.md) · [Artwork](Artwork/README.md) · [Report a bug](https://github.com/gabearro/Rimworld-Rucksacks/issues)
 
 ## Using a local copy
 

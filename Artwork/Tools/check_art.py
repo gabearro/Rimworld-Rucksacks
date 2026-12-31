@@ -1,7 +1,7 @@
 """Validate shared vector components and the mod's requested texture paths, without writing the game."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
-import sys, re, json, os
+import sys, re, json, os, struct
 
 root=Path(__file__).resolve().parents[1]
 def normalize(e):
@@ -63,7 +63,11 @@ def validate():
     refs.update(re.findall(r'url\(#([\w-]+)\)',attr))
   assert refs<=seen,(svg,refs-seen)
   if 'Vectors' in svg.parts:assert {'Equipment','Silhouette'}<=seen
- assert (root/'About'/'Preview.png').read_bytes()==(root/'Preview'/'Mod-preview.png').read_bytes()
+ cover=(root/'About'/'Preview.png').read_bytes()
+ assert cover==(root/'Preview'/'Mod-preview.png').read_bytes()
+ assert struct.unpack_from('>II',cover,16)==(2560,1432) and len(cover)<1024**2
+ assert (root/'Preview'/'Mod-preview.svg').read_text().count('fill="#24758c"')==1
+ print('Cover uses the same medical blue and renders at 2560 × 1432')
  pngs={p.relative_to(root) for p in (root/'Textures').rglob('*.png')}
  assert len(pngs)==46 and len(list((root/'Vectors').rglob('*.svg')))==56
  return pngs

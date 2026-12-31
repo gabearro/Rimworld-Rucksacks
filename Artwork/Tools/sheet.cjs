@@ -17,9 +17,9 @@ function stamp(k,v,x,y,w,worn=false,b='Male'){
  const id='u'+(++serial);
  add('<g transform="translate('+(x-w/2)+' '+(y-w/2)+') scale('+w/128+')">'+(worn?model(k,v,b,id):sprite(k,v,1,id))+'</g>');
 }
-function page(file,w,h,body){
+function page(file,w,h,body,scale=1){
  doc='';serial=0;body();
- const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+w+'" height="'+h+'" stroke-linecap="round" stroke-linejoin="round">\n'+doc+'</svg>\n';
+ const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" width="'+(w*scale)+'" height="'+(h*scale)+'" stroke-linecap="round" stroke-linejoin="round">\n'+doc+'</svg>\n';
  fs.writeFileSync(out+'/'+file+'.svg',svg);
  fs.writeFileSync(out+'/'+file+'.png',new Resvg(svg,{font:{loadSystemFonts:true}}).render().asPng());
 }
@@ -133,7 +133,7 @@ function cover(){
   const row=[['Breaching',181,439,321],['Relay',1099,413,340],['MedicalCarry',390,451,374],['Drone',891,453,368],['CryoStasis',640,449,438]];
   for(let [k,x,y,w]of row)add('<ellipse cx="'+x+'" cy="'+(y+.407*w)+'" rx="'+(.4*w)+'" ry="'+(.057*w)+'" fill="#273228" opacity=".42"/>');
   for(let [k,x,y,w]of row)stamp(k,'item',x,y,w);
- });
+ },2);
  fs.mkdirSync(path.join(out,'../About'), {recursive:true});
  fs.copyFileSync(path.join(out,'Mod-preview.png'),path.join(out,'../About/Preview.png'));
 }
