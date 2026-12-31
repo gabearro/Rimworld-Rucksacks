@@ -8,6 +8,8 @@ namespace Rucksacks
     {
         private Thing sourceRucksack;
         private Pawn launcher;
+        private ThingDef decoyThingDef;
+        private int decoyLifetimeTicks = 1800;
         private IntVec3 targetCell = IntVec3.Invalid;
         private Vector3 startDrawPos;
         private Vector3 targetDrawPos;
@@ -34,6 +36,8 @@ namespace Rucksacks
         {
             launcher = launcherPawn;
             sourceRucksack = sourceComp?.parent;
+            decoyThingDef = sourceComp?.Props.decoyThingDef;
+            decoyLifetimeTicks = sourceComp?.Props.lifetimeTicks ?? 1800;
             targetCell = landingCell;
             startDrawPos = launcherPawn?.DrawPos ?? Position.ToVector3Shifted();
             targetDrawPos = landingCell.ToVector3Shifted();
@@ -46,6 +50,8 @@ namespace Rucksacks
             base.ExposeData();
             Scribe_References.Look(ref sourceRucksack, "sourceRucksack");
             Scribe_References.Look(ref launcher, "launcher");
+            Scribe_Defs.Look(ref decoyThingDef, "decoyThingDef");
+            Scribe_Values.Look(ref decoyLifetimeTicks, "decoyLifetimeTicks", 1800);
             Scribe_Values.Look(ref targetCell, "targetCell", IntVec3.Invalid);
             Scribe_Values.Look(ref startDrawPos, "startDrawPos");
             Scribe_Values.Look(ref targetDrawPos, "targetDrawPos");
@@ -85,6 +91,12 @@ namespace Rucksacks
             return "Rucksacks_DecoyDeploying".Translate();
         }
 
+        public override void DeSpawn(DestroyMode mode = DestroyMode.Vanish)
+        {
+            GetSourceComp()?.NotifyDecoyGone(this);
+            base.DeSpawn(mode);
+        }
+
         private void ThrowRocketTrail()
         {
             if (!Spawned || Map == null || Find.TickManager.TicksGame % 3 != 0)
@@ -105,46 +117,49 @@ namespace Rucksacks
         private void Land()
         {
             CompDecoyRucksack comp = GetSourceComp();
-            if (comp == null || launcher == null || launcher.Map == null)
+            Map landingMap = Map;
+            ThingDef landingDef = decoyThingDef ?? comp?.Props.decoyThingDef ?? RucksackDefOf.Rucksack_DeployedDecoy;
+            int lifetimeTicks = decoyThingDef != null ? decoyLifetimeTicks : comp?.Props.lifetimeTicks ?? decoyLifetimeTicks;
+            if (landingMap == null || landingDef == null)
             {
                 Destroy(DestroyMode.Vanish);
                 return;
             }
 
             IntVec3 landingCell = targetCell;
-            if (!RucksackUtility.CanDeployDecoyAt(landingCell, launcher.Map, comp.Props.decoyThingDef, out _) &&
-                !TryFindFallbackLandingCell(launcher.Map, comp.Props.decoyThingDef, out landingCell))
+            if (!RucksackUtility.CanDeployDecoyAt(landingCell, landingMap, landingDef, out _) &&
+                !TryFindFallbackLandingCell(landingMap, landingDef, out landingCell))
             {
-                comp.NotifyDecoyGone(this);
+                comp?.NotifyDecoyGone(this);
                 Messages.Message("Rucksacks_DecoyCouldNotDeployLanding".Translate(), MessageTypeDefOf.RejectInput, historical: false);
                 Destroy(DestroyMode.Vanish);
                 return;
             }
 
-            comp.NotifyDecoyGone(this);
-            Thing decoy = ThingMaker.MakeThing(comp.Props.decoyThingDef);
+            comp?.NotifyDecoyGone(this);
+            Thing decoy = ThingMaker.MakeThing(landingDef);
             if (decoy == null)
             {
                 Destroy(DestroyMode.Vanish);
                 return;
             }
 
-            GenSpawn.Spawn(decoy, landingCell, launcher.Map, WipeMode.Vanish);
+            GenSpawn.Spawn(decoy, landingCell, landingMap, WipeMode.Vanish);
             if (decoy.def.CanHaveFaction)
             {
-                decoy.SetFaction(launcher.Faction);
+                decoy.SetFaction(Faction);
             }
 
             if (decoy is Thing_RucksackDecoy rucksackDecoy)
             {
-                rucksackDecoy.InitializeDeployed(launcher, comp);
+                rucksackDecoy.InitializeDeployed(launcher, comp, lifetimeTicks);
             }
             else
             {
-                comp.NotifyDecoyDeployed(decoy);
+                comp?.NotifyDecoyDeployed(decoy);
             }
 
-            FleckMaker.ThrowDustPuff(landingCell.ToVector3Shifted(), launcher.Map, 1.2f);
+            FleckMaker.ThrowDustPuff(landingCell.ToVector3Shifted(), landingMap, 1.2f);
             Destroy(DestroyMode.Vanish);
         }
 

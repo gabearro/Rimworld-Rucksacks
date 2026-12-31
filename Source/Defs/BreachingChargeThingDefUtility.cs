@@ -68,7 +68,9 @@ namespace Rucksacks
             {
                 new CompProperties_BreachingCharge
                 {
+                    packedThingDef = DefDatabase<ThingDef>.GetNamedSilentFail("Rucksack_Breaching"),
                     armTicks = 60,
+                    packTicks = 180,
                     countdownTicks = CountdownTicks,
                     evacuationRadius = EvacuationRadius
                 }

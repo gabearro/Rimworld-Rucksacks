@@ -97,6 +97,11 @@ namespace Rucksacks
         public bool CanDeploy(out string reason)
         {
             reason = null;
+            if (!RucksackUtility.CanUseWornRucksack(Wearer, this))
+            {
+                reason = "Rucksacks_SelectedPawnCannotLaunchDecoy".Translate();
+                return false;
+            }
             if (Props.decoyThingDef == null)
             {
                 reason = "Rucksacks_MissingDecoyThingDef".Translate();

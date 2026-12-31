@@ -26,10 +26,14 @@ namespace Rucksacks
     {
         private int charges = -1;
         private int nextScanTick;
+        private ThingFilter reloadFilter;
 
         public CompProperties_TriageRucksack Props => (CompProperties_TriageRucksack)props;
 
         public Pawn Wearer => parent is Apparel apparel ? apparel.Wearer : null;
+
+        public ThingFilter ReloadFilter => reloadFilter ??
+            (reloadFilter = RucksackReloadPolicyUtility.CreateFilter(RucksackReloadPolicyUtility.IsDefaultMedicine));
 
         public int Charges
         {
@@ -42,6 +46,9 @@ namespace Rucksacks
 
         public bool CanReload => Charges < Props.maxCharges;
 
+        public bool NeedsAutoReload => CanReload &&
+            Props.maxCharges - Charges >= Mathf.Max(1, Props.chargesPerMedicine);
+
         public override void PostPostMake()
         {
             base.PostPostMake();
@@ -53,6 +60,7 @@ namespace Rucksacks
             base.PostExposeData();
             Scribe_Values.Look(ref charges, "triageCharges", -1);
             Scribe_Values.Look(ref nextScanTick, "nextTriageScanTick");
+            Scribe_Deep.Look(ref reloadFilter, "reloadFilter");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 EnsureInitialized();
@@ -107,6 +115,7 @@ namespace Rucksacks
                 reloadCommand.Disable("Rucksacks_NoReachableMedicine".Translate());
             }
             yield return reloadCommand;
+            yield return RucksackReloadPolicyUtility.MakeCommand(parent, ReloadFilter, def => def.IsMedicine);
         }
 
         public void MaintainTriage()
@@ -126,11 +135,7 @@ namespace Rucksacks
 
             if (Charges <= 0)
             {
-                TryReloadFromInventory(showMessages: false);
-                if (Charges <= 0)
-                {
-                    return;
-                }
+                return;
             }
 
             Pawn target = FindBestTriageTarget(wearer);
@@ -176,7 +181,9 @@ namespace Rucksacks
         {
             EnsureInitialized();
             Pawn wearer = Wearer;
-            if (wearer == null || !CanReload)
+            if (!RucksackUtility.CanUseWornRucksack(wearer, this) || !CanReload ||
+                (!showMessages && !NeedsAutoReload) ||
+                wearer.CurJobDef == RucksackDefOf.Rucksack_ReloadTriageRucksack)
             {
                 return false;
             }
@@ -191,22 +198,15 @@ namespace Rucksacks
                 return false;
             }
 
-            if (!ReloadFromMedicine(medicine))
-            {
-                return false;
-            }
-
-            if (showMessages)
-            {
-                Messages.Message("Rucksacks_ReloadedTriageFromCarriedMedicine".Translate(), wearer, MessageTypeDefOf.PositiveEvent, historical: false);
-            }
-            return true;
+            return RucksackUtility.TryStartReloadTriageRucksackJob(wearer, medicine,
+                forced: showMessages, showMessages: showMessages);
         }
 
         public bool ReloadFromMedicine(Thing medicine)
         {
             EnsureInitialized();
-            if (medicine == null || medicine.Destroyed || medicine.stackCount <= 0 || medicine.def == null || !medicine.def.IsMedicine || !CanReload)
+            if (medicine == null || medicine.Destroyed || medicine.stackCount <= 0 || medicine.def == null ||
+                !medicine.def.IsMedicine || !ReloadFilter.Allows(medicine) || !CanReload)
             {
                 return false;
             }
@@ -376,22 +376,7 @@ namespace Rucksacks
 
         private static float BleedRate(Pawn pawn)
         {
-            if (pawn?.health?.hediffSet?.hediffs == null)
-            {
-                return 0f;
-            }
-
-            float bleed = 0f;
-            List<Hediff> hediffs = pawn.health.hediffSet.hediffs;
-            for (int i = 0; i < hediffs.Count; i++)
-            {
-                Hediff hediff = hediffs[i];
-                if (hediff != null && hediff.Bleeding)
-                {
-                    bleed += hediff.BleedRate;
-                }
-            }
-            return bleed;
+            return pawn?.health?.hediffSet?.BleedRateTotal ?? 0f;
         }
 
         public static Thing FindMedicineInInventory(Pawn pawn)
@@ -401,14 +386,18 @@ namespace Rucksacks
                 return null;
             }
 
+            CompTriageRucksack comp = RucksackUtility.GetTriageRucksackComp(pawn);
+            Thing best = null;
             foreach (Thing thing in pawn.inventory.innerContainer)
             {
-                if (thing != null && !thing.Destroyed && thing.stackCount > 0 && thing.def != null && thing.def.IsMedicine)
+                if (thing != null && !thing.Destroyed && thing.stackCount > 0 && thing.def != null && thing.def.IsMedicine &&
+                    (comp == null || comp.ReloadFilter.Allows(thing)) &&
+                    RucksackReloadPolicyUtility.IsPreferred(thing, best, pawn))
                 {
-                    return thing;
+                    best = thing;
                 }
             }
-            return null;
+            return best;
         }
 
         private void EnsureInitialized()

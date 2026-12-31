@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<LanguageData>
+	<Rucksack_MedicalCarry.label>medical carry rucksack</Rucksack_MedicalCarry.label>
+	<Rucksack_MedicalCarry.description>A reinforced medical rucksack with straps and support framing for carrying a colonist or prisoner. When worn, it lets the wearer strap a pawn to their back; the wearer moves slower while carrying them.</Rucksack_MedicalCarry.description>
+	<Rucksack_PortableShield.label>portable shield rucksack</Rucksack_PortableShield.label>
+	<Rucksack_PortableShield.description>A compact rucksack that unfolds into a portable ballistic shield. When worn, it can be deployed into nearby cover and later packed back into a wearable rucksack.</Rucksack_PortableShield.description>
+	<Rucksack_Breaching.label>breaching rucksack</Rucksack_Breaching.label>
+	<Rucksack_Breaching.description>A demolition rucksack carrying a shaped breaching charge. When worn, it lets the wearer deploy the charge onto a structure, then arm it from the right-click menu for a short countdown.</Rucksack_Breaching.description>
+	<Rucksack_Cryo.label>cryo rucksack</Rucksack_Cryo.label>
+	<Rucksack_Cryo.description>A single-use cryogenic stasis pack worn on the back. When the wearer is downed and near death from blood loss, the pack auto-deploys, freezing them in deep stasis until they can be thawed. Can also be used manually to freeze the wearer or another pawn. Consumed on use. Frozen pawns are immune to attacks but vulnerable to kidnap.</Rucksack_Cryo.description>
+	<Rucksack_Drone.label>drone rucksack</Rucksack_Drone.label>
+	<Rucksack_Drone.description>A drone carrier rucksack with a three-drone magazine. When worn, it lets the wearer deploy one controllable explosive drone at a time.</Rucksack_Drone.description>
+	<Rucksack_AutoTurret.label>auto turret rucksack</Rucksack_AutoTurret.label>
+	<Rucksack_AutoTurret.description>A powered rucksack carrying a compact shoulder-mounted auto turret. When worn, it can be configured with a ranged weapon profile and will automatically engage hostile targets.</Rucksack_AutoTurret.description>
+	<Rucksack_Decoy.label>decoy rucksack</Rucksack_Decoy.label>
+	<Rucksack_Decoy.description>A combat rucksack with a compact deployable target decoy. When worn, it lets the wearer place a lure that hostile shooters can target.</Rucksack_Decoy.description>
+	<Rucksack_Triage.label>triage rucksack</Rucksack_Triage.label>
+	<Rucksack_Triage.description>A medical rucksack with a compact stabilization kit. When worn, it automatically spends loaded medicine charges to stabilize bleeding nearby allies.</Rucksack_Triage.description>
+	<Rucksack_Mending.label>nanomender rucksack</Rucksack_Mending.label>
+	<Rucksack_Mending.description>A utility rucksack carrying a reservoir of cloth, steel, and clothing-mending nanobots. When worn, it spends loaded fabric or steel to sew, weld, and rebuild damaged worn apparel.</Rucksack_Mending.description>
+	<Rucksack_Relay.label>relay rucksack</Rucksack_Relay.label>
+	<Rucksack_Relay.description>A radio relay rucksack that broadcasts targeting data to nearby colonists, improving coordinated ranged fire while active.</Rucksack_Relay.description>
+	<Rucksack_DeployedDecoy.label>target decoy</Rucksack_DeployedDecoy.label>
+	<Rucksack_DeployedDecoy.description>A compact lure deployed from a decoy rucksack. Hostile shooters can target it until it is destroyed or times out.</Rucksack_DeployedDecoy.description>
+	<Rucksack_LaunchedDecoy.label>launched target decoy</Rucksack_LaunchedDecoy.label>
+	<Rucksack_LaunchedDecoy.description>A target decoy in flight from a decoy rucksack.</Rucksack_LaunchedDecoy.description>
+	<Rucksack_DroneReloadPod.label>drone reload pod</Rucksack_DroneReloadPod.label>
+	<Rucksack_DroneReloadPod.description>A sealed three-drone reload pod for a drone rucksack.</Rucksack_DroneReloadPod.description>
+	<Rucksack_KamikazeDrone.label>kamikaze drone</Rucksack_KamikazeDrone.label>
+	<Rucksack_KamikazeDrone.description>A compact explosive drone deployed from a drone rucksack. It can be ordered to attack a target and will detonate on impact or when shot down.</Rucksack_KamikazeDrone.description>
+	<Rucksack_AutoTurretMount.label>auto turret rucksack mount</Rucksack_AutoTurretMount.label>
+	<Rucksack_AutoTurretMount.description>Hidden firing mount used by an auto turret rucksack.</Rucksack_AutoTurretMount.description>
+	<Rucksack_DeployedBreachingCharge.label>breaching charge</Rucksack_DeployedBreachingCharge.label>
+	<Rucksack_DeployedBreachingCharge.description>A shaped explosive charge attached to a structure. Right-click it with a colonist to arm a five second countdown.</Rucksack_DeployedBreachingCharge.description>
+	<Rucksack_DeployedPortableShield.label>portable shield</Rucksack_DeployedPortableShield.label>
+	<Rucksack_DeployedPortableShield.description>A deployed portable shield rucksack. It provides cover like a short barricade and can be packed back into a wearable rucksack.</Rucksack_DeployedPortableShield.description>
+</LanguageData>

@@ -1,6 +1,6 @@
 using RimWorld;
-using UnityEngine;
 using Verse;
+using Verse.AI;
 
 namespace Rucksacks
 {
@@ -15,52 +15,39 @@ namespace Rucksacks
         }
     }
 
-    public class CompDeployedPortableShield : ThingComp
+    public class CompDeployedPortableShield : CompPackedRucksack
     {
-        private bool storedQualityValid;
-        private QualityCategory storedQuality = QualityCategory.Normal;
-
         public CompProperties_DeployedPortableShield Props => (CompProperties_DeployedPortableShield)props;
 
-        public override void PostExposeData()
+        public bool CanPack(Pawn pawn, out string reason)
         {
-            base.PostExposeData();
-            Scribe_Values.Look(ref storedQualityValid, "storedQualityValid");
-            Scribe_Values.Look(ref storedQuality, "storedQuality", QualityCategory.Normal);
-        }
-
-        public void StorePackedApparelState(Apparel apparel, Thing shield)
-        {
-            TransferHitPoints(apparel, shield);
-
-            CompQuality quality = apparel?.TryGetComp<CompQuality>();
-            storedQualityValid = quality != null;
-            if (storedQualityValid)
+            reason = null;
+            if (parent.DestroyedOrNull() || !parent.Spawned)
             {
-                storedQuality = quality.Quality;
+                reason = "Rucksacks_PortableShieldInvalid".Translate();
+                return false;
             }
-        }
-
-        public void ApplyPackedApparelState(Apparel apparel, Thing shield)
-        {
-            TransferHitPoints(shield, apparel);
-
-            CompQuality quality = apparel?.TryGetComp<CompQuality>();
-            if (storedQualityValid && quality != null)
+            if (pawn == null || pawn.Dead || pawn.Downed || pawn.InMentalState)
             {
-                quality.SetQuality(storedQuality, ArtGenerationContext.Colony);
+                reason = "Rucksacks_PortableShieldCannotPackPawn".Translate();
+                return false;
             }
-        }
-
-        private static void TransferHitPoints(Thing source, Thing target)
-        {
-            if (source == null || target == null || source.MaxHitPoints <= 0 || target.MaxHitPoints <= 0)
+            if (parent.HostileTo(pawn) || pawn.HostileTo(parent))
             {
-                return;
+                reason = "Rucksacks_CannotPackHostilePortableShield".Translate();
+                return false;
             }
-
-            float hitPointPercent = Mathf.Clamp01((float)source.HitPoints / source.MaxHitPoints);
-            target.HitPoints = Mathf.Clamp(Mathf.RoundToInt(target.MaxHitPoints * hitPointPercent), 1, target.MaxHitPoints);
+            if (Props?.packedThingDef == null)
+            {
+                reason = "Rucksacks_PackPortableShieldMissingRucksackDef".Translate();
+                return false;
+            }
+            if (!pawn.CanReach(parent, PathEndMode.Touch, Danger.Deadly))
+            {
+                reason = "Rucksacks_PackPortableShieldNoPath".Translate();
+                return false;
+            }
+            return true;
         }
     }
 }

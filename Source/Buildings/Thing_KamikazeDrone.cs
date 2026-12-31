@@ -12,6 +12,8 @@ namespace Rucksacks
         private const int RepathIntervalTicks = 90;
 
         private Thing targetThing;
+        private bool targetWasHostile;
+        private bool targetThreatTracked;
         private Thing sourceRucksack;
         private Pawn launcher;
         private Vector3 exactPosition;
@@ -76,6 +78,8 @@ namespace Rucksacks
         {
             base.ExposeData();
             Scribe_References.Look(ref targetThing, "targetThing");
+            Scribe_Values.Look(ref targetWasHostile, "targetWasHostile");
+            Scribe_Values.Look(ref targetThreatTracked, "targetThreatTracked");
             Scribe_References.Look(ref sourceRucksack, "sourceRucksack");
             Scribe_References.Look(ref launcher, "launcher");
             Scribe_Values.Look(ref detonating, "detonating");
@@ -124,19 +128,13 @@ namespace Rucksacks
         protected override void Tick()
         {
             base.Tick();
-            if (detonating || targetThing.DestroyedOrNull())
+            if (detonating)
             {
-                if (targetThing.DestroyedOrNull())
-                {
-                    targetThing = null;
-                    ReleasePath();
-                }
                 return;
             }
-            if (targetThing.Map != Map)
+            if (!CanRetainAttackTarget())
             {
-                targetThing = null;
-                ReleasePath();
+                StopAttack();
                 return;
             }
 
@@ -162,11 +160,17 @@ namespace Rucksacks
                 icon = TexCommand.Attack,
                 action = BeginTargetingAttack
             };
+            yield return attackCommand;
             if (IsLaunched)
             {
-                attackCommand.Disable("Rucksacks_DroneAlreadyAttacking".Translate());
+                yield return new Command_Action
+                {
+                    defaultLabel = "Rucksacks_StopDroneAttack".Translate(),
+                    defaultDesc = "Rucksacks_StopDroneAttackDesc".Translate(),
+                    icon = TexCommand.ClearPrioritizedWork,
+                    action = StopAttack
+                };
             }
-            yield return attackCommand;
         }
 
         public override IEnumerable<FloatMenuOption> GetFloatMenuOptions(Pawn selPawn)
@@ -198,7 +202,7 @@ namespace Rucksacks
         public bool CanPackInto(Pawn pawn, out string reason)
         {
             reason = null;
-            if (pawn == null || pawn.Dead || pawn.Downed)
+            if (pawn == null || pawn.Dead || pawn.Downed || pawn.InMentalState)
             {
                 reason = "Rucksacks_SelectedPawnCannotPackDrone".Translate();
                 return false;
@@ -216,6 +220,11 @@ namespace Rucksacks
             if (!Spawned || pawn.Map != Map)
             {
                 reason = "Rucksacks_DroneNotAvailable".Translate();
+                return false;
+            }
+            if (this.HostileTo(pawn) || pawn.HostileTo(this))
+            {
+                reason = "Rucksacks_CannotPackHostileDrone".Translate();
                 return false;
             }
             CompDroneRucksack comp = RucksackUtility.GetDroneRucksackComp(pawn);
@@ -261,7 +270,10 @@ namespace Rucksacks
             comp.NotifyDroneGone(this);
             packingAway = true;
             Destroy(DestroyMode.Vanish);
-            Messages.Message("Rucksacks_DronePackedIntoRucksack".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent);
+            if (pawn.Faction == Faction.OfPlayer)
+            {
+                Messages.Message("Rucksacks_DronePackedIntoRucksack".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent);
+            }
             return true;
         }
 
@@ -269,8 +281,7 @@ namespace Rucksacks
         {
             if (!detonating && Spawned)
             {
-                Thing instigator = dinfo.HasValue ? dinfo.Value.Instigator : null;
-                if (DetonateNow(instigator))
+                if (DetonateNow())
                 {
                     return;
                 }
@@ -278,7 +289,7 @@ namespace Rucksacks
             base.Kill(dinfo, exactCulprit);
         }
 
-        public bool DetonateNow(Thing instigator)
+        public bool DetonateNow(Thing instigator = null)
         {
             if (detonating || !Spawned || Map == null)
             {
@@ -288,7 +299,8 @@ namespace Rucksacks
             detonating = true;
             Map map = Map;
             IntVec3 cell = Position;
-            Thing blamedThing = instigator ?? (Thing)launcher ?? this;
+            // Ownership does not change when the drone impacts a target or is shot down.
+            Thing blamedThing = (Thing)launcher ?? this;
             GetSourceComp()?.NotifyDroneGone(this);
 
             if (RucksackUtility.TryDetonateCombatExtendedExplosive(this, blamedThing, DirectionForExplosion()))
@@ -387,11 +399,12 @@ namespace Rucksacks
             }
 
             targetThing = target;
+            targetWasHostile = target.HostileTo(this);
+            targetThreatTracked = true;
             ReleasePath();
             if (!TryEnsurePathToTarget(showFailureMessage: showMessages))
             {
-                targetThing = null;
-                ReleasePath();
+                StopAttack();
                 return false;
             }
             if (showMessages)
@@ -403,36 +416,67 @@ namespace Rucksacks
 
         private bool CanAttackTarget(Thing target)
         {
-            return target != null &&
+            return !Destroyed && Spawned && !detonating && target != null &&
                 target != this &&
                 !target.Destroyed &&
                 target.Spawned &&
                 target.Map == Map &&
-                !target.Position.Fogged(Map);
+                !target.Position.Fogged(Map) &&
+                (!target.HostileTo(this) || IsActiveHostileTarget(target));
+        }
+
+        private bool IsActiveHostileTarget(Thing target)
+        {
+            return target.HostileTo(this) &&
+                (!(target is Pawn pawn) || (!pawn.Dead && !pawn.Downed));
+        }
+
+        private bool CanRetainAttackTarget()
+        {
+            if (!CanAttackTarget(targetThing))
+            {
+                return false;
+            }
+
+            if (!targetThreatTracked)
+            {
+                // Older saves lack target history. Treat pawn missions conservatively
+                // while retaining deliberate attacks on neutral objects.
+                targetWasHostile = targetThing is Pawn;
+                targetThreatTracked = true;
+            }
+            targetWasHostile |= targetThing.HostileTo(this);
+            return !targetWasHostile || IsActiveHostileTarget(targetThing);
+        }
+
+        public void StopAttack()
+        {
+            if (detonating)
+            {
+                return;
+            }
+            targetThing = null;
+            targetWasHostile = false;
+            targetThreatTracked = false;
+            ReleasePath();
         }
 
         private void MoveTowardTarget()
         {
             if (ReachedTarget())
             {
-                DetonateNow(targetThing);
+                DetonateNow();
                 return;
             }
             if (!TryEnsurePathToTarget(showFailureMessage: false))
             {
                 if (CanDetonateFromCurrentPosition())
                 {
-                    DetonateNow(targetThing);
+                    DetonateNow();
                     return;
                 }
 
-                if (TryStepAroundBlockedPath())
-                {
-                    return;
-                }
-
-                targetThing = null;
-                ReleasePath();
+                StopAttack();
                 return;
             }
 
@@ -442,11 +486,11 @@ namespace Rucksacks
                 {
                     if (ReachedTarget() || CanDetonateFromCurrentPosition())
                     {
-                        DetonateNow(targetThing);
+                        DetonateNow();
                     }
                     else
                     {
-                        TryStepAroundBlockedPath();
+                        ReleasePath();
                     }
                     return;
                 }
@@ -474,7 +518,7 @@ namespace Rucksacks
                 nextPathCell = IntVec3.Invalid;
                 if (ReachedTarget())
                 {
-                    DetonateNow(targetThing);
+                    DetonateNow();
                 }
                 return;
             }
@@ -490,9 +534,7 @@ namespace Rucksacks
                 return;
             }
 
-            map.thingGrid.Deregister(this);
             Position = nextCell;
-            map.thingGrid.Register(this);
             exactPosition = nextCell.ToVector3Shifted();
         }
 
@@ -504,7 +546,11 @@ namespace Rucksacks
             }
             if (nextPathCell.IsValid && nextPathCell != Position)
             {
-                return true;
+                if (CanMoveToPathCell(nextPathCell))
+                {
+                    return true;
+                }
+                ReleasePath();
             }
 
             int ticksGame = Find.TickManager.TicksGame;
@@ -519,7 +565,8 @@ namespace Rucksacks
             ReleasePath();
             TraverseParms traverseParms = DroneTraverseParms();
             LocalTargetInfo target = new LocalTargetInfo(targetThing);
-            if (!Map.reachability.CanReach(Position, target, PathEndMode.Touch, traverseParms))
+            PathEndMode endMode = targetThing is Building ? PathEndMode.Touch : PathEndMode.OnCell;
+            if (!Map.reachability.CanReach(Position, target, endMode, traverseParms))
             {
                 if (showFailureMessage)
                 {
@@ -528,7 +575,7 @@ namespace Rucksacks
                 return false;
             }
 
-            PawnPath path = Map.pathFinder.FindPathNow(Position, target, traverseParms, peMode: PathEndMode.Touch);
+            PawnPath path = Map.pathFinder.FindPathNow(Position, target, traverseParms, peMode: endMode);
             if (path == null || !path.Found)
             {
                 path?.ReleaseToPool();
@@ -555,7 +602,7 @@ namespace Rucksacks
                 {
                     continue;
                 }
-                if (!CanMoveThroughPathCell(cell))
+                if (!CanMoveToPathCell(cell))
                 {
                     ReleasePath();
                     return false;
@@ -568,98 +615,73 @@ namespace Rucksacks
             return false;
         }
 
-        private bool TryStepAroundBlockedPath()
+        private bool CanMoveToPathCell(IntVec3 cell)
         {
-            if (targetThing.DestroyedOrNull() || targetThing.Map != Map || Map == null)
+            if (!CanMoveThroughPathCell(cell))
             {
                 return false;
             }
-
-            IntVec3 bestCell = IntVec3.Invalid;
-            float bestDistance = float.MaxValue;
-            for (int dx = -1; dx <= 1; dx++)
+            if (cell.x != Position.x && cell.z != Position.z)
             {
-                for (int dz = -1; dz <= 1; dz++)
-                {
-                    if (dx == 0 && dz == 0)
-                    {
-                        continue;
-                    }
-
-                    IntVec3 cell = new IntVec3(Position.x + dx, Position.y, Position.z + dz);
-                    if (!CanMoveThroughPathCell(cell))
-                    {
-                        continue;
-                    }
-
-                    float distance = DistanceToTargetRect(cell.ToVector3Shifted());
-                    if (distance < bestDistance)
-                    {
-                        bestDistance = distance;
-                        bestCell = cell;
-                    }
-                }
+                return CanMoveThroughPathCell(new IntVec3(cell.x, Position.y, Position.z)) &&
+                    CanMoveThroughPathCell(new IntVec3(Position.x, Position.y, cell.z));
             }
-
-            if (!bestCell.IsValid)
-            {
-                ReleasePath();
-                return false;
-            }
-
-            ReleasePath();
-            MoveToCell(bestCell);
-            nextRepathTick = Find.TickManager.TicksGame;
             return true;
         }
 
         private bool CanMoveThroughPathCell(IntVec3 cell)
         {
-            if (!cell.InBounds(Map) || cell.Fogged(Map))
+            if (!cell.InBounds(Map) || cell.Fogged(Map) || !cell.WalkableByNormal(Map))
             {
                 return false;
             }
 
             Building edifice = cell.GetEdifice(Map);
-            return edifice == null || edifice is Building_Door;
+            return !(edifice is Building_Door door) || door.Open;
         }
 
         private bool ReachedTarget()
         {
-            if (targetThing.DestroyedOrNull() || targetThing.Map != Map)
+            if (targetThing.DestroyedOrNull() || !targetThing.Spawned || targetThing.Map != Map || Map == null)
             {
                 return false;
             }
 
-            Vector3 delta = targetThing.DrawPos - DrawPos;
-            delta.y = 0f;
-            if (delta.magnitude <= (DroneProps?.impactRadius ?? 0.45f))
-            {
-                return true;
-            }
-
-            CellRect rect = targetThing.OccupiedRect();
-            return Position.x >= rect.minX - 1 &&
-                Position.x <= rect.maxX + 1 &&
-                Position.z >= rect.minZ - 1 &&
-                Position.z <= rect.maxZ + 1;
+            return DistanceToImpactTarget() <= Mathf.Max(0.01f, DroneProps?.impactRadius ?? 0.45f) &&
+                HasImpactLineOfSight();
         }
 
         private bool CanDetonateFromCurrentPosition()
         {
-            if (targetThing.DestroyedOrNull() || targetThing.Map != Map || Map == null)
+            if (targetThing.DestroyedOrNull() || !targetThing.Spawned || targetThing.Map != Map || Map == null)
             {
                 return false;
             }
 
             float triggerRadius = DetonationFallbackRadius();
-            if (triggerRadius <= 0f || DistanceToTargetRect() > triggerRadius)
+            if (triggerRadius <= 0f || DistanceToImpactTarget() > triggerRadius)
             {
                 return false;
             }
 
+            return HasImpactLineOfSight();
+        }
+
+        private float DistanceToImpactTarget()
+        {
+            if (targetThing is Building)
+            {
+                return DistanceToTargetRect();
+            }
+            Vector3 delta = targetThing.DrawPos - DrawPos;
+            delta.y = 0f;
+            return delta.magnitude;
+        }
+
+        private bool HasImpactLineOfSight()
+        {
             return Position == targetThing.Position ||
-                GenSight.LineOfSight(Position, targetThing.Position, Map, skipFirstCell: true);
+                GenSight.LineOfSightToThing(Position, targetThing, Map, skipFirstCell: true);
         }
 
         private float DetonationFallbackRadius()
@@ -691,7 +713,7 @@ namespace Rucksacks
 
         private TraverseParms DroneTraverseParms()
         {
-            return TraverseParms.For(TraverseMode.PassDoors, Danger.Deadly);
+            return TraverseParms.For(TraverseMode.NoPassClosedDoors, Danger.Deadly);
         }
 
         private void ReleasePath()
@@ -760,7 +782,7 @@ namespace Rucksacks
                     Vector3 impactVector = pawn.DrawPos - originVector;
                     impactVector.y = 0f;
                     float angle = impactVector.sqrMagnitude > 0.001f ? impactVector.AngleFlat() : -1f;
-                    pawn.TakeDamage(new DamageInfo(DamageDefOf.Cut, damage, armorPenetration, angle, instigator));
+                    pawn.TakeDamage(new DamageInfo(DamageDefOf.Bullet, damage, armorPenetration, angle, instigator));
                 }
                 fragmentsLeft -= hitCount;
             }

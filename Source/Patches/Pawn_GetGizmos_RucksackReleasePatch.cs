@@ -24,10 +24,10 @@ namespace Rucksacks
             if (carrierComp?.HasPassenger == true)
             {
                 Pawn carrier = carrierComp.Wearer;
-                string label = "Unstrap from carrier";
+                string label = "Rucksacks_UnstrapFromCarrier".Translate();
                 string desc = carrier == null
-                    ? "Release this pawn from the medical carry rucksack."
-                    : "Order " + carrier.LabelShortCap + " to release this pawn from the medical carry rucksack.";
+                    ? "Rucksacks_UnstrapFromCarrierDesc".Translate()
+                    : "Rucksacks_UnstrapFromNamedCarrierDesc".Translate(carrier.LabelShortCap);
                 yield return RucksackUtility.MakeReleasePassengerCommand(carrierComp, label, desc);
             }
         }

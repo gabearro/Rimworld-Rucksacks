@@ -8,7 +8,7 @@ namespace Rucksacks
     public class HediffCompProperties_CryoOnRemoved : HediffCompProperties
     {
         public float wakeHypothermiaSeverity = 0.4f;
-        public float wakeSleepDeprivationSeverity = 0.5f;
+        public float wakeRestLevel = 0f;
         public int wakeFrostbiteCountMin = 3;
         public int wakeFrostbiteCountMax = 5;
         public int wakeFrostbiteDamageMin = 2;
@@ -102,12 +102,10 @@ namespace Rucksacks
                 pawn.health.AddHediff(h);
             }
 
-            HediffDef sleepDef = DefDatabase<HediffDef>.GetNamedSilentFail("SleepDeprivation");
-            if (sleepDef != null)
+            if (pawn.needs?.rest != null)
             {
-                Hediff sleep = HediffMaker.MakeHediff(sleepDef, pawn);
-                sleep.Severity = Props.wakeSleepDeprivationSeverity;
-                pawn.health.AddHediff(sleep);
+                pawn.needs.rest.CurLevelPercentage = Mathf.Min(pawn.needs.rest.CurLevelPercentage,
+                    Mathf.Clamp01(Props.wakeRestLevel));
             }
 
             DamageDef frostbiteDef = DefDatabase<DamageDef>.GetNamedSilentFail("Frostbite") ?? DamageDefOf.Frostbite;
@@ -122,10 +120,18 @@ namespace Rucksacks
             RucksackUtility.BeginCryoWakeDamage(pawn);
             try
             {
-                for (int i = 0; i < count; i++)
+                int hits = 0;
+                while (hits < count && extremities.Count > 0 && !pawn.Dead && !pawn.Destroyed)
                 {
-                    BodyPartRecord part = extremities[Rand.Range(0, extremities.Count)];
+                    int index = Rand.Range(0, extremities.Count);
+                    BodyPartRecord part = extremities[index];
+                    extremities.RemoveAt(index);
+                    if (!IsPartPresent(pawn, part))
+                    {
+                        continue;
+                    }
                     int damage = Rand.RangeInclusive(Props.wakeFrostbiteDamageMin, Props.wakeFrostbiteDamageMax);
+                    hits++;
                     pawn.TakeDamage(new DamageInfo(frostbiteDef, damage, 0f, -1f, null, part));
                 }
             }
@@ -133,6 +139,18 @@ namespace Rucksacks
             {
                 RucksackUtility.EndCryoWakeDamage(pawn);
             }
+        }
+
+        private static bool IsPartPresent(Pawn pawn, BodyPartRecord part)
+        {
+            for (BodyPartRecord current = part; current != null; current = current.parent)
+            {
+                if (pawn.health.hediffSet.PartIsMissing(current))
+                {
+                    return false;
+                }
+            }
+            return part != null;
         }
 
         private static List<BodyPartRecord> GetExtremityParts(Pawn pawn)
@@ -145,7 +163,7 @@ namespace Rucksacks
                     continue;
                 }
                 string name = part.def.defName.ToLowerInvariant();
-                if (name.Contains("finger") || name.Contains("toe") || name.Contains("ear") || name.Contains("nose"))
+                if (name == "finger" || name == "toe" || name == "ear" || name == "nose")
                 {
                     result.Add(part);
                 }

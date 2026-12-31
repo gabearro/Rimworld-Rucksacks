@@ -4,7 +4,7 @@
 	<Rucksack_CarryingPassenger.description>This pawn is carrying another pawn in a medical carry rucksack.</Rucksack_CarryingPassenger.description>
 	<Rucksack_CryoStasis.label>cryogenic stasis</Rucksack_CryoStasis.label>
 	<Rucksack_CryoStasis.labelNoun>cryogenic stasis</Rucksack_CryoStasis.labelNoun>
-	<Rucksack_CryoStasis.description>This pawn has been placed in deep cryogenic stasis. They are unconscious, immune to bleeding, and untargetable by attacks. The stasis decays slowly; doctor tending speeds the thawing process. On thaw, the pawn wakes with hypothermia, frostbite on extremities, and exhaustion.</Rucksack_CryoStasis.description>
+	<Rucksack_CryoStasis.description>This pawn has been placed in deep cryogenic stasis. They are unconscious, immune to bleeding, and untargetable by attacks. Other health conditions, immunity, and needs do not progress during stasis. The stasis decays slowly; doctor tending speeds the thawing process. On thaw, the pawn wakes with hypothermia, frostbite on extremities, and exhaustion.</Rucksack_CryoStasis.description>
 	<Rucksack_CryoStasis.stages.0.label>thawing</Rucksack_CryoStasis.stages.0.label>
 	<Rucksack_CryoStasis.stages.1.label>frozen</Rucksack_CryoStasis.stages.1.label>
 	<Rucksack_TriageStabilized.label>triage stabilized</Rucksack_TriageStabilized.label>

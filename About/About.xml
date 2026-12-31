@@ -3,8 +3,10 @@
 	<packageId>gabriel.rucksacks</packageId>
 	<name>Rucksacks</name>
 	<author>gabriel</author>
+	<url>https://github.com/gabearro/Rimworld-Rucksacks</url>
 	<supportedVersions>
 		<li>1.6</li>
+		<li>1.7</li>
 	</supportedVersions>
 	<modDependencies>
 		<li>
@@ -19,5 +21,39 @@
 		<li>CETeam.CombatExtended</li>
 		<li>SmashPhil.VehicleFramework</li>
 	</loadAfter>
-	<description>Adds colonist-wearable rucksacks with tactical special actions: medical carry, portable shield, breaching charge, cryo stasis, drone, auto-turret, decoy, triage, nanomender, and relay packs. Includes hostile AI support, Combat Extended compatibility, reusable deployed gear where appropriate, and backpack-layer behavior for RimWorld 1.6.</description>
+	<description>Combat Extended compatible. Harmony is the only required mod.
+
+Originally, I just wanted a way for a pawn to strap another pawn to their back and haul them out of battle without having to put their gun away.
+
+After that I kept adding more rucksacks as they made sense to me. There are ten now.
+
+Either tailoring bench (Complex clothing)
+
+• Medical carry — Strap a pawn to your back and keep shooting. If they can still fight, you can draft them and they can shoot too.
+• Triage — Keep it stocked with medicine and it'll automatically stabilize bleeding allies nearby.
+
+Machining table (Machining)
+
+• Portable shield — Unfold three tiles of cover your pawns can walk through. Right-click the shield to pack it back up.
+• Drone — Deploy one of three kamikaze drones. Send it after a target or recall it while idle. Refill the pack with a drone reload pod.
+• Decoy — Launch a target decoy to draw fire. Dismiss it or let it expire. The pack recharges on its own.
+• Auto-turret — Mount a spare gun on your shoulder. It fires at hostiles automatically.
+
+Machining table (IEDs)
+
+• Breaching — Stick a breaching charge on a structure. Right-click to pack it up or arm the five-second fuse.
+
+Machining table (Microelectronics)
+
+• Nanomender — Repair worn gear automatically using steel and fabric.
+• Relay — Help nearby shooters aim faster and fire more accurately.
+
+Fabrication bench (Cryptosleep casket)
+
+• Cryo — Freeze the wearer or another pawn. It can trigger automatically if the wearer goes down and is about to bleed out. Single use.
+
+Raiders can use the shields, drones, decoys, turrets and breaching charges too.
+
+Source code on GitHub
+https://github.com/gabearro/Rimworld-Rucksacks</description>
 </ModMetaData>

@@ -115,6 +115,12 @@ namespace Rucksacks
         {
             sourceDirection = Vector3.zero;
 
+            if (dinfo.Angle >= 0f)
+            {
+                sourceDirection = -Vector3Utility.FromAngleFlat(dinfo.Angle).Yto0();
+                return sourceDirection.sqrMagnitude > 0.001f;
+            }
+
             Thing instigator = dinfo.Instigator;
             if (instigator != null && instigator.Spawned && instigator.Map == pawn.Map && instigator != pawn)
             {
@@ -123,12 +129,6 @@ namespace Rucksacks
                 {
                     return true;
                 }
-            }
-
-            if (dinfo.Angle >= 0f)
-            {
-                sourceDirection = -Vector3Utility.FromAngleFlat(dinfo.Angle).Yto0();
-                return sourceDirection.sqrMagnitude > 0.001f;
             }
 
             return false;

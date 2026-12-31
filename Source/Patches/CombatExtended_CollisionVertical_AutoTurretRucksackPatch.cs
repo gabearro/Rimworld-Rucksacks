@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
 using Verse;
@@ -13,6 +14,9 @@ namespace Rucksacks
 
         private static CombatExtendedCollisionVerticalAccessors accessors;
         private static bool accessorsResolved;
+
+        // Harmony otherwise falls back to an untargeted patch when this optional mod is absent.
+        public static bool Prepare() => TargetMethods().Any();
 
         public static IEnumerable<MethodBase> TargetMethods()
         {

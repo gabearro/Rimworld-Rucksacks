@@ -18,7 +18,12 @@ namespace Rucksacks
             {
                 return;
             }
-            comp.TryStashPassengerForCarrierDespawn(mode);
+            if (mode == DestroyMode.Vanish && !comp.TryStashPassengerForCarrierDespawn(mode))
+            {
+                comp.ReleasePassenger(__instance, forced: true);
+                Messages.Message("Rucksacks_PassengerCouldNotTravel".Translate(__instance.LabelShortCap), __instance,
+                    MessageTypeDefOf.RejectInput, historical: false);
+            }
         }
     }
 
@@ -32,11 +37,11 @@ namespace Rucksacks
                 return;
             }
             CompMedicalCarryRucksack comp = RucksackUtility.GetMedicalCarryComp(__instance);
-            if (comp == null || !comp.PassengerStored)
+            if (comp?.PassengerStored == true)
             {
-                return;
+                comp.UnstashPassengerAtCarrier();
             }
-            comp.UnstashPassengerAtCarrier();
+            RucksackPassengerReleaseUtility.TryReleaseDetachedPassenger(__instance);
         }
     }
 }

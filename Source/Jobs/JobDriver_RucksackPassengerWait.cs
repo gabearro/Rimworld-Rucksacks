@@ -32,6 +32,7 @@ namespace Rucksacks
                 RucksackDebug.Trace("PassengerWait init pawn=" + RucksackDebug.PawnSummary(pawn) +
                     " carrier=" + RucksackDebug.PawnSummary(TargetPawnA));
                 pawn.pather?.StopDead();
+                RucksackPassengerCombatUtility.TryAutoAttack(pawn, TargetPawnA);
             };
             wait.tickAction = () =>
             {
@@ -39,6 +40,10 @@ namespace Rucksacks
                     "PassengerWait tick pawn=" + RucksackDebug.PawnSummary(pawn) +
                     " carrier=" + RucksackDebug.PawnSummary(TargetPawnA));
                 pawn.pather?.StopDead();
+                if (pawn.IsHashIntervalTick(4))
+                {
+                    RucksackPassengerCombatUtility.TryAutoAttack(pawn, TargetPawnA);
+                }
             };
             yield return wait;
         }

@@ -90,7 +90,10 @@ namespace Rucksacks
                         " passenger=" + RucksackDebug.PawnSummary(carriedPawn));
                 }
                 RucksackUtility.UnregisterMountedPassenger(this, carriedPawn);
-                RemoveCarrierHediff(wearer);
+                if (!(wearer?.carryTracker?.CarriedThing is Pawn))
+                {
+                    RemoveCarrierHediff(wearer);
+                }
                 carriedPawn = null;
                 return;
             }
@@ -98,9 +101,12 @@ namespace Rucksacks
             PawnFlyer activeFlyer = null;
             bool carrierFlying = wearer != null && RucksackUtility.TryGetActiveCarrierFlyer(wearer, out activeFlyer);
             Map carrierMap = carrierFlying ? activeFlyer.Map : wearer?.Map;
-            if (wearer == null || wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed ||
+            if (wearer == null || wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || wearer.InMentalState ||
                 (!wearer.Spawned && !carrierFlying) ||
-                !carriedPawn.Spawned || carrierMap == null || carriedPawn.Map != carrierMap)
+                !carriedPawn.Spawned || carrierMap == null || carriedPawn.Map != carrierMap ||
+                (wearer.Faction != carriedPawn.Faction && !carriedPawn.IsPrisonerOfColony) ||
+                (!carriedPawn.Downed && carriedPawn.HostileTo(wearer)) ||
+                RucksackUtility.GetMedicalCarryComp(carriedPawn)?.HasPassenger == true)
             {
                 RucksackDebug.Trace("MaintainCarry releasing invalid mounted state carrier=" + RucksackDebug.PawnSummary(wearer) +
                     " passenger=" + RucksackDebug.PawnSummary(carriedPawn));
@@ -188,26 +194,23 @@ namespace Rucksacks
 
         public void ReleasePassenger(Pawn carrier, bool forced = false)
         {
+            carrier = carrier ?? Wearer ?? carriedPawn?.CarriedBy;
+            bool releaseDeferred = false;
             if (passengerStored && carriedPawn != null)
             {
-                Pawn carryHolder = carrier ?? Wearer;
-                if (carryHolder?.carryTracker?.innerContainer?.Contains(carriedPawn) == true)
-                {
-                    carryHolder.carryTracker.innerContainer.Remove(carriedPawn);
-                }
-                if (!carriedPawn.Spawned && carryHolder != null && carryHolder.Spawned && carryHolder.Map != null)
-                {
-                    GenSpawn.Spawn(carriedPawn, carryHolder.Position, carryHolder.Map);
-                }
+                releaseDeferred = !RucksackPassengerReleaseUtility.TryReleaseStoredPassenger(carrier, carriedPawn);
                 passengerStored = false;
-                RucksackDebug.Trace("ReleasePassenger restored stashed passenger carrier=" + RucksackDebug.PawnSummary(carryHolder) +
+                RucksackDebug.Trace("ReleasePassenger restored stashed passenger carrier=" + RucksackDebug.PawnSummary(carrier) +
                     " passenger=" + RucksackDebug.PawnSummary(carriedPawn));
             }
 
             if (!HasPassenger)
             {
                 RucksackDebug.Trace("ReleasePassenger ignored; no passenger carrier=" + RucksackDebug.PawnSummary(carrier));
-                RemoveCarrierHediff(carrier);
+                if (!(carrier?.carryTracker?.CarriedThing is Pawn))
+                {
+                    RemoveCarrierHediff(carrier);
+                }
                 carriedPawn = null;
                 return;
             }
@@ -219,7 +222,14 @@ namespace Rucksacks
             carriedPawn = null;
             RucksackUtility.UnregisterMountedPassenger(this, passenger);
             RucksackUtility.EndPassengerVisualFollow(passenger);
-            RemoveCarrierHediff(carrier);
+            if (!releaseDeferred)
+            {
+                RemoveCarrierHediff(carrier);
+            }
+            else
+            {
+                AddCarrierHediff(carrier);
+            }
             RucksackUtility.EndStrapLock(carrier, passenger);
             RucksackUtility.ReleasePassengerCarriedJob(passenger);
 
@@ -248,6 +258,12 @@ namespace Rucksacks
             {
                 Messages.Message("Rucksacks_UnstrappedFromCarrier".Translate(passenger.LabelShortCap, carrier.LabelShortCap), new LookTargets(carrier, passenger), MessageTypeDefOf.PositiveEvent);
             }
+        }
+
+        public void Notify_PassengerJoinedCaravan()
+        {
+            passengerStored = false;
+            ReleasePassenger(Wearer, forced: true);
         }
 
         private void BeginTargetingPassenger(Pawn wearer)
@@ -289,7 +305,6 @@ namespace Rucksacks
                     RucksackDebug.Trace("Carrier accepted strap job carrier=" + RucksackDebug.PawnSummary(wearer) +
                         " passenger=" + RucksackDebug.PawnSummary(passenger) +
                         " job=" + RucksackDebug.JobSummary(job));
-                    RucksackUtility.BeginStrapLock(wearer, passenger);
                 }
                 else
                 {
@@ -345,9 +360,13 @@ namespace Rucksacks
             return TryStashPassengerForCarrierContainer("carrier despawn");
         }
 
-        public bool TryStashPassengerForCarrierContainer(string reason)
+        public bool TryPreparePassengerStorage()
         {
-            if (!HasPassenger || passengerStored)
+            if (passengerStored)
+            {
+                return true;
+            }
+            if (!HasPassenger)
             {
                 return false;
             }
@@ -362,24 +381,59 @@ namespace Rucksacks
             Thing currentlyCarried = wearer.carryTracker.CarriedThing;
             if (currentlyCarried != null && currentlyCarried != passenger)
             {
-                RucksackDebug.Trace("StashPassenger aborted; carryTracker occupied carrier=" + RucksackDebug.PawnSummary(wearer) +
-                    " passenger=" + RucksackDebug.PawnSummary(passenger) +
-                    " carrying=" + currentlyCarried);
+                bool movedToInventory = !(currentlyCarried is Pawn) && wearer.inventory?.innerContainer != null &&
+                    wearer.inventory.innerContainer.TryAddOrTransfer(currentlyCarried, canMergeWithExistingStacks: false);
+                if (!movedToInventory)
+                {
+                    Map dropMap = wearer.MapHeld ?? passenger.MapHeld;
+                    IntVec3 dropCell = wearer.Spawned ? wearer.Position : passenger.PositionHeld;
+                    if (dropMap == null || !dropCell.IsValid || !dropCell.InBounds(dropMap) ||
+                        !wearer.carryTracker.innerContainer.TryDrop(currentlyCarried, dropCell, dropMap, ThingPlaceMode.Near, out _))
+                    {
+                        return false;
+                    }
+                }
+            }
+            return wearer.carryTracker.innerContainer.Contains(passenger) ||
+                wearer.carryTracker.innerContainer.CanAcceptAnyOf(passenger, canMergeWithExistingStacks: false);
+        }
+
+        public bool TryStashPassengerForCarrierContainer(string reason)
+        {
+            if (!HasPassenger || passengerStored || !TryPreparePassengerStorage())
+            {
                 return false;
             }
+
+            Pawn wearer = Wearer;
+            Pawn passenger = carriedPawn;
 
             RucksackDebug.Trace("StashPassengerForCarrierContainer reason=" + reason +
                 " carrier=" + RucksackDebug.PawnSummary(wearer) +
                 " passenger=" + RucksackDebug.PawnSummary(passenger));
 
             RucksackUtility.EndPassengerVisualFollow(passenger);
+            Map previousMap = passenger.Map;
+            IntVec3 previousPosition = passenger.Position;
             if (passenger.Spawned)
             {
                 passenger.DeSpawn(DestroyMode.Vanish);
             }
             if (!wearer.carryTracker.innerContainer.Contains(passenger))
             {
-                wearer.carryTracker.innerContainer.TryAddOrTransfer(passenger, canMergeWithExistingStacks: true);
+                if (!wearer.carryTracker.innerContainer.TryAddOrTransfer(passenger, canMergeWithExistingStacks: false))
+                {
+                    if (previousMap != null)
+                    {
+                        GenSpawn.Spawn(passenger, previousPosition, previousMap);
+                        RucksackUtility.BeginPassengerVisualFollow(wearer, passenger);
+                    }
+                    else if (passenger.holdingOwner == null)
+                    {
+                        RucksackPassengerReleaseUtility.TryReleaseStoredPassenger(wearer, passenger);
+                    }
+                    return false;
+                }
             }
             passengerStored = true;
             return true;
@@ -473,7 +527,7 @@ namespace Rucksacks
             }
         }
 
-        private static void RemoveCarrierHediff(Pawn pawn)
+        internal static void RemoveCarrierHediff(Pawn pawn)
         {
             Hediff hediff = pawn?.health?.hediffSet?.GetFirstHediffOfDef(RucksackDefOf.Rucksack_CarryingPassenger);
             if (hediff != null)

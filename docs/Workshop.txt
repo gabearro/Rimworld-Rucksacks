@@ -1,0 +1,60 @@
+[b]Combat Extended compatible.[/b] CE is optional. All you need is [url=https://steamcommunity.com/sharedfiles/filedetails/?id=2009463077]Harmony[/url].
+
+Originally, I just wanted a way for a pawn to strap another pawn to their back and haul them out of battle without having to put their gun away.
+
+After that I kept adding more rucksacks as they made sense to me. There are ten now.
+
+[h1]Getting your pawns out alive[/h1]
+[b]Medical carry rucksack[/b]
+Select [b]Strap pawn[/b] and pick who you want to carry. Your pawn will move a bit slower but can still use their gun. If the pawn on their back can still fight, you can draft them and they can shoot too. Use [b]Unstrap passenger[/b] to put them down.
+
+Just keep in mind that if you get shot in the back, the pawn you went out there to rescue takes most of the damage.
+
+[b]Triage rucksack[/b]
+It automatically stabilizes bleeding allies within seven tiles. You can also pick who to treat. The pack holds six charges and each unit of medicine gives you two.
+
+[b]Cryo rucksack[/b]
+If your pawn goes down and is about to bleed out, the pack can freeze them automatically. You can also choose to freeze the wearer or another pawn. They'll stop bleeding while frozen and tending them speeds up the thaw. The pack is single use. Expect a bit of frostbite.
+
+[h1]What can I deploy?[/h1]
+[b]Portable shield rucksack[/b]
+Folded up, it helps if you get shot in the back. Hit [b]Deploy shield[/b] to unfold a [b]portable shield[/b] three tiles wide. You can rotate it before placing it and your pawns can walk through it. When you're done, select a colonist and right-click the shield to pack it back up.
+
+[b]Breaching rucksack[/b]
+Stick a [b]breaching charge[/b] on a wall or another structure. It won't go off just because you placed it. Right-click the charge to pack it back up or arm it. Once it's armed, you've got five seconds.
+
+[b]Drone rucksack[/b]
+You get three [b]kamikaze drones[/b]. Deploy one, select the drone and use [b]Attack target[/b]. It explodes on impact or if it gets shot down. You can only have one out at a time. Use [b]Recall drone[/b] to have your pawn go pick up an idle one. A [b]drone reload pod[/b] refills the pack.
+
+[b]Decoy rucksack[/b]
+Use [b]Launch decoy[/b] to fire a [b]target decoy[/b] out in front of your pawn. Raiders can shoot at it instead of you. It lasts up to 30 seconds unless someone destroys it or you dismiss it. The pack recharges on its own.
+
+[h1]What else is there?[/h1]
+[b]Auto-turret rucksack[/b]
+Got a spare gun? Use [b]Mount turret weapon[/b] to stick it on your pawn's shoulder. You can mount a gun they're carrying or the one they've got equipped. The turret fires at hostiles on its own and you can take the gun back off.
+
+[b]Nanomender rucksack[/b]
+Load it with steel and fabric and it'll repair the clothes and armour your pawn is wearing as they take damage.
+
+[b]Relay rucksack[/b]
+Turn on [b]Relay link[/b] and keep your shooters within 12 tiles of the pawn wearing it. They'll aim faster and shoot more accurately.
+
+[h1]Where do I make them?[/h1]
+[list]
+[*][b]Complex clothing[/b] unlocks medical carry and triage at either tailoring bench.
+[*][b]Machining[/b] unlocks the portable shield, drone, auto-turret, decoy and drone reload pods at the machining table.
+[*][b]IEDs[/b] unlocks breaching at the machining table.
+[*][b]Microelectronics[/b] unlocks the nanomender and relay at the machining table.
+[*][b]Cryptosleep casket[/b] unlocks cryo at the fabrication bench.
+[/list]
+
+[h1]Can raiders use them?[/h1]
+Yes. They can put up shields, launch decoys, send drones after you, use the shoulder turrets and stick breaching charges on your walls.
+
+[h1]How does it work with Combat Extended?[/h1]
+With CE, the rucksacks use the backpack slot and have bulk. The shoulder turret uses the mounted gun's ammo, and the drones and breaching charges use CE explosives and fragments.
+
+[h1]Source code and bug reports[/h1]
+You can find the [url=https://github.com/gabearro/Rimworld-Rucksacks]source code on GitHub[/url]. Rucksacks supports RimWorld 1.6 and 1.7.
+
+If something breaks, let me know which rucksack you were using, what you told your pawn to do and what they actually did. If you're running CE, mention that too.

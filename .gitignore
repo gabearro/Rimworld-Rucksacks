@@ -1,7 +1,23 @@
-/.vscode/obj
-/*.sln 
-/*/Assemblies/*.pdb
-
-# /*/Assemblies
-# /.vscode
-# /Source
+.DS_Store
+._*
+.idea/
+*.pdb
+*.deps.json
+.vscode/obj/
+.vscode/bin/
+/bin/
+/obj/
+/out
+/tmp/
+/dist/
+*.sln
+/Rucksacks.local.props
+/Artwork/Tools/node_modules/
+/Artwork/Tools/build.cjs
+/Artwork/Tools/symbols.json
+/Artwork/About/
+/Artwork/Extras/
+/Artwork/Preview/
+/Artwork/Textures/
+/Artwork/Vectors/
+/Artwork/*.zip

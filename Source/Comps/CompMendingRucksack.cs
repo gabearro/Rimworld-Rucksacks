@@ -34,10 +34,15 @@ namespace Rucksacks
         private int steelCharges = -1;
         private int fabricCharges = -1;
         private int nextRepairTick;
+        private int nextRepairScanTick;
+        private ThingFilter reloadFilter;
 
         public CompProperties_MendingRucksack Props => (CompProperties_MendingRucksack)props;
 
         public Pawn Wearer => parent is Apparel apparel ? apparel.Wearer : null;
+
+        public ThingFilter ReloadFilter => reloadFilter ??
+            (reloadFilter = RucksackReloadPolicyUtility.CreateFilter(RucksackReloadPolicyUtility.IsDefaultMendingSupply));
 
         public int SteelCharges
         {
@@ -79,6 +84,8 @@ namespace Rucksacks
             Scribe_Values.Look(ref steelCharges, "mendingSteelCharges", -1);
             Scribe_Values.Look(ref fabricCharges, "mendingFabricCharges", -1);
             Scribe_Values.Look(ref nextRepairTick, "nextMendingRepairTick");
+            Scribe_Values.Look(ref nextRepairScanTick, "nextMendingScanTick");
+            Scribe_Deep.Look(ref reloadFilter, "reloadFilter");
             if (Scribe.mode == LoadSaveMode.PostLoadInit)
             {
                 EnsureInitialized();
@@ -106,7 +113,11 @@ namespace Rucksacks
                 action = () => TryMendBestApparel(showMessages: true)
             };
 
-            if (!HasDamagedApparel(wearer))
+            if (Find.TickManager.TicksGame < nextRepairTick)
+            {
+                mendCommand.Disable("Rucksacks_MendingRecharging".Translate());
+            }
+            else if (!HasDamagedApparel(wearer))
             {
                 mendCommand.Disable("Rucksacks_NoDamagedWornApparel".Translate());
             }
@@ -133,6 +144,7 @@ namespace Rucksacks
                 reloadCommand.Disable("Rucksacks_NoReachableMendingSupplies".Translate());
             }
             yield return reloadCommand;
+            yield return RucksackReloadPolicyUtility.MakeCommand(parent, ReloadFilter, RucksackReloadPolicyUtility.IsMendingSupply);
         }
 
         public void NotifyWearerTick()
@@ -144,12 +156,11 @@ namespace Rucksacks
             }
 
             int ticksGame = Find.TickManager.TicksGame;
-            if (ticksGame < nextRepairTick)
+            if (ticksGame < nextRepairTick || ticksGame < nextRepairScanTick)
             {
                 return;
             }
-            nextRepairTick = ticksGame + Mathf.Max(30, Props.repairIntervalTicks);
-
+            nextRepairScanTick = ticksGame + Mathf.Max(30, Props.repairIntervalTicks);
             TryMendBestApparel(showMessages: false);
         }
 
@@ -182,6 +193,15 @@ namespace Rucksacks
 
         public bool TryMendApparel(Apparel apparel, bool showMessages)
         {
+            if (Find.TickManager.TicksGame < nextRepairTick)
+            {
+                if (showMessages)
+                {
+                    Messages.Message("Rucksacks_MendingRecharging".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                }
+                return false;
+            }
+
             if (apparel == null || apparel.Destroyed || apparel.HitPoints >= apparel.MaxHitPoints)
             {
                 if (showMessages)
@@ -192,8 +212,12 @@ namespace Rucksacks
             }
 
             MendingResourceKind kind = RepairResourceKindFor(apparel);
-            if (ChargesFor(kind) <= 0 && !TryReloadFromInventory(kind, showMessages))
+            if (ChargesFor(kind) <= 0)
             {
+                if (showMessages)
+                {
+                    Messages.Message("Rucksacks_NoMendingSuppliesLoaded".Translate(), MessageTypeDefOf.RejectInput, historical: false);
+                }
                 return false;
             }
 
@@ -212,6 +236,7 @@ namespace Rucksacks
             int chargesSpent = Mathf.CeilToInt((float)repairAmount / hitPointsPerCharge);
             SpendCharges(kind, chargesSpent);
             apparel.HitPoints = Mathf.Min(apparel.MaxHitPoints, apparel.HitPoints + repairAmount);
+            nextRepairTick = Find.TickManager.TicksGame + Mathf.Max(30, Props.repairIntervalTicks);
 
             if (showMessages)
             {
@@ -232,6 +257,11 @@ namespace Rucksacks
             if (kind == MendingResourceKind.None)
             {
                 reason = "Rucksacks_NotMendingSupply".Translate();
+                return false;
+            }
+            if (!ReloadFilter.Allows(resource))
+            {
+                reason = "Rucksacks_ReloadSupplyDisallowed".Translate();
                 return false;
             }
             if (!CanReloadKind(kind))
@@ -386,18 +416,21 @@ namespace Rucksacks
                 return null;
             }
 
+            Thing best = null;
+            comp = comp ?? RucksackUtility.GetMendingRucksackComp(pawn);
             foreach (Thing thing in pawn.inventory.innerContainer)
             {
                 if (thing == null || thing.Destroyed || thing.stackCount <= 0 || ResourceKindFor(thing.def) != kind)
                 {
                     continue;
                 }
-                if (comp == null || comp.CanReloadFrom(thing, out _, automatic))
+                if ((comp == null || comp.CanReloadFrom(thing, out _, automatic)) &&
+                    RucksackReloadPolicyUtility.IsPreferred(thing, best, pawn))
                 {
-                    return thing;
+                    best = thing;
                 }
             }
-            return null;
+            return best;
         }
 
         private Apparel FindBestRepairTarget(Pawn wearer, bool requireAvailableSupply)
@@ -419,7 +452,7 @@ namespace Rucksacks
                 }
 
                 MendingResourceKind kind = RepairResourceKindFor(apparel);
-                if (requireAvailableSupply && ChargesFor(kind) <= 0 && FindResourceInInventory(wearer, kind, this) == null)
+                if (requireAvailableSupply && ChargesFor(kind) <= 0)
                 {
                     continue;
                 }
@@ -442,24 +475,6 @@ namespace Rucksacks
         private bool HasRepairableApparelWithSupplies(Pawn wearer)
         {
             return FindBestRepairTarget(wearer, requireAvailableSupply: true) != null;
-        }
-
-        private bool TryReloadFromInventory(MendingResourceKind kind, bool showMessages)
-        {
-            Pawn wearer = Wearer;
-            Thing resource = FindResourceInInventory(wearer, kind, this);
-            if (resource == null)
-            {
-                if (showMessages)
-                {
-                    Messages.Message(kind == MendingResourceKind.Steel
-                        ? "Rucksacks_NoLoadedSteel".Translate()
-                        : "Rucksacks_NoLoadedFabric".Translate(), MessageTypeDefOf.RejectInput, historical: false);
-                }
-                return false;
-            }
-
-            return ReloadFromResource(resource, ResourceCountNeeded(resource)) > 0;
         }
 
         private static bool CanRepair(Apparel apparel)

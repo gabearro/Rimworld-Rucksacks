@@ -12,57 +12,47 @@ namespace Rucksacks
         public override bool ShouldSkip(Pawn pawn, bool forced = false)
         {
             CompTriageRucksack comp = RucksackUtility.GetTriageRucksackComp(pawn);
-            if (comp == null || !comp.CanReload)
+            if (comp == null || (forced ? !comp.CanReload : !comp.NeedsAutoReload))
             {
                 return true;
             }
 
-            if (CompTriageRucksack.FindMedicineInInventory(pawn) != null)
-            {
-                return false;
-            }
-
-            return RucksackUtility.FindMapTriageReloadMedicine(pawn, forced) == null;
+            return !RucksackUtility.TryFindTriageReloadMedicine(pawn, comp, out _, out _, forced);
         }
 
         public override IEnumerable<Thing> PotentialWorkThingsGlobal(Pawn pawn)
         {
-            Thing inventoryMedicine = CompTriageRucksack.FindMedicineInInventory(pawn);
-            if (inventoryMedicine != null)
+            CompTriageRucksack comp = RucksackUtility.GetTriageRucksackComp(pawn);
+            if (comp?.NeedsAutoReload == true &&
+                RucksackUtility.TryFindTriageReloadMedicine(pawn, comp, out Thing medicine, out _) && medicine.Spawned)
             {
-                yield return inventoryMedicine;
+                yield return medicine;
             }
+        }
 
-            if (pawn?.Map == null)
+        public override Job NonScanJob(Pawn pawn)
+        {
+            CompTriageRucksack comp = RucksackUtility.GetTriageRucksackComp(pawn);
+            if (comp?.NeedsAutoReload == true &&
+                RucksackUtility.TryFindTriageReloadMedicine(pawn, comp, out Thing medicine, out _) &&
+                RucksackUtility.IsInPawnInventory(pawn, medicine))
             {
-                yield break;
+                return RucksackUtility.MakeReloadTriageRucksackJob(pawn, comp, medicine);
             }
-
-            List<ThingDef> thingDefs = DefDatabase<ThingDef>.AllDefsListForReading;
-            for (int i = 0; i < thingDefs.Count; i++)
-            {
-                ThingDef thingDef = thingDefs[i];
-                if (thingDef == null || !thingDef.IsMedicine)
-                {
-                    continue;
-                }
-
-                List<Thing> medicines = pawn.Map.listerThings.ThingsOfDef(thingDef);
-                for (int j = 0; j < medicines.Count; j++)
-                {
-                    yield return medicines[j];
-                }
-            }
+            return null;
         }
 
         public override bool HasJobOnThing(Pawn pawn, Thing t, bool forced = false)
         {
-            return RucksackUtility.CanReloadTriageRucksackFrom(pawn, t, out _, forced);
+            CompTriageRucksack comp = RucksackUtility.GetTriageRucksackComp(pawn);
+            return comp != null && (forced || comp.NeedsAutoReload) &&
+                RucksackUtility.CanReloadTriageRucksackFrom(pawn, t, out _, forced);
         }
 
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)
         {
-            return RucksackUtility.TryMakeReloadTriageRucksackJob(pawn, t, out Job job, out _, forced) ? job : null;
+            return HasJobOnThing(pawn, t, forced) &&
+                RucksackUtility.TryMakeReloadTriageRucksackJob(pawn, t, out Job job, out _, forced) ? job : null;
         }
     }
 }

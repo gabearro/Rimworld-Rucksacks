@@ -56,7 +56,7 @@ namespace Rucksacks
                 return;
             }
 
-            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployShield, c);
+            Job job = RucksackDeploymentUtility.MakeJob(RucksackDefOf.Rucksack_DeployShield, comp, c);
             job.overrideFacing = placingRot;
             wearer.jobs.TryTakeOrderedJob(job, JobTag.Misc);
             Find.DesignatorManager.Deselect();

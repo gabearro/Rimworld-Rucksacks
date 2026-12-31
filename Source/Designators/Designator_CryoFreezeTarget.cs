@@ -39,7 +39,7 @@ namespace Rucksacks
 
                 JobDef jobDef = RucksackDefOf.Rucksack_CryoFreezeTarget;
 
-                Job job = JobMaker.MakeJob(jobDef, target);
+                Job job = JobMaker.MakeJob(jobDef, target, comp.parent);
                 job.playerForced = true;
                 bool accepted = wearer.jobs.TryTakeOrderedJob(job, JobTag.Misc);
                 RucksackDebug.Trace("CryoDesignator dispatched accepted=" + accepted +
@@ -55,10 +55,10 @@ namespace Rucksacks
 
         private bool IsValidTarget(Pawn target)
         {
-            if (wearer == null || wearer.DestroyedOrNull() || wearer.Dead || wearer.Downed || wearer.InMentalState) return false;
+            if (!RucksackUtility.CanUseWornRucksack(wearer, comp) || RucksackUtility.GetCryoComp(wearer) != comp) return false;
             if (target == null || target.DestroyedOrNull() || target.Dead) return false;
-            if (!target.RaceProps.Humanlike) return false;
-            if (target.Map != wearer.Map) return false;
+            if (target.RaceProps?.Humanlike != true) return false;
+            if (!target.Spawned || target.Map != wearer.Map || target.health?.hediffSet == null) return false;
             if (target.health.hediffSet.HasHediff(RucksackDefOf.Rucksack_CryoStasis)) return false;
             if (!wearer.CanReach(target, PathEndMode.Touch, Danger.Deadly)) return false;
             return true;

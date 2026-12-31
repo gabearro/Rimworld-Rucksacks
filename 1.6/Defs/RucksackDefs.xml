@@ -1098,6 +1098,8 @@
 				<chanceToStartFire>0</chanceToStartFire>
 				<startWickHitPointsPercent>-1</startWickHitPointsPercent>
 				<explodeOnKilled>false</explodeOnKilled>
+					<!-- The drone Kill override owns lethal-damage detonation and shrapnel. -->
+					<chanceNeverExplodeFromDamage>1</chanceNeverExplodeFromDamage>
 				<wickTicks>1</wickTicks>
 			</li>
 		</comps>
@@ -1208,6 +1210,7 @@
 			<isInert>true</isInert>
 			<isEdifice>true</isEdifice>
 			<claimable>false</claimable>
+			<deconstructible>false</deconstructible>
 		</building>
 		<comps>
 			<li Class="Rucksacks.CompProperties_DeployedPortableShield">
@@ -1380,7 +1383,7 @@
 		<defName>Rucksack_CryoStasis</defName>
 		<label>cryogenic stasis</label>
 		<labelNoun>cryogenic stasis</labelNoun>
-		<description>This pawn has been placed in deep cryogenic stasis. They are unconscious, immune to bleeding, and untargetable by attacks. The stasis decays slowly; doctor tending speeds the thawing process. On thaw, the pawn wakes with hypothermia, frostbite on extremities, and exhaustion.</description>
+		<description>This pawn has been placed in deep cryogenic stasis. They are unconscious, immune to bleeding, and untargetable by attacks. Other health conditions, immunity, and needs do not progress during stasis. The stasis decays slowly; doctor tending speeds the thawing process. On thaw, the pawn wakes with hypothermia, frostbite on extremities, and exhaustion.</description>
 		<hediffClass>HediffWithComps</hediffClass>
 		<defaultLabelColor>(0.55, 0.85, 1.0)</defaultLabelColor>
 		<initialSeverity>1</initialSeverity>
@@ -1427,7 +1430,7 @@
 			</li>
 			<li Class="Rucksacks.HediffCompProperties_CryoOnRemoved">
 				<wakeHypothermiaSeverity>0.4</wakeHypothermiaSeverity>
-				<wakeSleepDeprivationSeverity>0.5</wakeSleepDeprivationSeverity>
+				<wakeRestLevel>0</wakeRestLevel>
 				<wakeFrostbiteCountMin>3</wakeFrostbiteCountMin>
 				<wakeFrostbiteCountMax>5</wakeFrostbiteCountMax>
 				<wakeFrostbiteDamageMin>2</wakeFrostbiteDamageMin>
@@ -1471,7 +1474,7 @@
 		<stages>
 			<li>
 				<statOffsets>
-					<ShootingAccuracyPawn>3</ShootingAccuracyPawn>
+						<ShootingAccuracyPawn>0.03</ShootingAccuracyPawn>
 					<AimingDelayFactor>-0.2</AimingDelayFactor>
 				</statOffsets>
 			</li>

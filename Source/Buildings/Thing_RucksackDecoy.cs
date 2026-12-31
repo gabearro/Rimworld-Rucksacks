@@ -6,7 +6,7 @@ using Verse.AI;
 
 namespace Rucksacks
 {
-    public class Thing_RucksackDecoy : Building, IAttackTarget
+    public class Thing_RucksackDecoy : Building, IAttackTarget, IAttackTargetSearcher
     {
         private Thing sourceRucksack;
         private Pawn deployer;
@@ -14,6 +14,15 @@ namespace Rucksacks
         private bool ending;
 
         Thing IAttackTarget.Thing => this;
+
+        // Threat-only scans require a searcher even though the lure never fires.
+        Thing IAttackTargetSearcher.Thing => this;
+
+        Verb IAttackTargetSearcher.CurrentEffectiveVerb => null;
+
+        LocalTargetInfo IAttackTargetSearcher.LastAttackedTarget => LocalTargetInfo.Invalid;
+
+        int IAttackTargetSearcher.LastAttackTargetTick => -1;
 
         public LocalTargetInfo TargetCurrentlyAimingAt => LocalTargetInfo.Invalid;
 
@@ -24,11 +33,11 @@ namespace Rucksacks
             return Destroyed || !Spawned || ending;
         }
 
-        public void InitializeDeployed(Pawn deployerPawn, CompDecoyRucksack sourceComp)
+        public void InitializeDeployed(Pawn deployerPawn, CompDecoyRucksack sourceComp, int? lifetimeTicks = null)
         {
             deployer = deployerPawn;
             sourceRucksack = sourceComp?.parent;
-            expireTick = Find.TickManager.TicksGame + Mathf.Max(60, sourceComp?.Props.lifetimeTicks ?? 1800);
+            expireTick = Find.TickManager.TicksGame + Mathf.Max(60, lifetimeTicks ?? sourceComp?.Props.lifetimeTicks ?? 1800);
             sourceComp?.NotifyDecoyDeployed(this);
         }
 

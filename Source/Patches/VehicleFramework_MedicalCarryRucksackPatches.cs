@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using HarmonyLib;
+using RimWorld;
 using Verse;
 
 namespace Rucksacks
@@ -9,6 +11,9 @@ namespace Rucksacks
     [HarmonyPatch]
     public static class VehicleFramework_TryAddPawn_MedicalCarryRucksackPatch
     {
+        // Harmony otherwise falls back to an untargeted patch when this optional mod is absent.
+        public static bool Prepare() => TargetMethods().Any();
+
         public static IEnumerable<MethodBase> TargetMethods()
         {
             Type vehiclePawnType = AccessTools.TypeByName("Vehicles.VehiclePawn");
@@ -37,6 +42,20 @@ namespace Rucksacks
             }
         }
 
+        public static bool Prefix(Pawn pawn, ref bool __result)
+        {
+            CompMedicalCarryRucksack comp = RucksackUtility.GetMedicalCarryComp(pawn);
+            if (comp == null || !comp.HasPassenger || comp.PassengerStored || comp.TryPreparePassengerStorage())
+            {
+                return true;
+            }
+
+            __result = false;
+            Messages.Message("Rucksacks_CannotBoardWithPassenger".Translate(pawn.LabelShortCap), pawn,
+                MessageTypeDefOf.RejectInput, historical: false);
+            return false;
+        }
+
         public static void Postfix(Pawn pawn, bool __result)
         {
             if (!__result)
@@ -50,13 +69,21 @@ namespace Rucksacks
                 return;
             }
 
-            comp.TryStashPassengerForCarrierContainer("Vehicle Framework boarding");
+            if (!comp.TryStashPassengerForCarrierContainer("Vehicle Framework boarding"))
+            {
+                comp.ReleasePassenger(pawn, forced: true);
+                Messages.Message("Rucksacks_PassengerCouldNotTravel".Translate(pawn.LabelShortCap), pawn,
+                    MessageTypeDefOf.RejectInput, historical: false);
+            }
         }
     }
 
     [HarmonyPatch]
     public static class VehicleFramework_TryRemovePawn_MedicalCarryRucksackPatch
     {
+        // Harmony otherwise falls back to an untargeted patch when this optional mod is absent.
+        public static bool Prepare() => TargetMethods().Any();
+
         public static IEnumerable<MethodBase> TargetMethods()
         {
             Type vehiclePawnType = AccessTools.TypeByName("Vehicles.VehiclePawn");

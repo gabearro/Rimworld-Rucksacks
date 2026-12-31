@@ -19,13 +19,12 @@ namespace Rucksacks
         }
     }
 
-    public class CompBreachingCharge : ThingComp
+    public class CompBreachingCharge : CompPackedRucksack
     {
         private Thing targetStructure;
         private Thing combatExtendedInstigator;
+        private Pawn armingPawn;
         private IntVec3 blastDirectionFromCell = IntVec3.Invalid;
-        private bool storedQualityValid;
-        private QualityCategory storedQuality = QualityCategory.Normal;
         private bool combatExtendedWickStarted;
         private int combatExtendedWickTicksLeft;
         private int nextEvacuationTick;
@@ -39,9 +38,8 @@ namespace Rucksacks
             base.PostExposeData();
             Scribe_References.Look(ref targetStructure, "targetStructure");
             Scribe_References.Look(ref combatExtendedInstigator, "combatExtendedInstigator");
+            Scribe_References.Look(ref armingPawn, "armingPawn");
             Scribe_Values.Look(ref blastDirectionFromCell, "blastDirectionFromCell", IntVec3.Invalid);
-            Scribe_Values.Look(ref storedQualityValid, "storedQualityValid");
-            Scribe_Values.Look(ref storedQuality, "storedQuality", QualityCategory.Normal);
             Scribe_Values.Look(ref combatExtendedWickStarted, "combatExtendedWickStarted");
             Scribe_Values.Look(ref combatExtendedWickTicksLeft, "combatExtendedWickTicksLeft");
             Scribe_Values.Look(ref nextEvacuationTick, "nextEvacuationTick");
@@ -59,7 +57,7 @@ namespace Rucksacks
             if (Find.TickManager.TicksGame >= nextEvacuationTick)
             {
                 nextEvacuationTick = Find.TickManager.TicksGame + 15;
-                RucksackUtility.EvacuateColonistsFromBlastRadius(parent, Props.evacuationRadius, null);
+                RucksackUtility.EvacuatePawnsFromBlastRadius(parent, Props.evacuationRadius, armingPawn);
             }
 
             if (combatExtendedWickStarted)
@@ -83,29 +81,6 @@ namespace Rucksacks
             blastDirectionFromCell = directionFromCell;
         }
 
-        public void StorePackedApparelState(Apparel apparel, Thing charge)
-        {
-            TransferHitPoints(apparel, charge);
-
-            CompQuality quality = apparel?.TryGetComp<CompQuality>();
-            storedQualityValid = quality != null;
-            if (storedQualityValid)
-            {
-                storedQuality = quality.Quality;
-            }
-        }
-
-        public void ApplyPackedApparelState(Apparel apparel, Thing charge)
-        {
-            TransferHitPoints(charge, apparel);
-
-            CompQuality quality = apparel?.TryGetComp<CompQuality>();
-            if (storedQualityValid && quality != null)
-            {
-                quality.SetQuality(storedQuality, ArtGenerationContext.Colony);
-            }
-        }
-
         public bool CanArm(Pawn pawn, out string reason)
         {
             reason = null;
@@ -117,6 +92,11 @@ namespace Rucksacks
             if (IsArmed)
             {
                 reason = "Rucksacks_BreachingChargeAlreadyArmed".Translate();
+                return false;
+            }
+            if (pawn != null && (parent.HostileTo(pawn) || pawn.HostileTo(parent)))
+            {
+                reason = "Rucksacks_CannotArmHostileBreachingCharge".Translate();
                 return false;
             }
             if (parent.GetComp<CompExplosive>() == null && !RucksackUtility.HasCombatExtendedExplosive(parent))
@@ -155,6 +135,11 @@ namespace Rucksacks
                 reason = "Rucksacks_BreachingChargeCannotPackPawn".Translate();
                 return false;
             }
+            if (parent.HostileTo(pawn) || pawn.HostileTo(parent))
+            {
+                reason = "Rucksacks_CannotPackHostileBreachingCharge".Translate();
+                return false;
+            }
             if (!pawn.CanReach(parent, PathEndMode.Touch, Danger.Deadly))
             {
                 reason = "Rucksacks_BreachingChargeNoPath".Translate();
@@ -174,13 +159,14 @@ namespace Rucksacks
                 return false;
             }
 
+            armingPawn = pawn;
             if (RucksackUtility.HasCombatExtendedExplosive(parent))
             {
                 combatExtendedWickStarted = true;
                 combatExtendedWickTicksLeft = Mathf.Max(1, Props.countdownTicks);
                 combatExtendedInstigator = pawn;
                 nextEvacuationTick = Find.TickManager.TicksGame;
-                RucksackUtility.EvacuateColonistsFromBlastRadius(parent, Props.evacuationRadius, pawn);
+                RucksackUtility.EvacuatePawnsFromBlastRadius(parent, Props.evacuationRadius, pawn);
                 Messages.Message("Rucksacks_BreachingChargeArmedMessage".Translate(), parent, MessageTypeDefOf.ThreatBig);
                 return true;
             }
@@ -193,7 +179,7 @@ namespace Rucksacks
             }
 
             nextEvacuationTick = Find.TickManager.TicksGame;
-            RucksackUtility.EvacuateColonistsFromBlastRadius(parent, Props.evacuationRadius, pawn);
+            RucksackUtility.EvacuatePawnsFromBlastRadius(parent, Props.evacuationRadius, pawn);
             Messages.Message("Rucksacks_BreachingChargeArmedMessage".Translate(), parent, MessageTypeDefOf.ThreatBig);
             return true;
         }
@@ -227,17 +213,6 @@ namespace Rucksacks
                 text += "Rucksacks_BreachingChargeAttachedInspect".Translate(targetStructure.LabelShort);
             }
             return text;
-        }
-
-        private static void TransferHitPoints(Thing source, Thing target)
-        {
-            if (source == null || target == null || source.MaxHitPoints <= 0 || target.MaxHitPoints <= 0)
-            {
-                return;
-            }
-
-            float hitPointPercent = Mathf.Clamp01((float)source.HitPoints / source.MaxHitPoints);
-            target.HitPoints = Mathf.Clamp(Mathf.RoundToInt(target.MaxHitPoints * hitPointPercent), 1, target.MaxHitPoints);
         }
 
         private void DetonateCombatExtendedCharge()

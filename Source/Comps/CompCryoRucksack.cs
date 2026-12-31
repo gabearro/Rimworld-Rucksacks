@@ -203,9 +203,15 @@ namespace Rucksacks
             }
 
             Pawn wearer = Wearer;
-            if (wearer == null || wearer.Map == null || target.Map != wearer.Map)
+            if (parent.DestroyedOrNull() || wearer == null || wearer.Dead || !wearer.Spawned ||
+                wearer.Map == null || !target.Spawned || target.Map != wearer.Map ||
+                RucksackUtility.GetCryoComp(wearer) != this ||
+                (reason == FreezeReason.AutoSelf && target != wearer) ||
+                (reason == FreezeReason.ManualSelf && (target != wearer || !RucksackUtility.CanUseWornRucksack(wearer, this))) ||
+                (reason == FreezeReason.ManualTarget && (!RucksackUtility.CanUseWornRucksack(wearer, this) ||
+                    target.RaceProps?.Humanlike != true || !wearer.CanReachImmediate(target, PathEndMode.Touch))))
             {
-                RucksackDebug.Trace("CryoTryFreezePawn map mismatch reason=" + reason +
+                RucksackDebug.Trace("CryoTryFreezePawn invalid activation context reason=" + reason +
                     " wearer=" + RucksackDebug.PawnSummary(wearer) +
                     " target=" + RucksackDebug.PawnSummary(target));
                 return false;

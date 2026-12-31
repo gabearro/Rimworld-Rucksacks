@@ -15,6 +15,7 @@ namespace Rucksacks
                 new Harmony("gabriel.rucksacks").PatchAll(typeof(RucksackHarmony).Assembly);
                 BreachingChargeThingDefUtility.EnsureRegistered();
                 RucksackDebug.Trace("Harmony patching complete");
+                Log.Message("[Rucksacks] Initialized: Harmony patches applied; runtime " + Environment.Version + ".");
             }
             catch (Exception ex)
             {

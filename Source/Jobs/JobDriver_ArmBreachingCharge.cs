@@ -8,13 +8,12 @@ namespace Rucksacks
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return pawn.Reserve(TargetA, job, errorOnFailed: errorOnFailed);
+            return CanStillArm() && pawn.Reserve(TargetA, job, errorOnFailed: errorOnFailed);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
-            this.FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
             this.FailOn(() => pawn.InMentalState || !CanStillArm());
 
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);

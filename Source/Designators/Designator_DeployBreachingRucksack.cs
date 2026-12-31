@@ -58,7 +58,7 @@ namespace Rucksacks
             }
 
             Thing structure = RucksackUtility.GetBreachableStructureAt(c, wearer.Map);
-            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployBreachingCharge, structure, c);
+            Job job = RucksackDeploymentUtility.MakeJob(RucksackDefOf.Rucksack_DeployBreachingCharge, comp, structure, c);
             wearer.jobs.TryTakeOrderedJob(job, JobTag.Misc);
             Find.DesignatorManager.Deselect();
         }

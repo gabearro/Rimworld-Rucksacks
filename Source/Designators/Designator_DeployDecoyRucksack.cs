@@ -55,7 +55,7 @@ namespace Rucksacks
                 return;
             }
 
-            Job job = JobMaker.MakeJob(RucksackDefOf.Rucksack_DeployDecoy, c);
+            Job job = RucksackDeploymentUtility.MakeJob(RucksackDefOf.Rucksack_DeployDecoy, comp, c);
             wearer.jobs.TryTakeOrderedJob(job, JobTag.Misc);
             Find.DesignatorManager.Deselect();
         }

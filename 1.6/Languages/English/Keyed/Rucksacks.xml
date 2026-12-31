@@ -30,6 +30,8 @@
 	<Rucksacks_DismountedMountedWeapon>Dismounted {0} from the auto turret rucksack.</Rucksacks_DismountedMountedWeapon>
 	<Rucksacks_NoCarriedOrEquippedRangedWeapon>No carried or equipped ranged weapon available</Rucksacks_NoCarriedOrEquippedRangedWeapon>
 	<Rucksacks_MountWeaponOption>Mount {0} ({1})</Rucksacks_MountWeaponOption>
+	<Rucksacks_WeaponSourceEquipped>equipped</Rucksacks_WeaponSourceEquipped>
+	<Rucksacks_WeaponSourceInventory>inventory</Rucksacks_WeaponSourceInventory>
 	<Rucksacks_DismountWeaponOption>Dismount {0}</Rucksacks_DismountWeaponOption>
 	<Rucksacks_EnableHoldFire>Enable hold fire</Rucksacks_EnableHoldFire>
 	<Rucksacks_DisableHoldFire>Disable hold fire</Rucksacks_DisableHoldFire>
@@ -65,6 +67,8 @@
 	<Rucksacks_BreachingChargeArmed>Breaching charge is armed.</Rucksacks_BreachingChargeArmed>
 	<Rucksacks_BreachingChargeMissingPackedDef>Missing breaching rucksack ThingDef.</Rucksacks_BreachingChargeMissingPackedDef>
 	<Rucksacks_BreachingChargeCannotPackPawn>Selected pawn cannot pack the breaching charge.</Rucksacks_BreachingChargeCannotPackPawn>
+	<Rucksacks_CannotArmHostileBreachingCharge>Cannot arm a hostile breaching charge.</Rucksacks_CannotArmHostileBreachingCharge>
+	<Rucksacks_CannotPackHostileBreachingCharge>Cannot recover a hostile breaching charge.</Rucksacks_CannotPackHostileBreachingCharge>
 	<Rucksacks_BreachingChargeArmedMessage>Breaching charge armed. Detonation in 5 seconds.</Rucksacks_BreachingChargeArmedMessage>
 	<Rucksacks_BreachingChargeCouldNotArm>Could not arm breaching charge.</Rucksacks_BreachingChargeCouldNotArm>
 	<Rucksacks_BreachingChargeCountdownInspect>Armed: {0} seconds to detonation.</Rucksacks_BreachingChargeCountdownInspect>
@@ -127,6 +131,7 @@
 	<Rucksacks_SelectedPawnCannotPackDrone>Selected pawn cannot pack the drone.</Rucksacks_SelectedPawnCannotPackDrone>
 	<Rucksacks_DroneDetonating>Drone is detonating.</Rucksacks_DroneDetonating>
 	<Rucksacks_DroneNotAvailable>Drone is not available.</Rucksacks_DroneNotAvailable>
+	<Rucksacks_CannotPackHostileDrone>Cannot recover a hostile drone.</Rucksacks_CannotPackHostileDrone>
 	<Rucksacks_NoWornDroneRucksack>No worn drone rucksack.</Rucksacks_NoWornDroneRucksack>
 	<Rucksacks_AnotherDroneFromRucksackDeployed>Another drone from this rucksack is deployed.</Rucksacks_AnotherDroneFromRucksackDeployed>
 	<Rucksacks_RucksackMagazineFull>Rucksack magazine is full.</Rucksacks_RucksackMagazineFull>
@@ -210,6 +215,9 @@
 	<Rucksacks_PackPortableShieldNoPath>Cannot pack portable shield: no path</Rucksacks_PackPortableShieldNoPath>
 	<Rucksacks_PackPortableShieldMissingRucksackDef>Cannot pack portable shield: missing rucksack def</Rucksacks_PackPortableShieldMissingRucksackDef>
 	<Rucksacks_PackAndWearPortableShield>Pack and wear portable shield</Rucksacks_PackAndWearPortableShield>
+	<Rucksacks_PortableShieldInvalid>Invalid portable shield.</Rucksacks_PortableShieldInvalid>
+	<Rucksacks_PortableShieldCannotPackPawn>Selected pawn cannot pack the portable shield.</Rucksacks_PortableShieldCannotPackPawn>
+	<Rucksacks_CannotPackHostilePortableShield>Cannot recover a hostile portable shield.</Rucksacks_CannotPackHostilePortableShield>
 	<Rucksacks_PortableShieldPackInspect>Can be packed back into a wearable rucksack.</Rucksacks_PortableShieldPackInspect>
 	<Rucksacks_PortableShieldFootprintOutsideMap>Portable shield footprint is outside the map.</Rucksacks_PortableShieldFootprintOutsideMap>
 	<Rucksacks_PortableShieldNeedsClearStandableCells>Portable shield needs clear standable cells.</Rucksacks_PortableShieldNeedsClearStandableCells>
@@ -272,6 +280,7 @@
 	<Rucksacks_ReloadedTriageRucksack>{0} reloaded the triage rucksack.</Rucksacks_ReloadedTriageRucksack>
 	<Rucksacks_MendWornApparelCount>Mend apparel ({0}/{1} steel, {2}/{3} fabric)</Rucksacks_MendWornApparelCount>
 	<Rucksacks_MendWornApparelDesc>Spend loaded steel or fabric to repair the wearer's most damaged worn apparel.</Rucksacks_MendWornApparelDesc>
+	<Rucksacks_MendingRecharging>Nanomender is recharging.</Rucksacks_MendingRecharging>
 	<Rucksacks_NoDamagedWornApparel>No worn apparel is damaged.</Rucksacks_NoDamagedWornApparel>
 	<Rucksacks_NoMendingSuppliesLoaded>No matching mending supplies are loaded.</Rucksacks_NoMendingSuppliesLoaded>
 	<Rucksacks_ReloadMendingRucksack>Reload nanomender</Rucksacks_ReloadMendingRucksack>
@@ -322,6 +331,7 @@
 	<Rucksacks_PassengerNotSameMap>Passenger is not on the same map.</Rucksacks_PassengerNotSameMap>
 	<Rucksacks_OnlyHumanlikeStrapped>Only humanlike pawns can be strapped in.</Rucksacks_OnlyHumanlikeStrapped>
 	<Rucksacks_OnlyAlliedOrPrisonerStrapped>Only allied humanlike pawns or colony prisoners can be strapped in.</Rucksacks_OnlyAlliedOrPrisonerStrapped>
+	<Rucksacks_PassengerResisting>Cannot strap a resisting pawn. Down them first.</Rucksacks_PassengerResisting>
 	<Rucksacks_CarrierAlreadyCarrying>{0} is already carrying someone.</Rucksacks_CarrierAlreadyCarrying>
 	<Rucksacks_PassengerAlreadyStrapped>{0} is already strapped to a rucksack.</Rucksacks_PassengerAlreadyStrapped>
 	<Rucksacks_PassengerAlreadyBeingStrapped>{0} is already being strapped to a rucksack.</Rucksacks_PassengerAlreadyBeingStrapped>
@@ -329,4 +339,29 @@
 	<Rucksacks_CannotStrapPawnNow>{0} cannot strap {1} right now.</Rucksacks_CannotStrapPawnNow>
 	<Rucksacks_CouldNotStrapPawn>Could not strap pawn to rucksack.</Rucksacks_CouldNotStrapPawn>
 	<Rucksacks_MountedWeaponNoCeLineOfFire>Mounted weapon has no CE line of fire.</Rucksacks_MountedWeaponNoCeLineOfFire>
+	<Rucksacks_ReloadSupplies>Reload supplies</Rucksacks_ReloadSupplies>
+	<Rucksacks_ReloadSuppliesDesc>Allowed reload supplies for this rucksack.</Rucksacks_ReloadSuppliesDesc>
+	<Rucksacks_ReloadSuppliesTitle>Reload supplies: {0}</Rucksacks_ReloadSuppliesTitle>
+	<Rucksacks_ReloadSupplyDisallowed>This supply is not allowed by the rucksack's reload policy.</Rucksacks_ReloadSupplyDisallowed>
+	<Rucksacks_TurretStateReloading>Reloading ({0}s)</Rucksacks_TurretStateReloading>
+	<Rucksacks_MountedWeaponStatOffset>Mounted turret weapon ({0}): +{1}</Rucksacks_MountedWeaponStatOffset>
+	<Rucksacks_CeTurretFireMode>Turret fire mode: {0}</Rucksacks_CeTurretFireMode>
+	<Rucksacks_CeTurretFireModeDesc>Set the mounted weapon's single, burst, or automatic fire mode.</Rucksacks_CeTurretFireModeDesc>
+	<Rucksacks_CannotChangeMountedWeapon>The mounted weapon is firing or its wearer cannot operate it.</Rucksacks_CannotChangeMountedWeapon>
+	<Rucksacks_CeTurretAmmoCount>Turret ammunition: {0}/{1}</Rucksacks_CeTurretAmmoCount>
+	<Rucksacks_CeTurretAmmoDesc>Loaded: {0}. Selected: {1}. Select carried ammunition for the mounted weapon.</Rucksacks_CeTurretAmmoDesc>
+	<Rucksacks_CeTurretAmmoOption>{0} ({1} carried)</Rucksacks_CeTurretAmmoOption>
+	<Rucksacks_CeReloadTurret>Reload turret ({0}/{1})</Rucksacks_CeReloadTurret>
+	<Rucksacks_CeReloadTurretDesc>Reload or top off the mounted weapon, including while holding fire.</Rucksacks_CeReloadTurretDesc>
+	<Rucksacks_CeTurretCannotReload>The weapon is full, already reloading, unavailable, or has no selected ammunition in inventory.</Rucksacks_CeTurretCannotReload>
+	<Rucksacks_UnstrapFromCarrier>Unstrap from carrier</Rucksacks_UnstrapFromCarrier>
+	<Rucksacks_UnstrapFromCarrierDesc>Release this pawn from the medical carry rucksack.</Rucksacks_UnstrapFromCarrierDesc>
+	<Rucksacks_UnstrapFromNamedCarrierDesc>Order {0} to release this pawn from the medical carry rucksack.</Rucksacks_UnstrapFromNamedCarrierDesc>
+	<Rucksacks_MountedCarrierCannotStrap>A pawn who is carried or being strapped cannot carry another passenger.</Rucksacks_MountedCarrierCannotStrap>
+	<Rucksacks_PassengerAlreadyCarrying>{0} must release their passenger before being strapped to another carrier.</Rucksacks_PassengerAlreadyCarrying>
+	<Rucksacks_MountedReloadInventoryOnly>Mounted passengers can only reload rucksacks from their own inventory.</Rucksacks_MountedReloadInventoryOnly>
+	<Rucksacks_CannotBoardWithPassenger>{0} cannot safely store their passenger and hand-carried cargo for travel.</Rucksacks_CannotBoardWithPassenger>
+	<Rucksacks_PassengerCouldNotTravel>{0}'s passenger could not be stored for travel and was released.</Rucksacks_PassengerCouldNotTravel>
+	<Rucksacks_StopDroneAttack>Stop attack</Rucksacks_StopDroneAttack>
+	<Rucksacks_StopDroneAttackDesc>Cancel this drone's attack and leave it idle for retargeting or packing.</Rucksacks_StopDroneAttackDesc>
 </LanguageData>

@@ -9,6 +9,10 @@ namespace Rucksacks
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
+            if (RucksackReloadSupplyUtility.GetSourceComp<CompDroneRucksack>(pawn, job) == null)
+            {
+                return false;
+            }
             Thing reloadPod = TargetThingA;
             if (reloadPod != null && RucksackUtility.IsInPawnInventory(pawn, reloadPod))
             {
@@ -19,9 +23,10 @@ namespace Rucksacks
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            this.FailOn(() => pawn.InMentalState || !RucksackUtility.CanReloadDroneRucksackFrom(pawn, TargetThingA, out _, job.ignoreForbidden));
+            this.FailOn(() => RucksackReloadSupplyUtility.GetSourceComp<CompDroneRucksack>(pawn, job) == null ||
+                !RucksackUtility.CanReloadDroneRucksackFrom(pawn, TargetThingA, out _, job.ignoreForbidden));
 
-            CompDroneRucksack comp = RucksackUtility.GetDroneRucksackComp(pawn);
+            CompDroneRucksack comp = RucksackReloadSupplyUtility.GetSourceComp<CompDroneRucksack>(pawn, job);
             int reloadTicks = comp?.Props.reloadTicks ?? 180;
 
             if (!RucksackUtility.IsInPawnInventory(pawn, TargetThingA))
@@ -35,16 +40,18 @@ namespace Rucksacks
             }
             else
             {
-                yield return Toils_General.Wait(reloadTicks);
+                yield return Toils_General.Wait(reloadTicks)
+                    .FailOn(() => !RucksackUtility.IsInPawnInventory(pawn, TargetThingA));
             }
             yield return Toils_General.Do(ReloadRucksack);
         }
 
         private void ReloadRucksack()
         {
-            CompDroneRucksack comp = RucksackUtility.GetDroneRucksackComp(pawn);
+            CompDroneRucksack comp = RucksackReloadSupplyUtility.GetSourceComp<CompDroneRucksack>(pawn, job);
             Thing reloadPod = TargetThingA;
-            if (comp == null || !comp.CanReload || reloadPod == null || reloadPod.Destroyed)
+            if (comp == null || !comp.CanReload || !RucksackReloadSupplyUtility.CanConsume(pawn, reloadPod, job) ||
+                !RucksackUtility.CanReloadDroneRucksackFrom(pawn, reloadPod, out _, job.ignoreForbidden))
             {
                 EndJobWith(JobCondition.Incompletable);
                 return;

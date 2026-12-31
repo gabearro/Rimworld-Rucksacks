@@ -1,0 +1,820 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Patch>
+	<Operation Class="PatchOperationFindMod">
+		<mods>
+			<li>Combat Extended</li>
+		</mods>
+		<match Class="PatchOperationSequence">
+			<operations>
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_MedicalCarry"]/statBases</xpath>
+					<value>
+						<Bulk>8</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_MedicalCarry"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_MedicalCarry"]</xpath>
+					<value>
+						<equippedStatOffsets>
+							<CarryWeight>50</CarryWeight>
+							<CarryBulk>10</CarryBulk>
+						</equippedStatOffsets>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_MedicalCarry"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_MedicalCarry"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_MedicalCarry"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_MedicalCarry"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>ComplexClothing</researchPrerequisite>
+							<workAmount>6000</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>4</Crafting>
+							</skillRequirements>
+							<displayPriority>315</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_PortableShield"]/statBases</xpath>
+					<value>
+						<Bulk>12</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_PortableShield"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_PortableShield"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_PortableShield"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_PortableShield"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_PortableShield"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>Machining</researchPrerequisite>
+							<workAmount>9000</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>6</Crafting>
+							</skillRequirements>
+							<displayPriority>320</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Breaching"]/statBases</xpath>
+					<value>
+						<Bulk>10</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Breaching"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Breaching"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Breaching"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_Breaching"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_Breaching"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>IEDs</researchPrerequisite>
+							<workAmount>8000</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>6</Crafting>
+							</skillRequirements>
+							<displayPriority>325</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Drone"]/statBases</xpath>
+					<value>
+						<Bulk>10</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Drone"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Drone"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Drone"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_Drone"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_Drone"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>Machining</researchPrerequisite>
+							<workAmount>9000</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>7</Crafting>
+							</skillRequirements>
+							<displayPriority>330</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_AutoTurret"]/statBases</xpath>
+					<value>
+						<Bulk>14</Bulk>
+						<WornBulk>4</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_AutoTurret"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_AutoTurret"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_AutoTurret"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_AutoTurret"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_AutoTurret"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>Machining</researchPrerequisite>
+							<workAmount>11000</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>8</Crafting>
+							</skillRequirements>
+							<displayPriority>332</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Cryo"]/statBases</xpath>
+					<value>
+						<Bulk>8</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Cryo"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Cryo"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Cryo"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_Cryo"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_Cryo"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>Cryptosleep</researchPrerequisite>
+							<workAmount>14000</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Tailor</effectWorking>
+							<soundWorking>Recipe_Tailor</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>FabricationBench</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>7</Crafting>
+							</skillRequirements>
+							<displayPriority>320</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Decoy"]/statBases</xpath>
+					<value>
+						<Bulk>8</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Decoy"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Decoy"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Decoy"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_Decoy"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_Decoy"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>Machining</researchPrerequisite>
+							<workAmount>8500</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>6</Crafting>
+							</skillRequirements>
+							<displayPriority>334</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Triage"]/statBases</xpath>
+					<value>
+						<Bulk>7</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Triage"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Triage"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Triage"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_Triage"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_Triage"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>ComplexClothing</researchPrerequisite>
+							<workAmount>7500</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>5</Crafting>
+							</skillRequirements>
+							<displayPriority>336</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/statBases</xpath>
+					<value>
+						<Bulk>8</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_Mending"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>MicroelectronicsBasics</researchPrerequisite>
+							<workAmount>8500</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>6</Crafting>
+							</skillRequirements>
+							<displayPriority>337</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Relay"]/statBases</xpath>
+					<value>
+						<Bulk>8</Bulk>
+						<WornBulk>3</WornBulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Relay"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Relay"]/apparel/bodyPartGroups</xpath>
+					<value>
+						<li>Shoulders</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_Relay"]/apparel/layers</xpath>
+					<value>
+						<li>Backpack</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAddModExtension">
+					<xpath>Defs/ThingDef[defName="Rucksack_Relay"]</xpath>
+					<value>
+						<li Class="CombatExtended.ApparelDefExtension">
+							<isBackpack>true</isBackpack>
+							<isSoftArmor>true</isSoftArmor>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_Relay"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedPack</unfinishedThingDef>
+							<researchPrerequisite>MicroelectronicsBasics</researchPrerequisite>
+							<workAmount>9000</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter Inherit="False">
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>6</Crafting>
+							</skillRequirements>
+							<displayPriority>338</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_DroneReloadPod"]/statBases</xpath>
+					<value>
+						<Bulk>3</Bulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_DroneReloadPod"]/thingCategories</xpath>
+					<value>
+						<li>Loadout</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationReplace">
+					<xpath>Defs/ThingDef[defName="Rucksack_DroneReloadPod"]/recipeMaker</xpath>
+					<value>
+						<recipeMaker>
+							<unfinishedThingDef>UnfinishedComponent</unfinishedThingDef>
+							<researchPrerequisite>Machining</researchPrerequisite>
+							<workAmount>3500</workAmount>
+							<workSpeedStat>GeneralLaborSpeed</workSpeedStat>
+							<workSkill>Crafting</workSkill>
+							<effectWorking>Smith</effectWorking>
+							<soundWorking>Recipe_Machining</soundWorking>
+							<recipeUsers Inherit="False">
+								<li>TableMachining</li>
+							</recipeUsers>
+							<useIngredientsForColor>false</useIngredientsForColor>
+							<defaultIngredientFilter>
+								<categories>
+									<li>Root</li>
+								</categories>
+							</defaultIngredientFilter>
+							<skillRequirements>
+								<Crafting>6</Crafting>
+							</skillRequirements>
+							<displayPriority>331</displayPriority>
+						</recipeMaker>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_DeployedPortableShield"]/statBases</xpath>
+					<value>
+						<Bulk>12</Bulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_DeployedDecoy"]/statBases</xpath>
+					<value>
+						<Bulk>2</Bulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_DeployedBreachingCharge"]/statBases</xpath>
+					<value>
+						<Bulk>5</Bulk>
+					</value>
+				</li>
+
+				<li Class="PatchOperationConditional">
+					<xpath>Defs/ThingDef[defName="Rucksack_DeployedBreachingCharge"]/comps/li[@Class="RimWorld.CompProperties_Explosive" or @Class="CompProperties_Explosive"]</xpath>
+					<match Class="PatchOperationRemove">
+						<xpath>Defs/ThingDef[defName="Rucksack_DeployedBreachingCharge"]/comps/li[@Class="RimWorld.CompProperties_Explosive" or @Class="CompProperties_Explosive"]</xpath>
+					</match>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_DeployedBreachingCharge"]/comps</xpath>
+					<value>
+						<li Class="CombatExtended.CompProperties_ExplosiveCE">
+							<damageAmountBase>650</damageAmountBase>
+							<explosiveDamageType>Bomb</explosiveDamageType>
+							<explosiveRadius>2.9</explosiveRadius>
+							<explosionSound>MortarBomb_Explode</explosionSound>
+							<applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>
+							<damageFalloff>false</damageFalloff>
+							<chanceToStartFire>0</chanceToStartFire>
+							<screenShakeFactor>1</screenShakeFactor>
+						</li>
+						<li Class="CombatExtended.CompProperties_Fragments">
+							<fragments>
+								<Fragment_Large>6</Fragment_Large>
+								<Fragment_Small>18</Fragment_Small>
+							</fragments>
+							<fragSpeedFactor>1</fragSpeedFactor>
+							<fragShadowChance>0.2</fragShadowChance>
+							<fragAngleRange>0.5~8</fragAngleRange>
+							<fragXZAngleRange>0~360</fragXZAngleRange>
+						</li>
+					</value>
+				</li>
+
+				<li Class="PatchOperationConditional">
+					<xpath>Defs/ThingDef[defName="Rucksack_KamikazeDrone"]/comps/li[@Class="RimWorld.CompProperties_Explosive" or @Class="CompProperties_Explosive"]</xpath>
+					<match Class="PatchOperationRemove">
+						<xpath>Defs/ThingDef[defName="Rucksack_KamikazeDrone"]/comps/li[@Class="RimWorld.CompProperties_Explosive" or @Class="CompProperties_Explosive"]</xpath>
+					</match>
+				</li>
+
+				<li Class="PatchOperationAdd">
+					<xpath>Defs/ThingDef[defName="Rucksack_KamikazeDrone"]/comps</xpath>
+					<value>
+						<li Class="CombatExtended.CompProperties_ExplosiveCE">
+							<damageAmountBase>150</damageAmountBase>
+							<explosiveDamageType>Bomb</explosiveDamageType>
+							<explosiveRadius>3.1</explosiveRadius>
+							<explosionSound>MortarBomb_Explode</explosionSound>
+							<applyDamageToExplosionCellsNeighbors>true</applyDamageToExplosionCellsNeighbors>
+							<damageFalloff>true</damageFalloff>
+							<chanceToStartFire>0</chanceToStartFire>
+							<screenShakeFactor>0.8</screenShakeFactor>
+						</li>
+						<li Class="CombatExtended.CompProperties_Fragments">
+							<fragments>
+								<Fragment_Large>4</Fragment_Large>
+								<Fragment_Small>24</Fragment_Small>
+							</fragments>
+							<fragSpeedFactor>1.15</fragSpeedFactor>
+							<fragShadowChance>0.2</fragShadowChance>
+							<fragAngleRange>0.5~8</fragAngleRange>
+							<fragXZAngleRange>0~360</fragXZAngleRange>
+						</li>
+					</value>
+				</li>
+			</operations>
+		</match>
+	</Operation>
+</Patch>

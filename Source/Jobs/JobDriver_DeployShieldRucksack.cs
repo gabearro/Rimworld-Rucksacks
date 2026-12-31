@@ -8,25 +8,36 @@ namespace Rucksacks
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return pawn.Reserve(TargetA, job, errorOnFailed: errorOnFailed);
+            return RucksackDeploymentUtility.GetSourceComp<CompPortableShieldRucksack>(pawn, job) != null &&
+                pawn.Reserve(TargetA, job, errorOnFailed: errorOnFailed);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            CompPortableShieldRucksack comp = RucksackUtility.GetPortableShieldComp(pawn);
+            this.FailOn(() => RucksackDeploymentUtility.GetSourceComp<CompPortableShieldRucksack>(pawn, job) == null);
+            CompPortableShieldRucksack comp = RucksackDeploymentUtility.GetSourceComp<CompPortableShieldRucksack>(pawn, job);
             if (comp == null)
             {
+                yield return Toils_General.Do(() => EndJobWith(JobCondition.Incompletable));
                 yield break;
             }
 
             Rot4 deployRot = job.overrideFacing.IsValid ? job.overrideFacing : pawn.Rotation;
-            this.FailOn(() => pawn.InMentalState);
+            this.FailOn(() => RucksackDeploymentUtility.GetSourceComp<CompPortableShieldRucksack>(pawn, job) != comp);
             this.FailOn(() => !RucksackUtility.CanDeployShieldAt(TargetLocA, Map, comp.Props.deployedThingDef, deployRot, out _));
 
             yield return Toils_Goto.GotoCell(TargetIndex.A, PathEndMode.Touch);
             yield return Toils_General.Wait(comp.Props.deployTicks, TargetIndex.A)
                 .WithProgressBarToilDelay(TargetIndex.A);
-            yield return Toils_General.Do(() => RucksackUtility.DeployShield(pawn, comp, TargetLocA, deployRot));
+            yield return Toils_General.Do(() =>
+            {
+                if (RucksackDeploymentUtility.GetSourceComp<CompPortableShieldRucksack>(pawn, job) != comp)
+                {
+                    EndJobWith(JobCondition.Incompletable);
+                    return;
+                }
+                RucksackUtility.DeployShield(pawn, comp, TargetLocA, deployRot);
+            });
         }
     }
 }

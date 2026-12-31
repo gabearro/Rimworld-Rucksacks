@@ -1,0 +1,43 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RollForward>LatestMajor</RollForward>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="*.cs" />
+    <Compile Include="../Source/Utility/RucksackReloadTimer.cs" Link="Production/RucksackReloadTimer.cs" />
+    <Compile Include="../Source/Patches/Pawn_CryoStasisPatches.cs" Link="Production/Pawn_CryoStasisPatches.cs" />
+    <Compile Include="../Source/Comps/CompPackedRucksack.cs" Link="Production/CompPackedRucksack.cs" />
+    <Compile Include="../Source/Comps/CompDeployedPortableShield.cs" Link="Production/CompDeployedPortableShield.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_PackPortableShield.cs" Link="Production/JobDriver_PackPortableShield.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_PackBreachingCharge.cs" Link="Production/JobDriver_PackBreachingCharge.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_ArmBreachingCharge.cs" Link="Production/JobDriver_ArmBreachingCharge.cs" />
+    <Compile Include="../Source/Stats/StatPart_RucksackMountedWeaponValue.cs" Link="Production/StatPart_RucksackMountedWeaponValue.cs" />
+    <Compile Include="../Source/Utility/RucksackPassengerReleaseUtility.cs" Link="Production/RucksackPassengerReleaseUtility.cs" />
+    <Compile Include="../Source/Utility/RucksackPassengerCaravanUtility.cs" Link="Production/RucksackPassengerCaravanUtility.cs" />
+    <Compile Include="../Source/Patches/Caravan_AddPawn_RucksackPassengerPatch.cs" Link="Production/Caravan_AddPawn_RucksackPassengerPatch.cs" />
+    <Compile Include="../Source/Utility/RucksackDamageUtility.cs" Link="Production/RucksackDamageUtility.cs" />
+    <Compile Include="../Source/Utility/RucksackReloadSupplyUtility.cs" Link="Production/RucksackReloadSupplyUtility.cs" />
+    <Compile Include="../Source/Utility/RucksackDeploymentUtility.cs" Link="Production/RucksackDeploymentUtility.cs" />
+    <Compile Include="../Source/Utility/RucksackPassengerCombatUtility.cs" Link="Production/RucksackPassengerCombatUtility.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_DeployShieldRucksack.cs" Link="Production/JobDriver_DeployShieldRucksack.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_DeployDroneRucksack.cs" Link="Production/JobDriver_DeployDroneRucksack.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_DeployDecoyRucksack.cs" Link="Production/JobDriver_DeployDecoyRucksack.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_DeployBreachingRucksack.cs" Link="Production/JobDriver_DeployBreachingRucksack.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_RucksackPassengerWait.cs" Link="Production/JobDriver_RucksackPassengerWait.cs" />
+    <Compile Include="../Source/Utility/RucksackWeaponRecoveryUtility.cs" Link="Production/RucksackWeaponRecoveryUtility.cs" />
+    <Compile Include="../Source/Map/RucksackWeaponRecoveryMapComponent.cs" Link="Production/RucksackWeaponRecoveryMapComponent.cs" />
+    <Compile Include="../Source/Patches/ThingWithComps_Destroy_AutoTurretRucksackPatch.cs" Link="Production/ThingWithComps_Destroy_AutoTurretRucksackPatch.cs" />
+    <Compile Include="../Source/Utility/RucksackCombatExtendedWeaponUtility.cs" Link="Production/RucksackCombatExtendedWeaponUtility.cs" />
+    <Compile Include="../Source/Patches/CombatExtended_AmmoUserOwner_AutoTurretRucksackPatch.cs" Link="Production/CombatExtended_AmmoUserOwner_AutoTurretRucksackPatch.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_ReloadDroneRucksack.cs" Link="Production/JobDriver_ReloadDroneRucksack.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_ReloadMendingRucksack.cs" Link="Production/JobDriver_ReloadMendingRucksack.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_ReloadTriageRucksack.cs" Link="Production/JobDriver_ReloadTriageRucksack.cs" />
+    <Compile Include="../Source/Jobs/JobDriver_CryoFreezeTarget.cs" Link="Production/JobDriver_CryoFreezeTarget.cs" />
+    <Compile Include="../Source/Designators/Designator_CryoFreezeTarget.cs" Link="Production/Designator_CryoFreezeTarget.cs" />
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="4.14.0" />
+  </ItemGroup>
+</Project>

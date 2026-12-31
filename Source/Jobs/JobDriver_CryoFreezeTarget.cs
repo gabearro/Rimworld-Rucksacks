@@ -9,12 +9,30 @@ namespace Rucksacks
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return true;
+            return SourceComp != null && pawn.Reserve(TargetA, job, errorOnFailed: errorOnFailed);
+        }
+
+        private CompCryoRucksack SourceComp
+        {
+            get
+            {
+                CompCryoRucksack comp = job.targetB.Thing?.TryGetComp<CompCryoRucksack>();
+                return RucksackUtility.CanUseWornRucksack(pawn, comp) && RucksackUtility.GetCryoComp(pawn) == comp
+                    ? comp : null;
+            }
+        }
+
+        private bool CanFreezeTarget()
+        {
+            Pawn target = TargetThingA as Pawn;
+            return SourceComp != null && target != null && !target.Dead && !target.Destroyed && target.Spawned &&
+                target.Map == pawn.Map && target.RaceProps?.Humanlike == true && target.health?.hediffSet != null &&
+                !target.health.hediffSet.HasHediff(RucksackDefOf.Rucksack_CryoStasis);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            CompCryoRucksack comp = RucksackUtility.GetCryoComp(pawn);
+            CompCryoRucksack comp = SourceComp;
             RucksackDebug.Trace("CryoFreezeTargetJob start pawn=" + RucksackDebug.PawnSummary(pawn) +
                 " target=" + RucksackDebug.TargetSummary(TargetA) +
                 " job=" + RucksackDebug.JobSummary(job) +
@@ -25,20 +43,8 @@ namespace Rucksacks
                 yield break;
             }
 
-            HediffDef cryoDef = RucksackDefOf.Rucksack_CryoStasis;
-
             this.FailOnDespawnedOrNull(TargetIndex.A);
-            this.FailOn(() =>
-            {
-                Pawn target = TargetThingA as Pawn;
-                if (pawn.InMentalState) return true;
-                if (target == null || target.Dead) return true;
-                if (cryoDef != null && target.health.hediffSet.HasHediff(cryoDef)) return true;
-                if (RucksackUtility.GetCryoComp(pawn) == null) return true;
-                return false;
-            });
-
-            yield return Toils_Reserve.Reserve(TargetIndex.A);
+            this.FailOn(() => !CanFreezeTarget());
 
             Toil gotoTarget = Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
             yield return gotoTarget;
@@ -52,8 +58,9 @@ namespace Rucksacks
             yield return Toils_General.Do(() =>
             {
                 Pawn target = TargetThingA as Pawn;
-                CompCryoRucksack live = RucksackUtility.GetCryoComp(pawn);
-                if (target == null || live == null || !live.TryFreezePawn(target, FreezeReason.ManualTarget))
+                CompCryoRucksack live = SourceComp;
+                if (!CanFreezeTarget() || !pawn.CanReachImmediate(target, PathEndMode.Touch) ||
+                    !live.TryFreezePawn(target, FreezeReason.ManualTarget))
                 {
                     EndJobWith(JobCondition.Incompletable);
                 }

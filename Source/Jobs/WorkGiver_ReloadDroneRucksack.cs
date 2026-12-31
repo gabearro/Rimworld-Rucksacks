@@ -53,12 +53,6 @@ namespace Rucksacks
                 yield break;
             }
 
-            Thing inventoryPod = RucksackUtility.FindInventoryDroneReloadPod(pawn, reloadThingDef);
-            if (inventoryPod != null)
-            {
-                yield return inventoryPod;
-            }
-
             if (pawn?.Map == null)
             {
                 yield break;
@@ -77,6 +71,19 @@ namespace Rucksacks
             return comp != null &&
                 comp.DronesRemaining <= 0 &&
                 RucksackUtility.CanReloadDroneRucksackFrom(pawn, t, out _, forced);
+        }
+
+        public override Job NonScanJob(Pawn pawn)
+        {
+            CompDroneRucksack comp = RucksackUtility.GetDroneRucksackComp(pawn);
+            if (comp == null || comp.DronesRemaining > 0)
+            {
+                return null;
+            }
+
+            Thing pod = RucksackUtility.FindInventoryDroneReloadPod(pawn, comp.Props.reloadThingDef);
+            return pod != null && RucksackUtility.TryMakeReloadDroneRucksackJob(pawn, pod, out Job job, out _)
+                ? job : null;
         }
 
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)

@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using RimWorld;
+using UnityEngine;
 using Verse;
 using Verse.AI;
 
@@ -9,6 +10,10 @@ namespace Rucksacks
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
+            if (RucksackReloadSupplyUtility.GetSourceComp<CompMendingRucksack>(pawn, job) == null)
+            {
+                return false;
+            }
             Thing resource = TargetThingA;
             if (resource != null && RucksackUtility.IsInPawnInventory(pawn, resource))
             {
@@ -19,9 +24,10 @@ namespace Rucksacks
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
-            this.FailOn(() => pawn.InMentalState || !RucksackUtility.CanReloadMendingRucksackFrom(pawn, TargetThingA, out _, job.ignoreForbidden));
+            this.FailOn(() => RucksackReloadSupplyUtility.GetSourceComp<CompMendingRucksack>(pawn, job) == null ||
+                !RucksackUtility.CanReloadMendingRucksackFrom(pawn, TargetThingA, out _, job.ignoreForbidden));
 
-            CompMendingRucksack comp = RucksackUtility.GetMendingRucksackComp(pawn);
+            CompMendingRucksack comp = RucksackReloadSupplyUtility.GetSourceComp<CompMendingRucksack>(pawn, job);
             int reloadTicks = comp?.Props.reloadTicks ?? 120;
 
             if (!RucksackUtility.IsInPawnInventory(pawn, TargetThingA))
@@ -35,7 +41,8 @@ namespace Rucksacks
             }
             else
             {
-                yield return Toils_General.Wait(reloadTicks);
+                yield return Toils_General.Wait(reloadTicks)
+                    .FailOn(() => !RucksackUtility.IsInPawnInventory(pawn, TargetThingA));
             }
 
             yield return Toils_General.Do(ReloadRucksack);
@@ -43,15 +50,16 @@ namespace Rucksacks
 
         private void ReloadRucksack()
         {
-            CompMendingRucksack comp = RucksackUtility.GetMendingRucksackComp(pawn);
+            CompMendingRucksack comp = RucksackReloadSupplyUtility.GetSourceComp<CompMendingRucksack>(pawn, job);
             Thing resource = TargetThingA;
-            if (comp == null || !comp.CanReload || resource == null || resource.Destroyed)
+            if (comp == null || !comp.CanReload || !RucksackReloadSupplyUtility.CanConsume(pawn, resource, job) ||
+                !RucksackUtility.CanReloadMendingRucksackFrom(pawn, resource, out _, job.ignoreForbidden))
             {
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
 
-            int reloadCount = RucksackUtility.MendingResourceCountNeeded(comp, resource);
+            int reloadCount = Mathf.Min(job.count, RucksackUtility.MendingResourceCountNeeded(comp, resource));
             int consumed = comp.ReloadFromResource(resource, reloadCount);
             if (consumed <= 0)
             {

@@ -9,14 +9,13 @@ namespace Rucksacks
     {
         public override bool TryMakePreToilReservations(bool errorOnFailed)
         {
-            return pawn.Reserve(TargetA, job, errorOnFailed: errorOnFailed);
+            return CanStillPack() && pawn.Reserve(TargetA, job, errorOnFailed: errorOnFailed);
         }
 
         protected override IEnumerable<Toil> MakeNewToils()
         {
             this.FailOnDespawnedOrNull(TargetIndex.A);
-            this.FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch);
-            this.FailOn(() => pawn.InMentalState);
+            this.FailOn(() => !CanStillPack());
 
             yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
             yield return Toils_General.Wait(GetPackTicks(), TargetIndex.A)
@@ -30,86 +29,64 @@ namespace Rucksacks
             return (TargetThingA as Building_PortableShield)?.GetComp<CompDeployedPortableShield>()?.Props?.packTicks ?? 180;
         }
 
+        private bool CanStillPack()
+        {
+            return (TargetThingA as Building_PortableShield)?.GetComp<CompDeployedPortableShield>()?.CanPack(pawn, out _) == true;
+        }
+
         private void PackShield()
         {
             Building_PortableShield shield = TargetThingA as Building_PortableShield;
-            CompProperties_DeployedPortableShield props = shield?.GetComp<CompDeployedPortableShield>()?.Props;
-            if (shield == null || props?.packedThingDef == null)
+            CompDeployedPortableShield comp = shield?.GetComp<CompDeployedPortableShield>();
+            CompProperties_DeployedPortableShield props = comp?.Props;
+            if (shield == null || props?.packedThingDef == null || !comp.CanPack(pawn, out _))
             {
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
 
-            Apparel rucksack = ThingMaker.MakeThing(props.packedThingDef) as Apparel;
+            Apparel rucksack = comp.TakePackedApparel(props.packedThingDef);
             if (rucksack == null)
             {
                 EndJobWith(JobCondition.Incompletable);
                 return;
             }
 
-            shield.GetComp<CompDeployedPortableShield>()?.ApplyPackedApparelState(rucksack, shield);
-            shield.Destroy(DestroyMode.Vanish);
             if (CanWearWithoutReplacing(rucksack))
             {
                 pawn.apparel.Wear(rucksack);
-                Messages.Message("Rucksacks_PortableShieldPackedEquipped".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent);
-                return;
+                if (rucksack.Wearer == pawn)
+                {
+                    shield.Destroy(DestroyMode.Vanish);
+                    pawn.outfits?.forcedHandler?.SetForced(rucksack, true);
+                    Messages.Message("Rucksacks_PortableShieldPackedEquipped".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent);
+                    return;
+                }
             }
 
             if (pawn.inventory?.innerContainer?.TryAdd(rucksack) == true)
             {
+                shield.Destroy(DestroyMode.Vanish);
                 Messages.Message("Rucksacks_PortableShieldPackedInventory".Translate(pawn.LabelShortCap), pawn, MessageTypeDefOf.PositiveEvent);
                 return;
             }
 
-            GenPlace.TryPlaceThing(rucksack, pawn.Position, pawn.Map, ThingPlaceMode.Near);
-            Messages.Message("Rucksacks_PortableShieldPacked".Translate(pawn.LabelShortCap), rucksack, MessageTypeDefOf.PositiveEvent);
+            if (GenPlace.TryPlaceThing(rucksack, pawn.Position, pawn.Map, ThingPlaceMode.Near))
+            {
+                shield.Destroy(DestroyMode.Vanish);
+                Messages.Message("Rucksacks_PortableShieldPacked".Translate(pawn.LabelShortCap), rucksack, MessageTypeDefOf.PositiveEvent);
+                return;
+            }
+
+            comp.TryStorePackedApparel(rucksack);
+            EndJobWith(JobCondition.Incompletable);
         }
 
         private bool CanWearWithoutReplacing(Apparel apparel)
         {
-            if (pawn?.apparel?.WornApparel == null || apparel?.def?.apparel == null)
-            {
-                return false;
-            }
-
-            List<Apparel> wornApparel = pawn.apparel.WornApparel;
-            for (int i = 0; i < wornApparel.Count; i++)
-            {
-                if (ApparelConflicts(wornApparel[i], apparel))
-                {
-                    return false;
-                }
-            }
-            return true;
-        }
-
-        private static bool ApparelConflicts(Apparel worn, Apparel candidate)
-        {
-            ApparelProperties wornProps = worn?.def?.apparel;
-            ApparelProperties candidateProps = candidate?.def?.apparel;
-            if (wornProps?.layers == null || wornProps.bodyPartGroups == null ||
-                candidateProps?.layers == null || candidateProps.bodyPartGroups == null)
-            {
-                return false;
-            }
-
-            for (int i = 0; i < wornProps.layers.Count; i++)
-            {
-                if (!candidateProps.layers.Contains(wornProps.layers[i]))
-                {
-                    continue;
-                }
-
-                for (int j = 0; j < wornProps.bodyPartGroups.Count; j++)
-                {
-                    if (candidateProps.bodyPartGroups.Contains(wornProps.bodyPartGroups[j]))
-                    {
-                        return true;
-                    }
-                }
-            }
-            return false;
+            return pawn?.apparel != null && apparel?.def?.apparel != null &&
+                ApparelUtility.HasPartsToWear(pawn, apparel.def) &&
+                pawn.apparel.CanWearWithoutDroppingAnything(apparel.def);
         }
     }
 }

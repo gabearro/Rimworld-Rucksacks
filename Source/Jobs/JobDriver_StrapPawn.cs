@@ -49,24 +49,22 @@ namespace Rucksacks
                     " carrier=" + RucksackDebug.PawnSummary(pawn) +
                     " passenger=" + RucksackDebug.PawnSummary(TargetPawnA));
                 RucksackUtility.EndStrapLock(pawn, TargetPawnA);
+                if (!RucksackUtility.IsPassengerMovementLocked(TargetPawnA))
+                {
+                    RucksackUtility.ReleasePassengerCarriedJob(TargetPawnA);
+                    RucksackUtility.WakeReleasedPassenger(TargetPawnA);
+                }
             });
             this.FailOnDespawnedOrNull(TargetIndex.A);
+            this.FailOn(() => !RucksackUtility.CanUseWornRucksack(pawn, comp));
             this.FailOn(() => !RucksackUtility.CanStrapPawn(pawn, TargetPawnA, out _));
 
-            yield return Toils_General.Do(() =>
-            {
-                RucksackDebug.Trace("StrapJob initial lock toil carrier=" + RucksackDebug.PawnSummary(pawn) +
-                    " passenger=" + RucksackDebug.PawnSummary(TargetPawnA));
-                RucksackUtility.BeginStrapLock(pawn, TargetPawnA);
-            });
-
-            Toil gotoPassenger = Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
-            gotoPassenger.AddPreTickAction(() => RucksackUtility.BeginStrapLock(pawn, TargetPawnA));
-            yield return gotoPassenger;
+            yield return Toils_Goto.GotoThing(TargetIndex.A, PathEndMode.Touch);
 
             Toil strapWait = Toils_General.Wait(comp.Props.strapTicks, TargetIndex.A)
                 .FailOnCannotTouch(TargetIndex.A, PathEndMode.Touch)
                 .WithProgressBarToilDelay(TargetIndex.B);
+            strapWait.AddPreInitAction(() => RucksackUtility.BeginStrapLock(pawn, TargetPawnA));
             strapWait.AddPreTickAction(() => RucksackUtility.BeginStrapLock(pawn, TargetPawnA));
             yield return strapWait;
             yield return Toils_General.Do(() =>

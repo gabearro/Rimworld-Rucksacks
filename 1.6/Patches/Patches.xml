@@ -1,3 +1,11 @@
 <?xml version="1.0" encoding="utf-8" ?>
 <Patch>
+  <Operation Class="PatchOperationAdd">
+    <xpath>Defs/StatDef[defName="MarketValue"]/parts</xpath>
+    <value>
+      <li Class="Rucksacks.StatPart_RucksackMountedWeaponValue">
+        <priority>-1000</priority>
+      </li>
+    </value>
+  </Operation>
 </Patch>

@@ -162,6 +162,11 @@ namespace Rucksacks
         public bool CanDeploy(out string reason)
         {
             reason = null;
+            if (!RucksackUtility.CanUseWornRucksack(Wearer, this))
+            {
+                reason = "Rucksacks_SelectedPawnCannotDeployDrone".Translate();
+                return false;
+            }
             if (Props.droneThingDef == null)
             {
                 reason = "Rucksacks_MissingDroneThingDef".Translate();
