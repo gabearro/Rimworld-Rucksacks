@@ -1,0 +1,7 @@
+<ModMetaData>
+ <name>Rucksacks local presentation capture</name>
+ <packageId>gabriel.rucksackscapture</packageId>
+ <author>gabriel</author>
+ <supportedVersions><li>1.7</li></supportedVersions>
+ <description>Temporary local test helper.</description>
+</ModMetaData>

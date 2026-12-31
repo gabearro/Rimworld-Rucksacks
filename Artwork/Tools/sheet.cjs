@@ -1,6 +1,6 @@
 const fs=require('node:fs'),path=require('node:path'),{Resvg}=require('@resvg/resvg-js');
-const art=require.main===module?require('./symbols.json'):{},positions=require('./placements.json');
-const {sprite,model}=require('./fitting.cjs')(art,positions);
+const art=require.main===module?require('./symbols.json'):{},captures=require('./captures.cjs');
+const {sprite,model}=require('./fitting.cjs')(art,captures?.poses);
 const names=[['MedicalCarry','Medical carry'],['Triage','Triage'],['CryoStasis','Cryostasis'],['Mending','Nanomender'],['Relay','Relay'],['Breaching','Breaching'],['PortableShield','Portable shield'],['AutoTurret','Auto-turret'],['Drone','Drone carrier'],['Decoy','Decoy']];
 const ink='#1d3136',paper='#f2ede1',gold='#eac27a',sage='#b7baa0',dune='#c8b69b',pale='#b8c6c5',dark='#293f44';
 const out=path.resolve(__dirname,'../Preview');fs.mkdirSync(out,{recursive:true});
@@ -15,7 +15,7 @@ function badge(x,y,w=42){
 }
 function stamp(k,v,x,y,w,worn=false,b='Male'){
  const id='u'+(++serial);
- add('<g transform="translate('+(x-w/2)+' '+(y-w/2)+') scale('+w/128+')">'+(worn?model(k,v,b,id):sprite(k,v,1,id))+'</g>');
+ add('<g transform="translate('+(x-w/2)+' '+(y-w/2)+') scale('+w/128+')">'+(worn&&captures?model(k,v,b):sprite(k,v,1,id))+'</g>');
 }
 function page(file,w,h,body,scale=1){
  doc='';serial=0;body();
@@ -82,7 +82,7 @@ function paired(){
    ['PortableShield','Portable shield','','DeployedPortableShield'],
    ['Drone','Drone carrier','DroneRucksackReloadPod','KamikazeDrone']
   ];
-  for(const [x,s] of [[145,'Rucksack'],[429,'Worn'],[866,'Equipment'],[1230,'On the map']])text(x,123,s,21,paper,'middle');
+  for(const [x,s] of [[145,'Rucksack'],[429,captures?'Worn':'North and east'],[866,'Equipment'],[1230,'On the map']])text(x,123,s,21,paper,'middle');
   data.forEach(([key,label,loose,field],n)=>{
    let y=141+249*n,c=y+107;
    rect(18,y,1356,237,n%2?'#c6b59b':'#b8bda2');
@@ -93,7 +93,7 @@ function paired(){
    stamp(key,'north',356,y+122,166,true);stamp(key,'east',512,y+122,166,true);
    if(loose){
     gear(loose,716,c,197);gear(field,976,c,197);
-    text(716,y+221,n===0?'Loose charge':'Reload pod',19,ink,'middle',600);
+    text(716,y+221,n===0?'Unused sprite':'Reload pod',19,ink,'middle',600);
     text(976,y+221,n===0?'Placed charge':'Flying drone',19,ink,'middle',600);
    }else{
     gear(field,841,c,n===1?204:472);
@@ -137,5 +137,12 @@ function cover(){
  fs.mkdirSync(path.join(out,'../About'), {recursive:true});
  fs.copyFileSync(path.join(out,'Mod-preview.png'),path.join(out,'../About/Preview.png'));
 }
-if(require.main===module){spread(true);spread(false);catalog();small();paired();cover()}
+if(require.main===module){
+ if(captures)spread(true);
+ else {
+  for(const ext of ['png','svg'])fs.rmSync(path.join(out,'On-pawn.'+ext),{force:true});
+  console.log('Pack-only previews. Set RUCKSACKS_SHOTS to include equipped views.');
+ }
+ spread(false);catalog();small();paired();cover();
+}
 module.exports={names};

@@ -109,12 +109,18 @@ body.field .gear{flex-direction:row;align-items:center;justify-content:center;ga
 </main>
 <script>
 /*FITTING*/
-const {svg,png,equipment,names,positions}=/*DATA*/;
+const {svg,png,equipment,names}=/*DATA*/;
+const captures=/*CAPTURES*/;
 const $=id=>document.getElementById(id);
 const dirs=['item','north','east','south','west'];
 const terrains=[['Grass','#a2a885'],['Sand','#c6ab86'],['Slate','#576770'],['Snow','#d7dedb']];
 const contentByName=Object.fromEntries(Object.entries(svg).map(([k,v])=>[k,v.slice(v.indexOf('</title>')+8,v.lastIndexOf('</svg>'))]));
-const fit=createFitting(contentByName,positions);
+const fit=createFitting(contentByName,captures?.poses);
+if(!captures){
+ $('view').value='raw';
+ $('view').querySelector('[value="worn"]').disabled=true;
+ $('build').parentElement.hidden=true;
+}
 let field=true,key='Drone',tone=0,urls=[],turns=0;
 function button(parent,label,klass,cb){
  const el=document.createElement('button'); el.type='button';el.className=klass;el.textContent=label;el.onclick=cb;$(parent).appendChild(el);return el
@@ -127,7 +133,7 @@ function mode(f){
  field=f;
  if(!choices().some(([k])=>k===key))key=field?'Drone':'MedicalCarry';
  document.body.classList.toggle('field',field);
- $('viewGroup').hidden=field;$('facingGroup').hidden=!field;
+ $('viewGroup').hidden=field||!captures;$('facingGroup').hidden=!field;
  $('rack').replaceChildren();
  choices().forEach(([k,label])=>{
   const el=button('rack','','gear',()=>choose(k));
@@ -176,13 +182,13 @@ function figure(label,content,{name,texture,cl='',box='-8 -4 144 136',allowTurn=
 }
 function render(){
  urls.forEach(url=>URL.revokeObjectURL(url));urls=[];
- const k=key,bt=$('build').value,raw=!field&&$('view').value==='raw',angle=$('facing').value.toLowerCase();
+ const k=key,bt=$('build').value,raw=!captures||(!field&&$('view').value==='raw'),angle=$('facing').value.toLowerCase();
  $('name').textContent=names.find(([id])=>id===k)[1];$('build').disabled=raw;
  pressed('rack',choices().findIndex(([n])=>n===k));
  $('bench').replaceChildren();
  for(const v of (field?['item',angle]:dirs)){
   const label=v[0].toUpperCase()+v.slice(1);
-  const content=v==='item'||raw?fit.sprite(k,v,1,'big'):fit.model(k,v,bt,'big');
+  const content=v==='item'||raw?fit.sprite(k,v,1,'big'):fit.model(k,v,bt);
   figure(label,content,{name:nameFor(k,v),texture:k+'_'+v});
  }
  if(field){
@@ -196,10 +202,10 @@ function render(){
   const grid='<path d="M0 0H256V256H0Z M85.333 0V256M170.667 0V256M0 85.333H256M0 170.667H256" stroke="#1b2b2c" fill="none" stroke-opacity=".33" stroke-width="1.1"/>';
   figure('Map scale',grid+'<g transform="translate(128 128) rotate('+(shield?turns*90:0)+') scale('+scale+') translate(-128 -128)">'+shape(end,'map')+'</g>',{cl:'map',box:'-16 -8 288 272',allowTurn:shield});
  }
- const notes={Drone:'The flying drone opens around one of the three tubes. The amber latch stays on its body.',PortableShield:'The center plate stays in place when the hinged sides unfold. Use Rotate to check its three-cell footprint.',Decoy:'The same lens and receiver sit on the tripod. The thrown decoy also uses this artwork.',Breaching:'The charge keeps the striped plate and red tab. The placed version adds clamps and an indicator.'};
- const detail=raw?'West mirrors east in RimWorld. Each download contains the pack alone.':'The fitting model uses 1.7 offsets. The south view sits behind the body.';
- const extra=k==='CryoStasis'&&!raw&&['Thin','Hulk','Fat'].includes(bt)?' This build uses the mod’s default scale of 1.0.':k==='AutoTurret'?' The game draws the mounted weapon separately.':'';
- $('note').textContent=field?notes[k]+' The grid is three cells wide.':detail+extra+' Choose SVG or PNG to save a texture.';
+ const notes={Drone:'The flying drone opens around one of the three tubes. The amber latch stays on its body.',PortableShield:'The center plate stays in place when the hinged sides unfold. Use Rotate to check its three-cell footprint.',Decoy:'The same lens and receiver sit on the tripod. The thrown decoy also uses this artwork.',Breaching:'The pack deploys directly as a placed charge. The loose sprite is unused artwork.'};
+ const detail=raw?'West mirrors east in RimWorld. Each download contains the pack alone.':'Captured in RimWorld 1.7. The south view shows the pack behind the pawn.';
+ const extra=k==='AutoTurret'?' The game draws the mounted weapon separately.':'';
+ $('note').textContent=field?notes[k]+' The grid is three cells wide.':detail+extra+' Downloads contain only the rucksack.';
 }
 ['build','size','view','facing'].forEach(s=>$(s).addEventListener('change',render));
 document.addEventListener('keydown',e=>{

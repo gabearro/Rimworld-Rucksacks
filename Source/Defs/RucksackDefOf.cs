@@ -6,6 +6,8 @@ namespace Rucksacks
     [DefOf]
     public static class RucksackDefOf
     {
+        public static ApparelLayerDef Rucksack;
+
         public static JobDef Rucksack_StrapPawn;
         public static JobDef Rucksack_PassengerCarried;
         public static JobDef Rucksack_DeployShield;

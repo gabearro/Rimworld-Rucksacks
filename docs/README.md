@@ -2,14 +2,14 @@
 
 [Source code](../Source) · [Workshop description](Workshop.txt) · [Artwork source](../Artwork/README.md)
 
-![All ten rucksacks, including medical carry and triage with blue medical crosses](All-ten-rucksacks.png)
+![The first row shows medical carry, triage, cryo, portable shield and decoy. The second shows breaching, drone, auto-turret, nanomender and relay.](All-ten-rucksacks.png)
 
-![How the medical carry, triage and cryo packs help rescue pawns](Rescue.png)
+![Only Medical carry has passengers. A drafted passenger who can fight can shoot. Triage stabilizes allies within 7 tiles. Cryo freezes one pawn to stop bleeding.](Rescue.png)
 
-![A folded shield and its three-tile deployment, and a decoy on its tripod](Shield-and-decoy.png)
+![The shield unfolds into cover 3 tiles wide and helps protect the wearer’s back when folded. The target decoy draws fire for up to 30 seconds.](Shield-and-decoy.png)
 
-![A breaching charge before and after placement, a reload pod and a kamikaze drone](Charges-and-drones.png)
+![The breaching charge explodes 5 seconds after arming. A kamikaze drone explodes on impact or when shot down. Each drone reload pod holds 3 drones. Deploy one drone at a time.](Charges-and-drones.png)
 
-![Auto-turret, nanomender and relay rucksacks on pawns](Turret-repairs-and-relay.png)
+![The auto-turret fires a mounted gun. The nanomender uses steel and fabric to repair worn gear. The active relay helps shooters within 12 tiles.](Turret-repairs-and-relay.png)
 
-![Research and crafting benches for all ten packs and the drone reload pod](Crafting.png)
+![Research and workbenches for each named rucksack and the drone reload pod. The description includes the same recipes.](Crafting.png)

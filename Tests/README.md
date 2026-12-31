@@ -117,6 +117,10 @@ The release tool also passes `--check-package <mod directory>` to the test
 runner. This reads both DLLs using PE metadata and checks the custom classes
 named in the XML against each assembly. It catches a stale DLL paired with
 newer definitions, including the mounted gun market value stat part.
+The checks also verify the pack rendering patch, all ten custom-layer entries,
+the five body scales and the three directional sprites per pack. The game
+mirrors the east view for west. For a graphical check, use the
+[optional capture helper](../Artwork/Tools/Capture/README.md).
 
 Verify that Rucksacks initializes with only Harmony and the base game, with
 each optional integration separately and with both together. The optional

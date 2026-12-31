@@ -14,8 +14,13 @@ After that I kept adding more rucksacks as they made sense to me. There are ten 
 
 Copy `About`, `LoadFolders.xml`, `Textures`, `1.6` and `1.7` into a single
 `Rucksacks` directory in RimWorld's `Mods` folder. Load Harmony first. If you
-use Combat Extended or Vehicle Framework, load them before Rucksacks. Use
-only one local or Workshop copy at a time.
+use Combat Extended or Vehicle Framework, load them before Rucksacks. With both enabled,
+load Vehicle Framework before Combat Extended. Use only one local or
+Workshop copy at a time.
+
+Rucksacks have their own apparel slot. The mod uses RimWorld’s pack rendering
+for that slot so each rucksack follows the wearer’s body type and facing.
+[See the equipped views](docs/README.md).
 
 ![Where to make each rucksack](docs/Crafting.png)
 

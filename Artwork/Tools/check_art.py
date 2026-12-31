@@ -1,7 +1,7 @@
 """Validate shared vector components and the mod's requested texture paths, without writing the game."""
 from pathlib import Path
 import xml.etree.ElementTree as ET
-import sys, re, json, os, struct
+import sys, re, json, os, struct, base64
 
 root=Path(__file__).resolve().parents[1]
 def normalize(e):
@@ -53,6 +53,13 @@ def validate():
   tree=ET.parse(svg);seen=set();refs=set()
   for e in tree.iter():
    tag=e.tag.split('}')[-1]
+   if tag=='image':
+    assert svg.parent==root/'Preview' and svg.stem in ('On-pawn','At-64px','Deployment')
+    uri=e.get('{http://www.w3.org/1999/xlink}href','')
+    assert uri.startswith('data:image/png;base64,')
+    graphic=base64.b64decode(uri.split(',',1)[1],validate=True)
+    assert graphic[:8]==bytes.fromhex('89504e470d0a1a0a') and struct.unpack_from('>II',graphic,16)==(256,256)
+    continue
    assert tag in {'svg','title','g','path','circle','rect','ellipse','stop','defs','linearGradient','radialGradient','text'},(svg,tag)
    if 'Vectors' in svg.parts:assert tag!='text' and tree.getroot().get('viewBox')=='0 0 256 256'
    if e.get('id'):

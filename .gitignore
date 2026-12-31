@@ -13,6 +13,8 @@
 *.sln
 /Rucksacks.local.props
 /Artwork/Tools/node_modules/
+/Artwork/Tools/Capture/bin/
+/Artwork/Tools/Capture/obj/
 /Artwork/Tools/build.cjs
 /Artwork/Tools/symbols.json
 /Artwork/About/
@@ -22,3 +24,4 @@
 /Artwork/Vectors/
 /Artwork/Workshop/
 /Artwork/*.zip
+/About/PublishedFileId.txt
